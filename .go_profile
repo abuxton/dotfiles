@@ -1,0 +1,36 @@
+#!/usr/local/bin/go
+#https://gist.github.com/vsouza/77e6b20520d07652ed7d
+export GOPATH=$HOME/golang
+#export GOROOT=/usr/local/opt/go/libexec
+#export GOBIN=$GOROOT/bin
+#export PATH=$PATH:$GOPATH/bin:$GOBIN
+
+#export GOPATH=$HOME/go
+export GOBIN=$GOPATH/bin
+export PATH=$PATH:$GOBIN
+# Homebrew
+export GOROOT="$(brew --prefix golang)/libexec"
+export PATH=$PATH:$GOROOT
+# Manual install
+# export GOROOT=/usr/local/go
+
+export PATH=$PATH:$GOROOT/bin
+
+#export GOPATH='/usr/local/bin/go
+#export PATH=${GOPATH//://bin:}/bin:$PATH
+
+# Install Go CLI tools once, if their binaries are missing from $GOBIN.
+# Check the file itself, not `command -v`: oh-my-zsh's golang plugin defines
+# aliases (e.g. gom='go mod') that made `command -v` report an alias, so the
+# old check failed and re-ran `go install` on every shell start.
+_go_tool() {
+  [ -x "$GOBIN/${1##*/}" ] || { echo "Installing ${1##*/} (go install $1@latest)..."; go install "$1@latest"; }
+}
+_go_tool golang.org/x/lint/golint   # https://github.com/golang/lint
+_go_tool github.com/mattn/gom       # https://github.com/mattn/gom (note: plugin alias gom='go mod' shadows it; run "$GOBIN/gom")
+_go_tool github.com/nao1215/gup     # https://github.com/nao1215/gup
+_go_tool github.com/gulyasm/jsonui  # https://github.com/gulyasm/jsonui
+unset -f _go_tool
+# https://github.com/brianshumate/hashii and https://github.com/ericchiang/pup
+# are disabled; add them with _go_tool above to re-enable.
+alias go_gup="${GOBIN}/gup"

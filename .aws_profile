@@ -1,0 +1,27 @@
+# https://stackoverflow.com/a/53199639/2362673
+
+#  export AWS_PROFILE=tg_user
+ export AWS_DEFAULT_REGION=eu-west-2
+ export AWS_SHARED_CREDENTIALS_FILE=~/.aws/credentials
+
+function aws_export() {
+	if test -z  "$AWS_PROFILE"
+	then
+	 	aws_credentials
+	else
+		read 'AWS_PROFILE: ' aws_profile_var
+		export AWS_PROFILE=$aws_profile_var
+		aws_credentials
+	fi;
+
+}
+
+function aws_credentials {
+
+	export AWS_ACCESS_KEY_ID=$(aws configure get ${AWS_PROFILE}.aws_access_key_id)
+	echo $AWS_ACCESS_KEY_ID
+	export AWS_SECRET_ACCESS_KEY=$(aws configure get ${AWS_PROFILE}.aws_secret_access_key)
+	echo $AWS_SECRET_ACCESS_KEY
+}
+
+alias aws_metadata='echo "# curl http://169.254.169.254/latest/meta-data/" '
