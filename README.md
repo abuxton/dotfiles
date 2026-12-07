@@ -1,6 +1,12 @@
 # Dotfiles
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+[![Validate Dotfiles](https://img.shields.io/github/actions/workflow/status/abuxton/dotfiles/validate-dotfiles.yml?branch=main&label=validate)](https://github.com/abuxton/dotfiles/actions/workflows/validate-dotfiles.yml)
+[![License](https://img.shields.io/github/license/abuxton/dotfiles)](https://github.com/abuxton/dotfiles/blob/main/LICENSE-MIT.txt)
+[![Top Language](https://img.shields.io/github/languages/top/abuxton/dotfiles?logo=gnubash&logoColor=white)](https://github.com/abuxton/dotfiles)
+[![Last Commit](https://img.shields.io/github/last-commit/abuxton/dotfiles)](https://github.com/abuxton/dotfiles/commits/main)
+[![macOS](https://img.shields.io/badge/macOS-optimized-000000?logo=apple&logoColor=white)](https://github.com/abuxton/dotfiles)
+[![ZSH](https://img.shields.io/badge/shell-zsh-F15A24?logo=zsh&logoColor=white)](https://www.zsh.org)
 
 **Optimized for macOS/BSD with ZSH as primary shell and simplified Bash support.**
 
