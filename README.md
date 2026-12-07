@@ -8,62 +8,139 @@
 [![macOS](https://img.shields.io/badge/macOS-optimized-000000?logo=apple&logoColor=white)](https://github.com/abuxton/dotfiles)
 [![ZSH](https://img.shields.io/badge/shell-zsh-F15A24?logo=zsh&logoColor=white)](https://www.zsh.org)
 
-**Optimized for macOS/BSD with ZSH as primary shell and simplified Bash support.**
+**macOS-first dotfiles with ZSH as the primary shell and simplified Bash support.**
+Idempotent setup scripts, modular language/cloud profiles, Homebrew bundle
+helpers, optional macOS preferences, and AI agent (OpenSpec) configuration.
 
 [![dotfiles cast](./assets/asciinema/dotfiles-session.gif)](./assets/asciinema/dotfiles-session.gif)
+
+> **Warning:** If you want to try these dotfiles, fork the repository first,
+> review the code, and remove anything you don't want. Don't blindly use my
+> settings unless you know what that entails. Use at your own risk!
+
+## Contents
+
+- [Quick Start](#quick-start)
+- [The setup scripts](#the-setup-scripts)
+- [Strap integration](#strap-integration)
+- [Homebrew](#homebrew)
+- [Optional macOS preferences](#optional-macos-preferences)
+- [AI agent configuration](#ai-agent-configuration)
+- [Shell configuration](#shell-configuration)
+- [Utilities](#utilities)
+- [Validation, tests and troubleshooting](#validation-tests-and-troubleshooting)
+- [Documentation](#documentation)
 
 ## Quick Start
 
 ```bash
 git clone https://github.com/abuxton/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-bash bootstrap.sh       # First-time setup: git pull, oh-my-zsh, rsync deploy
-bash setup.sh           # Configure environment: symlinks, profiles
-bash deploy-agents.sh   # Deploy AI agent configurations
-./validate-dotfiles.sh
+bash bootstrap.sh       # 1. git pull, oh-my-zsh, rsync dotfiles into $HOME
+bash setup.sh           # 2. symlinks, profiles, directories, secrets template
+bash deploy-agents.sh   # 3. AI agent configs and oh-my-zsh AI CLI plugins
+./validate-dotfiles.sh  # verify
 ```
 
-**For first-time setup**, run all three scripts in order:
-1. `bash bootstrap.sh` - Updates repo, installs shell framework, deploys files
-2. `bash setup.sh` - Creates symlinks, configures profiles, sets up environment
-3. `bash deploy-agents.sh` - Deploys AI agent configurations to `~/.agents/`, `~/AGENTS.md`, etc.
+Every script accepts `--dry-run` to preview changes. To update an existing
+machine, re-run `setup.sh` and `deploy-agents.sh`; re-run `bootstrap.sh` only
+when you intend to overwrite home-directory copies with the repository versions.
 
-**For updating existing setup**, just run:
-- `bash setup.sh` - Reconfigures without git operations or overwrites (idempotent)
-- `bash deploy-agents.sh` - Updates agent configurations (idempotent)
+## The setup scripts
 
-See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for detailed deployment workflow documentation.
+| Script | When to run | Re-runnable | Options |
+|--------|-------------|-------------|---------|
+| `bootstrap.sh` | New machine, or to force-refresh deployed copies | Yes, but rsync **overwrites** files in `$HOME` | `--dry-run`, `--force`/`-f`, `--skip-npm` |
+| `setup.sh` | After bootstrap, and any time to reconfigure | Yes (idempotent) | `--dry-run`, `--skip-brew` |
+| `deploy-agents.sh` | After setup, and any time to update agent configs | Yes (idempotent) | `--dry-run`, `--force`/`-f`, `--enable-zsh-plugins`, `--verbose` |
+| `migrate.sh` | Moving an old bootstrap-only install to the current workflow | Yes | `--dry-run`, `--auto` |
+
+**`bootstrap.sh`**: repository sync and initial deployment
+
+- Ensures the Xcode Command Line Tools are present, then runs `git pull origin main`
+- Installs Oh My Zsh if missing
+- Copies dotfiles into `$HOME` with `rsync` (excludes `.git`, docs, scripts,
+  agent directories, `.macos`, `*.md`, licences, and files that `setup.sh`
+  manages as symlinks)
+- Installs global npm packages, unless `--skip-npm` is given (Strap uses this
+  because Node isn't installed until Homebrew Bundle runs)
+
+**`setup.sh`**: local environment configuration
+
+1. Creates `~/.functions.d/` and `~/.config/`
+2. Creates `~/.bash_secrets` from the template with `600` permissions
+3. Symlinks dotfiles and profiles, plus convenience links (`~/.dotfiles`, `.ssh`)
+4. Copies function modules into `~/.functions.d/`
+5. Offers optional Homebrew install and Brewfile install (skipped with `--skip-brew`)
+6. Runs validation, enables Touch ID for `sudo` and checks FileVault
+
+Existing files are backed up to `~/.dotfiles.backup` before they are replaced.
+
+**`deploy-agents.sh`**: AI agent deployment (see [AI agent configuration](#ai-agent-configuration))
+
+**`migrate.sh`**: backs up existing config, updates the repository, runs
+`setup.sh`, validates, and offers to migrate custom functions and secrets. See
+[docs/MIGRATION.md](./docs/MIGRATION.md).
 
 ## Strap integration
 
-Strap automatically looks for executable `script/setup` after cloning this
-repository and runs `script/strap-after-setup` after installing the linked
-Homebrew Bundle. This repository keeps its explicit three-stage workflow while
-providing adapters for Strap:
+[Strap](https://github.com/MikeMcQuaid/strap) automatically looks for an
+executable `script/setup` after cloning this repository, and runs
+`script/strap-after-setup` after installing the linked Homebrew Bundle. The
+repository keeps its explicit three-stage workflow and provides adapters for
+Strap:
 
 ```text
 script/setup
-  ├─ bootstrap.sh --force
+  ├─ bootstrap.sh --force --skip-npm
   ├─ setup.sh --skip-brew
   └─ deploy-agents.sh --force
 
 Strap → brew bundle --global
-  └─ script/strap-after-setup → validate-dotfiles.sh
+  └─ script/strap-after-setup
+       ├─ npm globals (add-gitignore), now that Node exists
+       ├─ validate-dotfiles.sh
+       └─ macos-setup.sh --apply   (only with --apply-macos)
 ```
 
-The `--skip-brew` option prevents `setup.sh` from competing with Strap over
-Homebrew package ownership. The adapters also support manual rehearsal:
+`--skip-brew` prevents `setup.sh` from competing with Strap over Homebrew
+package ownership. The adapters support manual rehearsal:
 
 ```bash
 ./script/setup --dry-run
 ./script/setup --do-nothing
 ./script/strap-after-setup --do-nothing
+./script/strap-after-setup --apply-macos   # also apply macOS preferences
 ```
+
+## Homebrew
+
+The Brewfile is **not** stored in this repository. `brewfile-setup.sh` manages
+it in a separate location, configurable with environment variables:
+
+| Variable | Default |
+|----------|---------|
+| `BREW_HOME` | `~/.homebrew` |
+| `BREWFILE` | `$BREW_HOME/Brewfile` |
+| `BREW_REPO_URL` | `https://github.com/<user>/homebrew-brewfile` |
+
+```bash
+source brewfile-setup.sh
+brew_install_from_file             # install everything in $BREWFILE
+brew_list_installed                # show installed packages
+brew_add_to_brewfile <package>     # add a package
+brew_remove_from_brewfile <pkg>    # remove a package
+```
+
+`.brew_profile` also defines `brew-dump`, which writes the current machine's
+packages to `Brewfile.<hostname>`. Under Strap, `~/.Brewfile` is linked and
+installed by `brew bundle --global` instead. See
+[docs/PACKAGE_MANAGER_GUIDE.md](./docs/PACKAGE_MANAGER_GUIDE.md).
 
 ## Optional macOS preferences
 
 The `.macos` script contains personal Finder, Dock, Safari, Mail, Spotlight,
-power, and development-tool preferences. Strap does not apply these settings
+power, and development-tool preferences. Strap doesn't apply these settings
 automatically. Use the wrapper to review or apply them explicitly:
 
 ```bash
@@ -80,207 +157,123 @@ phase touches to `~/.macos-backups/<timestamp>/` with a generated `restore.sh`.
 A failing command is reported without aborting the rest of its phase, and the
 run stops before the next phase unless `--keep-going` is given.
 
-The terminal running `--apply` needs Full Disk Access (System Settings →
-Privacy & Security → Full Disk Access) for the `ui`, `safari` and
-`applications` phases, because modern macOS sandboxes Safari, Mail and
-accessibility preferences.
-
-The wrapper applies the source script in phases and validates each phase before
-continuing:
+Phases run in order, and each is validated before the next:
 
 ```text
 security -> UI -> power -> Finder -> Safari -> Spotlight
           -> development tools -> applications
 ```
 
-The audit also removed settings that were unsafe or tied to retired macOS
-behavior: disabling Launch Services quarantine, bypassing disk-image
-verification, forcing computer sleep/hibernation state, editing the Dropbox
-application bundle, loading retired launch daemons, Safari Java/plugin flags,
-full Spotlight rebuilds, local-backup disabling, and Twitter/Tweetbot settings.
-Optional application preferences are applied only when the related application
-or configuration file is present.
+The terminal running `--apply` needs Full Disk Access (System Settings →
+Privacy & Security → Full Disk Access) for the `ui`, `safari` and
+`applications` phases, because modern macOS sandboxes Safari, Mail and
+accessibility preferences.
 
-`.macos` is intentionally excluded from `bootstrap.sh`'s home-directory
-`rsync`. It remains versioned inside the dotfiles checkout and is executed only
-through `macos-setup.sh`, so an interactive macOS phase run cannot be mistaken
-for a normal shell dotfile deployment. Existing `~/.macos` files from older
+The audit removed settings that were unsafe or tied to retired macOS behaviour:
+disabling Launch Services quarantine, bypassing disk-image verification,
+forcing sleep/hibernation state, editing the Dropbox application bundle,
+loading retired launch daemons, Safari Java/plugin flags, full Spotlight
+rebuilds, local-backup disabling, and Twitter/Tweetbot settings. Optional
+application preferences are applied only when the related application or
+configuration file is present.
+
+`.macos` is excluded from `bootstrap.sh`'s rsync. It stays inside the checkout
+and runs only through `macos-setup.sh`, so a macOS phase run can't be mistaken
+for a normal dotfile deployment. Existing `~/.macos` files from older
 bootstraps are not deleted automatically.
 
-After Strap has completed Homebrew Bundle, the preferences can be applied
-through the post-install adapter:
+## AI agent configuration
 
-```bash
-./script/strap-after-setup --apply-macos
-```
+`deploy-agents.sh` symlinks agent configuration from `agents/` into `$HOME`:
 
-The post-install adapter also installs the `add-gitignore` npm global after
-Homebrew has installed Node. This avoids the fresh-machine ordering problem
-where `bootstrap.sh` runs before `npm` exists.
+| Target | Source | Purpose |
+|--------|--------|---------|
+| `~/.agents/` | `agents/.agents/` | Shared skills, prompts, commands, `settings.json` |
+| `~/.bob/` | `agents/.bob/` | IBM Bob configuration |
+| `~/.claude/` | `agents/.claude/` | Claude Code configuration |
+| `~/.github/` | `agents/.github/` | GitHub Copilot configuration |
+| `~/.opencode/` | `agents/.opencode/` | OpenCode CLI configuration |
+| `~/AGENTS.md` | `agents/AGENTS.md` | Agent workflow guide |
 
-## Agent Configuration
+It also syncs [ohmyzsh-ai-cli-plugins](https://github.com/abuxton/ohmyzsh-ai-cli-plugins)
+and links the `claude`, `codex` and `gemini` plugins into
+`~/.oh-my-zsh/custom/plugins/`. Pass `--enable-zsh-plugins` to add them to the
+`plugins` array in `~/.zshrc`; otherwise the script warns if they aren't enabled.
 
-This repository includes AI agent configurations for multiple agent platforms (Claude, OpenAI via Git-Copilot, OpenCode, etc.). Run `bash deploy-agents.sh` to deploy these configurations.
-
-**Reference:** After deployment, see `$HOME/AGENTS.md` for complete agent workflow documentation.
-
-## Deployment Workflow Guides
-
-**New to dotfiles?** Start here:
-
-- **[DEPLOYMENT_WORKFLOW.md](./docs/DEPLOYMENT_WORKFLOW.md)** - Decision guide
-  - "Which script should I run?" (quick reference)
-  - Scenario-based instructions (first-time, updates, troubleshooting)
-  - Safe practices and best practices
-
-- **[DEPLOYMENT_MATRIX.md](./docs/DEPLOYMENT_MATRIX.md)** - Complete coverage
-  - All 95 files and which script handles each
-  - Deployment status and recommendations
-  - Coverage analysis
-
-- **[DEPLOYMENT_REFERENCE.md](./docs/DEPLOYMENT_REFERENCE.md)** - Technical reference
-  - Dry-run mode (preview before applying)
-  - Idempotency guarantees
-  - Comprehensive troubleshooting
-
-**TL;DR**: See "Quick Start" above, or run `./setup.sh --dry-run` to preview changes.
-
-## Installation
-
-**Warning:** If you want to give these dotfiles a try, you should first fork this repository, review the code, and remove things you don't want or need. Don't blindly use my settings unless you know what that entails. Use at your own risk!
-
-### Three-Step Setup (Recommended for new machines)
-
-```bash
-git clone https://github.com/abuxton/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-bash bootstrap.sh       # Step 1: Sync repo, install oh-my-zsh, deploy dotfiles
-bash setup.sh           # Step 2: Configure environment, symlinks, profiles
-bash deploy-agents.sh   # Step 3: Deploy AI agent configurations
-```
-
-**Step 1: bootstrap.sh** - Repository and Shell Framework Setup
-- Updates dotfiles repository to latest version (`git pull`)
-- Installs/updates Oh My Zsh shell framework
-- Deploys all dotfiles to home directory via rsync
-- Installs global npm packages
-- Non-idempotent: Use once per machine (will overwrite existing files)
-
-**Step 2: setup.sh** - Local Environment Configuration
-- Creates required directories (`~/.functions.d/`, `~/.config/`)
-- Creates `.bash_secrets` with secure permissions (600)
-- Creates symlinks for all dotfiles and profiles
-- Copies function modules
-- Fully idempotent: Safe to run multiple times
-
-**Step 3: deploy-agents.sh** - AI Agent Configuration Deployment
-- Symlinks `~/.agents/` for centralized agent skill/prompt storage
-- Deploys agent-specific configs (`~/.bob/`, `~/.claude/`, `~/.github/`, `~/.opencode/`)
-- Symlinks `~/AGENTS.md` for agent workflow reference
-- Enables system-wide access to agent resources and documentation
-- Fully idempotent: Safe to run multiple times
-
-### For Existing Setups (or if already cloned)
-
-If you already have the repository cloned, run the setup scripts that you need:
-
-```bash
-# Reconfigure dotfiles and environment
-bash setup.sh
-
-# Deploy or update agent configurations
-bash deploy-agents.sh
-```
-
-Both scripts are fully **idempotent** - safe to run multiple times without side effects.
-
-For detailed deployment workflow documentation, see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
-
-### Understanding the Three Scripts
-
-| Script | Runs | Idempotent | Primary Purpose |
-|--------|------|------------|--------------------------------|
-| `bootstrap.sh` | Once per machine | No | Repository sync + initial deployment |
-| `setup.sh` | Multiple times | Yes | Symlinks, profiles, environment setup |
-| `deploy-agents.sh` | Multiple times | Yes | Agent configuration deployment |
-
-**Workflow timeline:**
-1. Run `bootstrap.sh` first on a new machine
-2. Run `setup.sh` after bootstrap, or anytime to reconfigure
-3. Run `deploy-agents.sh` after setup, or anytime to update agent configs
-4. All subsequent runs use `setup.sh` and `deploy-agents.sh` as needed
-
-### Verify Installation
-
-After running all three scripts, verify everything is configured:
-
-```bash
-./validate-dotfiles.sh
-```
-
-Verify agent configurations are deployed:
+Included skills cover the OpenSpec workflow (`openspec-new-change`,
+`openspec-apply-change`, `openspec-explore`, `openspec-verify-change`,
+`openspec-archive-change`, …), Git workflow (branching, conventional commits,
+PRs, releases) and domain-specific topics. Read `~/AGENTS.md` after deployment
+for the full workflow. This repository's own changes are tracked in
+[`openspec/`](./openspec).
 
 ```bash
 ls -la ~/.agents/
 cat ~/AGENTS.md
 ```
 
-## Agent Configuration Details
+## Shell configuration
 
-### Available Agent Resources
+- **ZSH (primary):** Oh My Zsh with the Powerlevel10k theme, fzf and iTerm2 integration
+- **Bash (simplified):** the same core files and profiles, without zsh-only features
 
-After running `deploy-agents.sh`, the following agent resources are available:
+### Load order
 
-**Deployed Locations:**
-- `~/.agents/` - Central agent resource repository
-  - `skills/` - All available skills (OpenSpec, git-workflow, domain-specific)
-  - `prompts/` - Agent-specific prompt templates
-  - `commands/` - CLI command definitions
-  - `settings.json` - Central agent configuration
-- `~/.bob/` - Bob agent configuration
-- `~/.claude/` - Claude agent configuration
-- `~/.github/` - GitHub Copilot configuration
-- `~/.opencode/` - OpenCode CLI configuration
-- `~/AGENTS.md` - Primary agent workflow documentation (symlinked from `agents/AGENTS.md`)
+Both `.zshrc` and `.bash_profile` source files in this order. Missing files are
+skipped, and later files win when they set the same variable.
 
-**Agent Skills Included:**
-- **OpenSpec Workflow:** `openspec-new-change`, `openspec-apply-change`, `openspec-explore`, `openspec-verify-change`, `openspec-ff-change`, `openspec-archive-change`, and more
-- **Git Workflow:** Branching strategies, conventional commits, PR workflows, CI/CD integration, release management
-- **Domain-Specific:** Go development patterns, shell scripting, infrastructure as code
+1. **Framework** (zsh only): Oh My Zsh, then `~/.p10k.zsh`
+2. **Core files:** `~/.path`, `~/.exports`, `~/.aliases`, `~/.functions`,
+   `~/.extras`, `~/.osx` (Bash also loads `~/.bash_prompt` and the
+   uncommitted `~/.extra`)
+3. **Function modules:** `~/.functions.d/*.sh`, alphabetically
+4. **Secrets:** `~/.bash_secrets`
+5. **Language and cloud profiles:** `brew`, `python`, `ruby`, `go`, `rust`,
+   `node`, `perl`, `aws`, `azure`, `gcloud`, `docker`, `kubernetes`, `vault`,
+   `terraform`
+6. **Tool profiles:** `openai`, `claude`, `instruqt`, `bob`, `vscode`,
+   `atlasssian`, `hashicorp`, `rancher`, `vagrant`, `github`
 
-**Getting Started with Agents:**
-1. Review `~/AGENTS.md` for complete agent workflow documentation
-2. Configure agent-specific settings in `~/.agents/settings.json`
-3. Start using agents with Copilot, Claude, OpenCode CLI, etc.
+Profiles are files named `~/.<name>_profile`. A per-host skip list near the top
+of the profile loop excludes profiles on specific machines (for example, `bob`
+on the primary Mac). Bash skips zsh-specific profiles such as `.uv_profile`,
+and loads `.node_profile`/`.perl_profile` only from `.zshrc`.
 
-## Configuration
+See [docs/SHELL_CONFIGURATION.md](./docs/SHELL_CONFIGURATION.md) for detail and
+[docs/PROFILE_GUIDE.md](./docs/PROFILE_GUIDE.md) /
+[docs/PROFILE_TEMPLATE.md](./docs/PROFILE_TEMPLATE.md) for writing a new profile.
 
-### Secrets Management
+### Secrets
 
-Create `~/.bash_secrets` for sensitive environment variables (API keys, tokens):
+`setup.sh` creates `~/.bash_secrets` from `.bash_secrets.template` with `600`
+permissions. Put API keys and tokens there rather than in a tool profile:
 
 ```bash
-# Template is created automatically by setup.sh
-# Edit to add your secrets
 vim ~/.bash_secrets
-
-# Verify permissions are secure (600)
-ls -la ~/.bash_secrets
+ls -la ~/.bash_secrets   # should be -rw-------
 ```
 
-### Shell Configuration
+`.bash_secrets` is git-ignored and must never be committed. If a tool profile
+does hold a token, `chmod 600` it.
 
-- **ZSH (Primary)**: Full feature support with Oh My ZSH, Powerlevel10k theme
-- **Bash (Simplified)**: Same core functionality with simpler setup
+### Troubleshooting profiles
 
-### Function Modules
+- **Variable not set:** check the file exists and is readable, then `exec zsh`
+- **Unexpected value:** a later file in the load order overrides it. Find it with
+  `grep -l "VARIABLE=" ~/.*_profile ~/.exports ~/.extras ~/.bash_secrets`
+- **Profile ignored on one machine:** check the host skip list in `.zshrc` / `.bash_profile`
 
-Shell functions are organized in `~/.functions.d/`:
-- **git.sh** - Git helpers
-- **system.sh** - System utilities
-- **productivity.sh** - Productivity tools
+## Utilities
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+### Function modules
+
+| Module | Functions |
+|--------|-----------|
+| `git.sh` | `git_current_branch`, `git_recent_branches`, `git_status`, `git_root`, `git_stash_timestamp` |
+| `system.sh` | `mkd`, `rm_dsstore`, `lsd`, `dus`, `ff`, `backup` |
+| `productivity.sh` | `todo`, `done_todo`, `timer`, `reset_terminal` |
+
+See [.functions.d/README.md](./.functions.d/README.md).
 
 ### macOS DNS
 
@@ -299,115 +292,76 @@ dns --google --service "Ethernet"  # Choose another network service
 dns                                # Show help (also: dns help, dns -h, dns --help)
 ```
 
-`--unfiltered` can be specified explicitly with `--cloudflare`. Before the first
+`--unfiltered` can be given explicitly with `--cloudflare`. Before the first
 change, `dns` saves the service's current manual DNS settings in
-`~/.config/dns/`. Further changes warn and ask for confirmation
-(default no), preserving the original backup. `--reset` restores that backup
-and deletes it only after restoration succeeds; use the same `--service` for
-both commands. If DNS was automatic, reset clears the manual DNS list.
+`~/.config/dns/`. Further changes warn and ask for confirmation (default no),
+preserving the original backup. `--reset` restores that backup and deletes it
+only after restoration succeeds; use the same `--service` for both commands.
+If DNS was automatic, reset clears the manual DNS list.
 
-The public resolver options replace the selected service's manual DNS list with
-IPv4 servers. `--automatic` also takes a backup but clears the list instead of
+The public resolver options replace the service's manual DNS list with IPv4
+servers. `--automatic` also takes a backup but clears the list instead of
 restoring previous custom settings. VPNs or other DNS configuration can
-override the selected service's resolver, and these settings do not enable
+override the selected service's resolver, and these settings don't enable
 encrypted DNS.
 
-### Profile Management
-
-Dotfiles supports optional tool-specific profiles that extend configuration:
-
-#### Profile Sourcing Order
-
-The shell startup loads profiles in this order (last value wins for conflicts):
-
-1. **`.bash_profile` or `.zshrc`** - Core setup (exports, aliases, functions)
-2. **`.functions.d/*`** - Function modules (loaded in alphabetical order)
-3. **`.bash_secrets`** - Secure credentials (handled specially, 600 permissions)
-4. **`.github_profile`** - GitHub-specific settings (optional)
-5. **`.aws_profile`** - AWS-specific settings (optional)
-6. **`.bashrc.local`** - User customizations (optional, deprecated in favor of `.bash_secrets`)
-
-See [SHELL_CONFIGURATION.md](./docs/SHELL_CONFIGURATION.md) for detailed load sequence documentation.
-
-#### Using Tool-Specific Profiles
-
-Create optional tool profiles to keep settings organized:
+### Make targets
 
 ```bash
-# Create GitHub profile
-echo 'export GITHUB_TOKEN="your-token"' > ~/.github_profile
-
-# Create AWS profile
-echo 'export AWS_PROFILE="default"' > ~/.aws_profile
-
-# Profiles are automatically sourced by shell startup
-exec zsh
+make help       # list targets
+make aws-env    # generate AWS environment
+make cheat      # cheat sheet
+make asciinema  # asciinema help
+make agg        # agg (asciinema GIF generator) help
+make whoami     # show current user
 ```
 
-#### Consolidating Profiles to .bash_secrets
-
-For security, consider consolidating tool-specific settings into `.bash_secrets`:
+## Validation, tests and troubleshooting
 
 ```bash
-# Instead of separate profiles, add to .bash_secrets:
-cat >> ~/.bash_secrets <<EOF
-export GITHUB_TOKEN="your-token"
-export AWS_PROFILE="default"
-EOF
-
-# Remove or comment out separate profiles
-# rm ~/.github_profile ~/.aws_profile
-
-# Restart shells
-exec zsh
+./validate-dotfiles.sh                 # check symlinks, profiles, permissions
+bash tests/test-zsh-startup.sh         # zsh starts cleanly
+bash tests/test-strap-integration.sh   # Strap adapters (dry-run)
+bash tests/test-osx-dns.sh             # dns function
 ```
 
-#### Backward Compatibility
+`validate-dotfiles.sh` also runs in GitHub Actions on pushes and pull requests
+to `main`.
 
-The system maintains backward compatibility with `.bashrc.local`:
+Common fixes:
 
-```bash
-# Old approach still works
-echo 'export MY_VAR="value"' >> ~/.bashrc.local
+- **Preview before changing anything:** run any setup script with `--dry-run`
+- **A symlink was replaced by a plain file:** re-run `bash setup.sh`
+- **A file you edited in `$HOME` was overwritten:** `bootstrap.sh` rsyncs
+  repository copies over `$HOME`. Restore from `~/.dotfiles.backup` and make
+  the edit in the repository instead.
+- **Agent configs missing:** `bash deploy-agents.sh --verbose`
 
-# Will be sourced after all profiles
-exec zsh
-```
+More in [docs/DEPLOYMENT_REFERENCE.md](./docs/DEPLOYMENT_REFERENCE.md).
 
-#### Profile Troubleshooting
+## Documentation
 
-**Variables not loading:**
-1. Check profile file exists: `ls ~/.github_profile`
-2. Check permissions: `cat ~/.github_profile` (should be readable)
-3. Check load order: Variables set in later profiles override earlier ones
-4. Reload shell: `exec zsh` or `exec bash`
-
-**Conflicting variables:**
-- Later profiles override earlier ones - last one wins
-- Check which profile sets final value: `echo $VARIABLE; grep -r "VARIABLE=" ~/.`
-
-**Security concerns:**
-- Never commit `.bash_secrets` (in `.gitignore`)
-- Limited tool profiles: `chmod 600 ~/.github_profile` if storing tokens
-- Use `.bash_secrets` for all sensitive data (automatic 600 permissions)
-
-## Troubleshooting
-
-Run the validation script to diagnose issues:
-
-```bash
-./validate-dotfiles.sh
-```
-
-See README section for common issues and solutions.
+| Document | Covers |
+|----------|--------|
+| [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | End-to-end deployment workflow |
+| [DEPLOYMENT_WORKFLOW.md](./docs/DEPLOYMENT_WORKFLOW.md) | "Which script should I run?" decision guide |
+| [DEPLOYMENT_MATRIX.md](./docs/DEPLOYMENT_MATRIX.md) | Which script deploys each file |
+| [DEPLOYMENT_REFERENCE.md](./docs/DEPLOYMENT_REFERENCE.md) | Dry-run, idempotency, troubleshooting |
+| [SHELL_CONFIGURATION.md](./docs/SHELL_CONFIGURATION.md) | Shell load sequence |
+| [PROFILE_GUIDE.md](./docs/PROFILE_GUIDE.md) | Writing and managing profiles |
+| [LANGUAGE_ECOSYSTEM.md](./docs/LANGUAGE_ECOSYSTEM.md) | Language toolchain profiles |
+| [PACKAGE_MANAGER_GUIDE.md](./docs/PACKAGE_MANAGER_GUIDE.md) | Homebrew and other package managers |
+| [MIGRATION.md](./docs/MIGRATION.md) | Migrating from the old bootstrap-only setup |
+| [CHANGELOG.md](./CHANGELOG.md) | Release history |
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed guidelines and POSIX-compatible shell patterns.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines and POSIX-compatible
+shell patterns. Changes are planned with OpenSpec; see [AGENTS.md](./AGENTS.md).
 
 ## License
 
-MIT © Adam Buxton
+[MIT](./LICENSE-MIT.txt) © Adam Buxton
 
 ## Acknowledgements
 
