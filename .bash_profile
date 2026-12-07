@@ -6,8 +6,9 @@ export PATH="$HOME/bin:$PATH";
 # * ~/.exports contains common environment variables
 # * ~/.aliases contains common aliases
 # * ~/.functions.d/ contains modular shell functions
+# * ~/.extras contains versioned extra functions (shared with .zshrc)
 # * ~/.extra can be used for other settings you don't want to commit.
-for file in ~/.{path,bash_prompt,exports,aliases,extra,osx}; do
+for file in ~/.{path,bash_prompt,exports,aliases,extras,extra,osx}; do
 	[ -r "$file" ] && [ -f "$file" ] && source "$file";
 done;
 unset file;
