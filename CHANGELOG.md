@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `bootstrap.sh` installs Rosetta 2 on Apple Silicon (`softwareupdate --install-rosetta --agree-to-license`) as Step 0b; skipped on Intel/non-macOS and when already installed, honours `--dry-run`.
+
 ### Documentation
 
 #### Audit: Deployment Coverage & Script Responsibilities (New)
