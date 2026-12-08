@@ -7,6 +7,7 @@
 #   First-time deployment and repository synchronization for dotfiles.
 #   This script handles the initial setup of a new machine by:
 #     0. Checking/installing Xcode Command Line Tools (prerequisite for git)
+#    0b. Installing Rosetta 2 on Apple Silicon Macs
 #     1. Updating the dotfiles repository to latest version (git pull)
 #     2. Installing Oh My Zsh shell framework
 #     3. Deploying all dotfiles to home directory via rsync (non-symlink)
@@ -33,6 +34,12 @@
 #      - Installs via softwareupdate if missing, or triggers GUI installer
 #      - Accepts Xcode license if not yet agreed to
 #      - Full responsibility: git is available before Step 1
+#
+#  0b. ROSETTA 2 (Step 0b)
+#      - Apple Silicon only (skipped on Intel / non-macOS)
+#      - Runs: softwareupdate --install-rosetta --agree-to-license
+#      - Idempotent: skipped if x86_64 binaries already run
+#      - Non-fatal: a failed install warns and continues
 #
 #   1. REPOSITORY SYNC (git pull)
 #      - Fetches latest changes from origin/main
@@ -246,6 +253,28 @@ if ! [ -f "/Library/Developer/CommandLineTools/usr/bin/git" ]; then
   fi
 else
   echo "   ✓ Xcode Command Line Tools already installed"
+fi
+
+# Step 0b: Install Rosetta 2 on Apple Silicon
+# Some Homebrew casks and tools still ship x86_64-only binaries.
+# Skipped on Intel Macs and non-macOS hosts; no-op if already installed.
+echo ""
+echo "🧬 Step 0b: Checking Rosetta 2..."
+if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ]; then
+  if /usr/bin/arch -x86_64 /usr/bin/true >/dev/null 2>&1; then
+    echo "   ✓ Rosetta 2 already installed"
+  elif [ "$DRY_RUN" = true ]; then
+    echo "   [DRY RUN] Would run: softwareupdate --install-rosetta --agree-to-license"
+  else
+    echo "   Rosetta 2 not found - installing..."
+    if softwareupdate --install-rosetta --agree-to-license; then
+      echo "   ✓ Rosetta 2 installed"
+    else
+      echo "   ⚠️  Rosetta 2 install failed - continuing (re-run bootstrap.sh to retry)"
+    fi
+  fi
+else
+  echo "   ✓ Not Apple Silicon - Rosetta 2 not required"
 fi
 
 # Step 1: Update repository to latest version
