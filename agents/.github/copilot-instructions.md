@@ -66,7 +66,7 @@ project/
     └── (skills and prompts deployed to ~/.agents/)
 ```
 
-**Note:** During development, skills and prompts are in `.github/skills/` and `.github/prompts/`. After deployment, they are available at `~/.agents/skills/` and `~/.agents/prompts/`.
+**Note:** Global skills are installed to `~/.agents/skills/` from `~/skills-lock.json`. Project prompts and skills (e.g. OpenSpec) live in each project's `.github/prompts/` and `.github/skills/`.
 
 ### Naming Conventions
 
@@ -121,7 +121,7 @@ project/
 This repository includes development skills deployed to `~/.agents/` for both offline reference and CI/CD integration.
 
 **Location during development:** `.github/skills/` and `.github/prompts/`
-**Location after deployment:** `~/.agents/skills/` and `~/.agents/prompts/`
+**Location after deployment:** `~/.agents/skills/` (global skills)
 
 **Copilot should use the deployed location:** `~/.agents/`
 

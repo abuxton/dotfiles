@@ -1,80 +1,52 @@
 #!/usr/bin/env bash
 # ============================================================================
-# deploy-agents.sh - Agent Configuration Deployment
+# deploy-agents.sh - Agent Configuration & Global Skills Deployment
 # ============================================================================
 #
 # PURPOSE:
-#   Deploy AI agent configurations to home directory. This script is run
-#   AFTER bootstrap.sh and setup.sh to configure local agent environments.
-#   It symlinks all agent configuration directories and the primary agents
-#   documentation to the home directory for system-wide access.
+#   Deploy AI agent configurations and the device-wide (global) skill set to
+#   the home directory. Run AFTER bootstrap.sh and setup.sh.
 #
 # USAGE:
-#   bash deploy-agents.sh           # Run interactive deployment
-#   bash deploy-agents.sh --dry-run # Preview changes without applying
-#   bash deploy-agents.sh --force   # Deploy without confirmation
+#   bash deploy-agents.sh                      # Interactive deployment
+#   bash deploy-agents.sh --dry-run            # Preview changes without applying
+#   bash deploy-agents.sh --force              # Deploy without confirmation
+#   bash deploy-agents.sh --skip-skills        # Don't run `npx skills install`
+#   bash deploy-agents.sh --skills-agent <a>   # Link skills to agent <a> (repeatable;
+#                                              #   default: claude-code)
 #   bash deploy-agents.sh --enable-zsh-plugins # Also update ~/.zshrc plugins array
-#   bash deploy-agents.sh -f        # Alias for --force
-#   bash deploy-agents.sh --help    # Show this help message
+#   bash deploy-agents.sh --help               # Show help
 #
 # RELATIONSHIP WITH bootstrap.sh AND setup.sh:
-#   bootstrap.sh is FIRST  (repo sync + rsync deploy)
-#   setup.sh is SECOND     (symlinks + profiles + configuration)
-#   deploy-agents.sh is THIRD (agent configs + skill deployment)
-#
-#   Typical workflow:
 #     1. bash bootstrap.sh        ← git pull, rsync, oh-my-zsh, npm globals
 #     2. bash setup.sh            ← symlinks, profiles, directories
-#     3. bash deploy-agents.sh    ← agent configs, skills, prompts
-#     4. Start new shell          ← agents available in $HOME/.agents/
+#     3. bash deploy-agents.sh    ← agent configs, global skills, plugins
+#
+# GLOBAL SKILLS MODEL:
+#   agents/skills-lock.json is the device's global skills lock. It is a
+#   `skills` CLI (https://github.com/vercel-labs/skills) project lock, and
+#   $HOME is treated as the "project":
+#
+#     ~/skills-lock.json  →  <dotfiles>/agents/skills-lock.json   (symlink)
+#
+#   `cd ~ && npx skills install` then restores every locked skill into
+#   ~/.agents/skills/ (the canonical, agent-agnostic location used by Codex,
+#   Copilot, OpenCode, Cursor, Gemini CLI, ...) and symlinks each one into
+#   ~/.claude/skills/ for Claude Code.
+#
+#   To add a global skill, run from $HOME:  cd ~ && npx skills add <source>
+#   The CLI writes through the symlink, so the repo lock is updated; commit it.
 #
 # RESPONSIBILITIES:
-#
-#   1. AGENT CONFIG DIRECTORIES
-#      - Symlinks ./agents/.agents/ → ~/.agents/
-#      - Symlinks ./agents/.bob/ → ~/.bob/
-#      - Symlinks ./agents/.claude/ → ~/.claude/
-#      - Symlinks ./agents/.github/ → ~/.github/
-#      - Symlinks ./agents/.opencode/ → ~/.opencode/
-#      - Creates symlinks for all agent-specific configurations
-#      - Backup-safe: existing files backed up before symlinking
-#      Full responsibility: All agent configs available at ~/.agents/, etc.
-#
-#   2. AGENT DOCUMENTATION
-#      - Symlinks ./agents/AGENTS.md → $HOME/AGENTS.md
-#      - Makes primary agent workflow guide available at home
-#      - Enables system-wide reference to agent configuration
-#      Full responsibility: $HOME/AGENTS.md available
-#
-#   3. SKILLS & PROMPTS DEPLOYMENT
-#      - Makes deployed skills available at ~/.agents/skills/
-#      - Makes deployed prompts available at ~/.agents/prompts/
-#      - Makes deployed commands available at ~/.agents/commands/
-#      - Includes: OpenSpec skills, git-workflow, domain-specific skills
-#      Full responsibility: All skills accessible for agent operations
-#
-#   4. COMPREHENSIVE VALIDATION
-#      - Verifies all symlinks exist and point to correct locations
-#      - Validates agent configuration structure
-#      - Tests skill availability
-#      - Confirms $HOME/AGENTS.md accessibility
-#      Full responsibility: Agent deployment is valid and ready
-#
-#   5. OH MY ZSH AI CLI PLUGINS
-#      - Syncs https://github.com/abuxton/ohmyzsh-ai-cli-plugins
-#      - Symlinks plugin folders into ~/.oh-my-zsh/custom/plugins/
-#      - Deploys claude, codex, and gemini plugin directories
-#      - Warns if plugins are not enabled in ~/.zshrc
-#      Full responsibility: AI CLI completion plugins are available to oh-my-zsh
-#
-# DEPLOYMENT PHASES:
-#   Phase 1: Parse arguments & validate environment
-#   Phase 2: Validate dotfiles directory exists
-#   Phase 3: Create symlinks for agent config directories
-#   Phase 4: Create symlink for AGENTS.md
-#   Phase 5: Deploy oh-my-zsh AI CLI plugins
-#   Phase 6: Validate all symlinks and permissions
-#   Phase 7: Display deployment summary
+#   1. ~/.agents and ~/.claude stay real directories (they hold per-device
+#      state: installed skills, sessions, history, plugins). Each repo-managed
+#      item inside agents/.agents and agents/.claude is symlinked into them.
+#   2. Other agent config dirs (.github, .opencode, optional .bob) are
+#      symlinked whole: ~/.<dir> → agents/.<dir>
+#   3. ~/AGENTS.md → agents/AGENTS.md
+#   4. ~/skills-lock.json → agents/skills-lock.json, then `npx skills install`
+#   5. Oh My Zsh AI CLI plugins (claude, codex, gemini)
+#   6. Validation and summary
 #
 # ============================================================================
 
@@ -84,14 +56,23 @@ set -euo pipefail
 # Configuration
 # ============================================================================
 
-# Get script directory and dotfiles path
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 DOTFILES_DIR="${SCRIPT_DIR}"
 AGENTS_DIR="${DOTFILES_DIR}/agents"
+SKILLS_LOCK_FILE="skills-lock.json"
 AI_ZSH_PLUGIN_REPO_URL="https://github.com/abuxton/ohmyzsh-ai-cli-plugins.git"
 AI_ZSH_PLUGIN_CACHE_DIR="${HOME}/.cache/ohmyzsh-ai-cli-plugins"
 OH_MY_ZSH_CUSTOM_PLUGINS_DIR="${HOME}/.oh-my-zsh/custom/plugins"
 AI_ZSH_PLUGIN_NAMES=("claude" "codex" "gemini")
+
+# Directories that hold per-device state: kept as real dirs in $HOME, with
+# repo-managed items linked inside them.
+MERGE_AGENT_DIRS=(".agents" ".claude")
+# Directories symlinked whole. Missing ones are skipped (.bob is gitignored).
+LINK_AGENT_DIRS=(".bob" ".github" ".opencode")
+# Items inside merge dirs that are never linked: device-local state, or files
+# owned by the skills CLI.
+MERGE_EXCLUDES=("skills" ".skill-lock.json" "cache" "backups")
 
 # Color codes
 RED='\033[0;31m'
@@ -105,16 +86,20 @@ DRY_RUN=false
 FORCE=false
 VERBOSE=false
 ENABLE_ZSH_PLUGINS=false
+SKIP_SKILLS=false
+SKILLS_AGENTS=()
 
 # Counters
 SYMLINKS_CREATED=0
 SYMLINKS_SKIPPED=0
 SYMLINKS_UPDATED=0
+SYMLINKS_PRUNED=0
 ERRORS=0
 ZSH_PLUGINS_READY=0
 ZSH_PLUGINS_SKIPPED=0
 ZSH_PLUGINS_ENABLED=0
 ZSH_PLUGINS_ENABLE_SKIPPED=0
+SKILLS_STATUS="not run"
 
 # ============================================================================
 # Functions
@@ -134,7 +119,7 @@ warning() {
 
 error() {
     echo -e "${RED}✗${NC} $*"
-    ((ERRORS++))
+    ERRORS=$((ERRORS + 1))
 }
 
 log_verbose() {
@@ -143,64 +128,109 @@ log_verbose() {
     fi
 }
 
+is_excluded() {
+    local name="$1" ex
+    for ex in "${MERGE_EXCLUDES[@]}"; do
+        [[ "$name" == "$ex" ]] && return 0
+    done
+    return 1
+}
+
 # Create symlink with backup and idempotency
 create_symlink() {
     local source="$1"
     local target="$2"
     local name="$3"
 
-    # Check if source exists
     if [[ ! -e "$source" ]]; then
         error "Source does not exist: $source"
         return 1
     fi
 
-    # Handle existing target
-    if [[ -e "$target" ]]; then
-        if [[ -L "$target" ]]; then
-            # Is a symlink - check if it points to the right place
-            local current_target=$(readlink "$target")
-            if [[ "$current_target" == "$source" ]]; then
-                log_verbose "Symlink already correct: $name"
-                ((SYMLINKS_SKIPPED++))
-                return 0
-            else
-                # Points to wrong location - update it
-                log_verbose "Updating symlink: $name ($current_target → $source)"
-                if [[ "$DRY_RUN" != true ]]; then
-                    rm "$target"
-                    ln -s "$source" "$target"
-                fi
-                ((SYMLINKS_UPDATED++))
-                return 0
-            fi
+    if [[ -L "$target" ]]; then
+        local current_target
+        current_target=$(readlink "$target")
+        if [[ "$current_target" == "$source" ]]; then
+            log_verbose "Symlink already correct: $name"
+            SYMLINKS_SKIPPED=$((SYMLINKS_SKIPPED + 1))
         else
-            # Is a regular file/directory - back it up
-            local backup_dir="${HOME}/.dotfiles.backup"
-            local backup_path="${backup_dir}/$(basename "$target").$(date +%s).bak"
-            warning "Target exists and is not a symlink: $target"
-
+            log_verbose "Updating symlink: $name ($current_target → $source)"
             if [[ "$DRY_RUN" != true ]]; then
-                mkdir -p "$backup_dir"
-                mv "$target" "$backup_path"
-                log_verbose "Backed up to: $backup_path"
+                rm "$target"
                 ln -s "$source" "$target"
             fi
-            ((SYMLINKS_CREATED++))
-            return 0
+            SYMLINKS_UPDATED=$((SYMLINKS_UPDATED + 1))
         fi
-    else
-        # Target doesn't exist - create symlink
-        log_verbose "Creating symlink: $name"
+    elif [[ -e "$target" ]]; then
+        local backup_dir="${HOME}/.dotfiles.backup"
+        local backup_path
+        backup_path="${backup_dir}/$(basename "$target").$(date +%s).bak"
+        warning "Target exists and is not a symlink, backing up: $target → $backup_path"
         if [[ "$DRY_RUN" != true ]]; then
+            mkdir -p "$backup_dir"
+            mv "$target" "$backup_path"
             ln -s "$source" "$target"
         fi
-        ((SYMLINKS_CREATED++))
-        return 0
+        SYMLINKS_CREATED=$((SYMLINKS_CREATED + 1))
+    else
+        log_verbose "Creating symlink: $name"
+        if [[ "$DRY_RUN" != true ]]; then
+            mkdir -p "$(dirname "$target")"
+            ln -s "$source" "$target"
+        fi
+        SYMLINKS_CREATED=$((SYMLINKS_CREATED + 1))
     fi
+    return 0
 }
 
-# Validate symlink
+# Ensure ~/<dir> is a real directory. Earlier versions of this script made
+# ~/.agents and ~/.claude whole-dir symlinks into the repo; undo that.
+ensure_real_dir() {
+    local target="$1"
+    if [[ -L "$target" ]]; then
+        warning "Replacing whole-dir symlink with a real directory: $target → $(readlink "$target")"
+        if [[ "$DRY_RUN" != true ]]; then
+            rm "$target"
+            mkdir -p "$target"
+        fi
+    elif [[ ! -d "$target" ]]; then
+        log_verbose "Creating directory: $target"
+        [[ "$DRY_RUN" != true ]] && mkdir -p "$target"
+    fi
+    return 0
+}
+
+# Link every repo-managed item of agents/<dir> into ~/<dir>
+merge_link_dir() {
+    local dir="$1"
+    local src_dir="${AGENTS_DIR}/${dir}"
+    local dst_dir="${HOME}/${dir}"
+    local item name
+
+    ensure_real_dir "$dst_dir"
+    shopt -s dotglob nullglob
+    for item in "$src_dir"/*; do
+        name="$(basename "$item")"
+        if is_excluded "$name"; then
+            log_verbose "Skipping device-local item: ${dir}/${name}"
+            continue
+        fi
+        create_symlink "$item" "${dst_dir}/${name}" "${dir}/${name}" || true
+    done
+    shopt -u dotglob nullglob
+}
+
+# List the targets merge_link_dir manages for <dir>
+merge_link_targets() {
+    local dir="$1" item name
+    shopt -s dotglob nullglob
+    for item in "${AGENTS_DIR}/${dir}"/*; do
+        name="$(basename "$item")"
+        is_excluded "$name" || echo "${dir}/${name}"
+    done
+    shopt -u dotglob nullglob
+}
+
 validate_symlink() {
     local target="$1"
     local name="$2"
@@ -209,15 +239,79 @@ validate_symlink() {
         error "Not a symlink: $target ($name)"
         return 1
     fi
-
-    local source=$(readlink "$target")
-    if [[ ! -e "$source" ]]; then
-        error "Symlink target does not exist: $target → $source"
+    if [[ ! -e "$target" ]]; then
+        error "Symlink target does not exist: $target → $(readlink "$target")"
         return 1
     fi
-
     success "Verified: $name"
     return 0
+}
+
+# Remove broken symlinks in $HOME that point into agents/ (left behind when an
+# item is deleted from the repo, e.g. the old prompts/ and commands/ folders).
+prune_stale_links() {
+    local link dir
+    local candidates=()
+
+    shopt -s dotglob nullglob
+    for dir in "${MERGE_AGENT_DIRS[@]}"; do
+        [[ -d "${HOME}/${dir}" && ! -L "${HOME}/${dir}" ]] && candidates+=("${HOME}/${dir}"/*)
+    done
+    shopt -u dotglob nullglob
+    for dir in "${LINK_AGENT_DIRS[@]}"; do
+        candidates+=("${HOME}/${dir}")
+    done
+
+    for link in ${candidates[@]+"${candidates[@]}"}; do
+        [[ -L "$link" && ! -e "$link" ]] || continue
+        [[ "$(readlink "$link")" == "${AGENTS_DIR}/"* ]] || continue
+        log_verbose "Removing stale symlink: $link → $(readlink "$link")"
+        [[ "$DRY_RUN" != true ]] && rm "$link"
+        SYMLINKS_PRUNED=$((SYMLINKS_PRUNED + 1))
+    done
+    return 0
+}
+
+# Restore global skills from ~/skills-lock.json with the skills CLI
+install_global_skills() {
+    local agent_args=() a
+
+    if [[ "$SKIP_SKILLS" == true ]]; then
+        log "Skipping skills install (--skip-skills)"
+        SKILLS_STATUS="skipped (--skip-skills)"
+        return 0
+    fi
+
+    if ! command -v npx >/dev/null 2>&1; then
+        warning "npx not found; skipping skills install. Install Node.js 22.20+ and re-run."
+        SKILLS_STATUS="skipped (npx not found)"
+        return 0
+    fi
+
+    for a in "${SKILLS_AGENTS[@]}"; do
+        agent_args+=(--agent "$a")
+    done
+
+    log ""
+    log "Installing global skills from ~/${SKILLS_LOCK_FILE} (agents: ${SKILLS_AGENTS[*]})..."
+
+    if [[ "$DRY_RUN" == true ]]; then
+        log_verbose "Would run: (cd ~ && npx -y skills install --no-frozen-lockfile ${agent_args[*]})"
+        SKILLS_STATUS="dry run"
+        return 0
+    fi
+
+    # Run from $HOME so the CLI uses ~/skills-lock.json (→ repo lock) and
+    # installs to ~/.agents/skills, linking into ~/.claude/skills.
+    # --no-frozen-lockfile lets it record content hashes for new entries.
+    if (cd "$HOME" && npx -y skills install --no-frozen-lockfile "${agent_args[@]}"); then
+        success "Global skills installed"
+        SKILLS_STATUS="installed"
+    else
+        error "npx skills install failed"
+        SKILLS_STATUS="failed"
+        return 1
+    fi
 }
 
 zshrc_has_plugin() {
@@ -227,15 +321,12 @@ zshrc_has_plugin() {
     if [[ ! -f "$zshrc_file" && ! -L "$zshrc_file" ]]; then
         return 1
     fi
-
     if grep -q "^[[:space:]]*${plugin}[[:space:]]*$" "$zshrc_file"; then
         return 0
     fi
-
     if grep -q "^plugins=(.*${plugin}.*)" "$zshrc_file"; then
         return 0
     fi
-
     return 1
 }
 
@@ -247,13 +338,13 @@ deploy_ohmyzsh_ai_plugins() {
 
     if [[ ! -d "${HOME}/.oh-my-zsh" ]]; then
         warning "oh-my-zsh not found at ${HOME}/.oh-my-zsh; skipping AI CLI plugin deployment"
-        ((ZSH_PLUGINS_SKIPPED+=${#AI_ZSH_PLUGIN_NAMES[@]}))
+        ZSH_PLUGINS_SKIPPED=$((ZSH_PLUGINS_SKIPPED + ${#AI_ZSH_PLUGIN_NAMES[@]}))
         return 0
     fi
 
     if ! command -v git >/dev/null 2>&1; then
         warning "git command not found; skipping AI CLI plugin deployment"
-        ((ZSH_PLUGINS_SKIPPED+=${#AI_ZSH_PLUGIN_NAMES[@]}))
+        ZSH_PLUGINS_SKIPPED=$((ZSH_PLUGINS_SKIPPED + ${#AI_ZSH_PLUGIN_NAMES[@]}))
         return 0
     fi
 
@@ -266,26 +357,24 @@ deploy_ohmyzsh_ai_plugins() {
             log_verbose "Would create symlink: ${plugin_root}/${plugin} -> ${cache_dir}/${plugin}"
         done
         return 0
+    fi
+
+    if [[ -d "${cache_dir}/.git" ]]; then
+        log_verbose "Updating cached plugin repository: ${cache_dir}"
+        if ! git -C "$cache_dir" pull --ff-only >/dev/null 2>&1; then
+            warning "Failed to update ${cache_dir}; keeping existing local copy"
+        fi
     else
-        if [[ -d "${cache_dir}/.git" ]]; then
-            log_verbose "Updating cached plugin repository: ${cache_dir}"
-            if ! git -C "$cache_dir" pull --ff-only >/dev/null 2>&1; then
-                warning "Failed to update ${cache_dir}; keeping existing local copy"
-            fi
-        else
-            log_verbose "Cloning plugin repository: ${repo_url}"
-            mkdir -p "$(dirname "$cache_dir")"
-            if ! git clone "$repo_url" "$cache_dir" >/dev/null 2>&1; then
-                error "Failed to clone plugin repository: ${repo_url}"
-                ((ZSH_PLUGINS_SKIPPED+=${#AI_ZSH_PLUGIN_NAMES[@]}))
-                return 1
-            fi
+        log_verbose "Cloning plugin repository: ${repo_url}"
+        mkdir -p "$(dirname "$cache_dir")"
+        if ! git clone "$repo_url" "$cache_dir" >/dev/null 2>&1; then
+            error "Failed to clone plugin repository: ${repo_url}"
+            ZSH_PLUGINS_SKIPPED=$((ZSH_PLUGINS_SKIPPED + ${#AI_ZSH_PLUGIN_NAMES[@]}))
+            return 1
         fi
     fi
 
-    if [[ "$DRY_RUN" != true ]]; then
-        mkdir -p "$plugin_root"
-    fi
+    mkdir -p "$plugin_root"
 
     for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
         source="${cache_dir}/${plugin}"
@@ -293,17 +382,17 @@ deploy_ohmyzsh_ai_plugins() {
 
         if [[ ! -d "$source" ]]; then
             warning "Plugin source not found: $source"
-            ((ZSH_PLUGINS_SKIPPED++))
+            ZSH_PLUGINS_SKIPPED=$((ZSH_PLUGINS_SKIPPED + 1))
             continue
         fi
 
         if create_symlink "$source" "$target" "oh-my-zsh plugin: ${plugin}"; then
-            ((ZSH_PLUGINS_READY++))
+            ZSH_PLUGINS_READY=$((ZSH_PLUGINS_READY + 1))
             if ! zshrc_has_plugin "$plugin"; then
                 warning "Plugin '${plugin}' is deployed but not enabled in ~/.zshrc plugins array"
             fi
         else
-            ((ZSH_PLUGINS_SKIPPED++))
+            ZSH_PLUGINS_SKIPPED=$((ZSH_PLUGINS_SKIPPED + 1))
         fi
     done
 }
@@ -321,26 +410,26 @@ enable_ohmyzsh_plugins_in_zshrc() {
 
     if [[ ! -f "$zshrc_file" && ! -L "$zshrc_file" ]]; then
         warning "~/.zshrc not found; cannot enable plugins automatically"
-        ((ZSH_PLUGINS_ENABLE_SKIPPED+=${#AI_ZSH_PLUGIN_NAMES[@]}))
+        ZSH_PLUGINS_ENABLE_SKIPPED=$((ZSH_PLUGINS_ENABLE_SKIPPED + ${#AI_ZSH_PLUGIN_NAMES[@]}))
         return 0
     fi
 
     if ! grep -q "^plugins=(" "$zshrc_file"; then
         warning "No plugins=(...) block found in ~/.zshrc; please add plugins manually"
-        ((ZSH_PLUGINS_ENABLE_SKIPPED+=${#AI_ZSH_PLUGIN_NAMES[@]}))
+        ZSH_PLUGINS_ENABLE_SKIPPED=$((ZSH_PLUGINS_ENABLE_SKIPPED + ${#AI_ZSH_PLUGIN_NAMES[@]}))
         return 0
     fi
 
     for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
         if zshrc_has_plugin "$plugin"; then
             log_verbose "~/.zshrc already contains plugin: ${plugin}"
-            ((ZSH_PLUGINS_ENABLE_SKIPPED++))
+            ZSH_PLUGINS_ENABLE_SKIPPED=$((ZSH_PLUGINS_ENABLE_SKIPPED + 1))
             continue
         fi
 
         if [[ "$DRY_RUN" == true ]]; then
             log_verbose "Would add '${plugin}' to ~/.zshrc plugins array"
-            ((ZSH_PLUGINS_ENABLED++))
+            ZSH_PLUGINS_ENABLED=$((ZSH_PLUGINS_ENABLED + 1))
             continue
         fi
 
@@ -364,51 +453,39 @@ enable_ohmyzsh_plugins_in_zshrc() {
         cat "$temp_file" > "$zshrc_file"
         rm -f "$temp_file"
         success "Enabled plugin in ~/.zshrc: ${plugin}"
-        ((ZSH_PLUGINS_ENABLED++))
+        ZSH_PLUGINS_ENABLED=$((ZSH_PLUGINS_ENABLED + 1))
     done
 }
 
 show_help() {
     cat << EOF
-${BLUE}deploy-agents.sh${NC} - Deploy agent configurations to home directory
+deploy-agents.sh - Deploy agent configurations and global skills
 
-${BLUE}USAGE:${NC}
+USAGE:
   bash deploy-agents.sh [OPTIONS]
 
-${BLUE}OPTIONS:${NC}
-  --dry-run      Preview changes without applying
-  --force, -f    Deploy without confirmation
-    --enable-zsh-plugins  Add claude/codex/gemini to ~/.zshrc plugins array
-  -v, --verbose  Show detailed output
-  -h, --help     Show this help message
+OPTIONS:
+  --dry-run               Preview changes without applying
+  --force, -f             Deploy without confirmation
+  --skip-skills           Don't run 'npx skills install'
+  --skills-agent <name>   Link skills into this agent (repeatable, default: claude-code)
+  --enable-zsh-plugins    Add claude/codex/gemini to ~/.zshrc plugins array
+  -v, --verbose           Show detailed output
+  -h, --help              Show this help message
 
-${BLUE}EXAMPLES:${NC}
-  bash deploy-agents.sh        # Interactive deployment
-  bash deploy-agents.sh --dry-run   # Preview first
-  bash deploy-agents.sh --force     # Deploy without prompts
-    bash deploy-agents.sh --enable-zsh-plugins
+DEPLOYS:
+  ~/skills-lock.json  → agents/skills-lock.json   (global skills lock)
+  ~/.agents/<item>    → agents/.agents/<item>     (per item; ~/.agents stays a real dir)
+  ~/.claude/<item>    → agents/.claude/<item>     (per item; ~/.claude stays a real dir)
+  ~/.github, ~/.opencode, ~/.bob (if present)    → agents/<dir>
+  ~/AGENTS.md         → agents/AGENTS.md
 
-${BLUE}DESCRIPTION:${NC}
-  Deploys AI agent configurations from agents/ to the home directory.
+  Then: cd ~ && npx skills install
+    → skills in ~/.agents/skills/, linked into ~/.claude/skills/
 
-  Creates symlinks for:
-    - ~/.agents/     (OpenSpec and domain-specific skills)
-    - ~/.bob/        (Bob agent configuration)
-    - ~/.claude/     (Claude agent configuration)
-    - ~/.github/     (GitHub Copilot configuration)
-    - ~/.opencode/   (OpenCode CLI configuration)
-    - ~/AGENTS.md    (Primary agent workflow documentation)
-
-  Symlinks are idempotent - safe to run multiple times.
-
-${BLUE}WORKFLOW:${NC}
-  1. bash bootstrap.sh      ← First: repo sync + initial deployment
-  2. bash setup.sh          ← Second: dotfiles + profiles
-  3. bash deploy-agents.sh  ← Third: agent configurations
-  4. New shell              ← Agents ready in ~/.agents/
-
-${BLUE}REFERENCE:${NC}
-  See ~/AGENTS.md for complete agent workflow documentation.
+ADDING A GLOBAL SKILL:
+  cd ~ && npx skills add <owner/repo> --skill <name>
+  The repo's agents/skills-lock.json is updated through the symlink; commit it.
 
 EOF
 }
@@ -417,7 +494,6 @@ EOF
 # Main Script
 # ============================================================================
 
-# Parse arguments
 while [[ $# -gt 0 ]]; do
     case $1 in
         --dry-run)
@@ -428,6 +504,15 @@ while [[ $# -gt 0 ]]; do
         --force|-f)
             FORCE=true
             shift
+            ;;
+        --skip-skills)
+            SKIP_SKILLS=true
+            shift
+            ;;
+        --skills-agent)
+            [[ $# -ge 2 ]] || { error "--skills-agent requires a value"; exit 1; }
+            SKILLS_AGENTS+=("$2")
+            shift 2
             ;;
         --enable-zsh-plugins)
             ENABLE_ZSH_PLUGINS=true
@@ -449,6 +534,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+[[ ${#SKILLS_AGENTS[@]} -eq 0 ]] && SKILLS_AGENTS=("claude-code")
+
 # ============================================================================
 # Validation
 # ============================================================================
@@ -456,71 +543,73 @@ done
 log "Agent Configuration Deployment"
 log "=============================="
 
-# Check if agents directory exists
-if [[ ! -d "$AGENTS_DIR" ]]; then
-    error "Agents directory not found: $AGENTS_DIR"
+[[ -d "$AGENTS_DIR" ]] || { error "Agents directory not found: $AGENTS_DIR"; exit 1; }
+[[ -f "$AGENTS_DIR/AGENTS.md" ]] || { error "AGENTS.md not found: $AGENTS_DIR/AGENTS.md"; exit 1; }
+[[ -f "$AGENTS_DIR/$SKILLS_LOCK_FILE" ]] || { error "Skills lock not found: $AGENTS_DIR/$SKILLS_LOCK_FILE"; exit 1; }
+
+if command -v jq >/dev/null 2>&1 && ! jq -e '.skills | type == "object"' "$AGENTS_DIR/$SKILLS_LOCK_FILE" >/dev/null 2>&1; then
+    error "Invalid skills lock (no .skills object): $AGENTS_DIR/$SKILLS_LOCK_FILE"
     exit 1
 fi
 
-# Check if AGENTS.md exists
-if [[ ! -f "$AGENTS_DIR/AGENTS.md" ]]; then
-    error "AGENTS.md not found: $AGENTS_DIR/AGENTS.md"
-    exit 1
-fi
-
-# Validate agent config directories exist
-declare -a AGENT_DIRS=(".agents" ".bob" ".claude" ".github" ".opencode")
-for dir in "${AGENT_DIRS[@]}"; do
-    if [[ ! -d "$AGENTS_DIR/$dir" ]]; then
-        error "Agent directory not found: $AGENTS_DIR/$dir"
+declare -a PRESENT_MERGE_DIRS=()
+for dir in "${MERGE_AGENT_DIRS[@]}"; do
+    if [[ -d "$AGENTS_DIR/$dir" ]]; then
+        PRESENT_MERGE_DIRS+=("$dir")
+    else
+        warning "Agent directory not found, skipping: $AGENTS_DIR/$dir"
     fi
 done
 
-if [[ $ERRORS -gt 0 ]]; then
-    exit 1
-fi
+declare -a PRESENT_LINK_DIRS=()
+for dir in "${LINK_AGENT_DIRS[@]}"; do
+    if [[ -d "$AGENTS_DIR/$dir" ]]; then
+        PRESENT_LINK_DIRS+=("$dir")
+    else
+        log_verbose "Optional agent directory not present, skipping: $AGENTS_DIR/$dir"
+    fi
+done
 
 # ============================================================================
-# Preview Deployment Plan (shown for all modes)
+# Preview Deployment Plan
 # ============================================================================
 
 echo ""
 log "Deployment Plan:"
 log "================="
-
-log ""
-log "Agent configurations will be deployed to:"
-for dir in "${AGENT_DIRS[@]}"; do
+echo "  - ${HOME}/${SKILLS_LOCK_FILE} ← ${AGENTS_DIR}/${SKILLS_LOCK_FILE}"
+for dir in ${PRESENT_MERGE_DIRS[@]+"${PRESENT_MERGE_DIRS[@]}"}; do
+    while IFS= read -r rel; do
+        echo "  - ${HOME}/${rel} ← ${AGENTS_DIR}/${rel}"
+    done < <(merge_link_targets "$dir")
+done
+for dir in ${PRESENT_LINK_DIRS[@]+"${PRESENT_LINK_DIRS[@]}"}; do
     echo "  - ${HOME}/${dir} ← ${AGENTS_DIR}/${dir}"
 done
 echo "  - ${HOME}/AGENTS.md ← ${AGENTS_DIR}/AGENTS.md"
 echo ""
 
-log "Deployed resources:"
-echo "  • ~/.agents/skills/     - All available skills"
-echo "  • ~/.agents/prompts/    - Agent-specific prompts"
-echo "  • ~/.agents/commands/   - CLI command definitions"
-echo "  • ~/.oh-my-zsh/custom/plugins/{claude,codex,gemini}/ - AI CLI completions"
-echo "  • ~/AGENTS.md           - Workflow documentation"
-echo ""
-
-log "Oh My Zsh plugin source repository:"
-echo "  - ${AI_ZSH_PLUGIN_REPO_URL}"
-echo ""
-
-if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
-    log "Zsh plugin auto-enable mode: enabled"
-    echo "  - ~/.zshrc plugins array will be updated for: ${AI_ZSH_PLUGIN_NAMES[*]}"
-    echo ""
+if command -v jq >/dev/null 2>&1; then
+    log "Global skills in lock: $(jq '.skills | length' "$AGENTS_DIR/$SKILLS_LOCK_FILE")"
 fi
+if [[ "$SKIP_SKILLS" == true ]]; then
+    echo "  • skills install: skipped"
+else
+    echo "  • cd ~ && npx skills install (agents: ${SKILLS_AGENTS[*]})"
+    echo "      → ~/.agents/skills/, linked into ~/.claude/skills/"
+fi
+echo "  • ~/.oh-my-zsh/custom/plugins/{claude,codex,gemini}/ from ${AI_ZSH_PLUGIN_REPO_URL}"
+if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
+    echo "  • ~/.zshrc plugins array updated for: ${AI_ZSH_PLUGIN_NAMES[*]}"
+fi
+echo ""
 
 # ============================================================================
-# Confirmation (only in interactive mode)
+# Confirmation
 # ============================================================================
 
 if [[ "$DRY_RUN" == true ]]; then
-    log "${YELLOW}DRY RUN MODE${NC} - Preview complete. No changes will be applied."
-    log "Run without --dry-run to apply changes."
+    log "${YELLOW}DRY RUN MODE${NC} - No changes will be applied."
 elif [[ "$FORCE" != true ]]; then
     read -p "Continue with deployment? (y/N) " -n 1 -r
     echo
@@ -533,32 +622,27 @@ else
 fi
 
 # ============================================================================
-# Deploy Agent Config Directories
+# Deploy
 # ============================================================================
 
 log ""
-log "Creating agent configuration symlinks..."
+log "Linking global skills lock..."
+create_symlink "${AGENTS_DIR}/${SKILLS_LOCK_FILE}" "${HOME}/${SKILLS_LOCK_FILE}" "$SKILLS_LOCK_FILE" || true
 
-for dir in "${AGENT_DIRS[@]}"; do
-    source="${AGENTS_DIR}/${dir}"
-    target="${HOME}/${dir}"
-    log_verbose "Processing: $dir"
-    create_symlink "$source" "$target" "$dir" || true
+log ""
+log "Linking agent configuration..."
+prune_stale_links
+for dir in ${PRESENT_MERGE_DIRS[@]+"${PRESENT_MERGE_DIRS[@]}"}; do
+    log_verbose "Processing (per item): $dir"
+    merge_link_dir "$dir"
 done
+for dir in ${PRESENT_LINK_DIRS[@]+"${PRESENT_LINK_DIRS[@]}"}; do
+    log_verbose "Processing (whole dir): $dir"
+    create_symlink "${AGENTS_DIR}/${dir}" "${HOME}/${dir}" "$dir" || true
+done
+create_symlink "${AGENTS_DIR}/AGENTS.md" "${HOME}/AGENTS.md" "AGENTS.md" || true
 
-# ============================================================================
-# Deploy AGENTS.md
-# ============================================================================
-
-log ""
-log "Creating AGENTS.md symlink..."
-source="${AGENTS_DIR}/AGENTS.md"
-target="${HOME}/AGENTS.md"
-create_symlink "$source" "$target" "AGENTS.md" || true
-
-# ============================================================================
-# Deploy Oh My Zsh AI CLI Plugins
-# ============================================================================
+install_global_skills || true
 
 deploy_ohmyzsh_ai_plugins || true
 enable_ohmyzsh_plugins_in_zshrc || true
@@ -567,18 +651,33 @@ enable_ohmyzsh_plugins_in_zshrc || true
 # Validation
 # ============================================================================
 
-# Only validate if not in dry-run mode (symlinks won't exist in dry-run)
 if [[ "$DRY_RUN" != true ]]; then
     log ""
     log "Validating deployment..."
 
-    for dir in "${AGENT_DIRS[@]}"; do
-        target="${HOME}/${dir}"
-        validate_symlink "$target" "$dir" || true
+    validate_symlink "${HOME}/${SKILLS_LOCK_FILE}" "$SKILLS_LOCK_FILE" || true
+    for dir in ${PRESENT_MERGE_DIRS[@]+"${PRESENT_MERGE_DIRS[@]}"}; do
+        while IFS= read -r rel; do
+            validate_symlink "${HOME}/${rel}" "$rel" || true
+        done < <(merge_link_targets "$dir")
     done
+    for dir in ${PRESENT_LINK_DIRS[@]+"${PRESENT_LINK_DIRS[@]}"}; do
+        validate_symlink "${HOME}/${dir}" "$dir" || true
+    done
+    validate_symlink "${HOME}/AGENTS.md" "AGENTS.md" || true
 
-    target="${HOME}/AGENTS.md"
-    validate_symlink "$target" "AGENTS.md" || true
+    if [[ "$SKILLS_STATUS" == "installed" ]] && command -v jq >/dev/null 2>&1; then
+        missing=0
+        while IFS= read -r skill; do
+            if [[ ! -f "${HOME}/.agents/skills/${skill}/SKILL.md" ]]; then
+                warning "Locked skill not installed: ${skill}"
+                missing=$((missing + 1))
+            fi
+        done < <(jq -r '.skills | keys[]' "${HOME}/${SKILLS_LOCK_FILE}")
+        if [[ $missing -eq 0 ]]; then
+            success "Verified: all locked skills present in ~/.agents/skills"
+        fi
+    fi
 
     if [[ -d "${HOME}/.oh-my-zsh" ]]; then
         for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
@@ -597,73 +696,29 @@ fi
 log ""
 log "Deployment Summary"
 log "=================="
-log_verbose "Symlinks created:    $SYMLINKS_CREATED"
-log_verbose "Symlinks skipped:    $SYMLINKS_SKIPPED"
-log_verbose "Symlinks updated:    $SYMLINKS_UPDATED"
+log "Symlinks created:    $SYMLINKS_CREATED"
+log "Symlinks unchanged:  $SYMLINKS_SKIPPED"
+log "Symlinks updated:    $SYMLINKS_UPDATED"
+log "Stale links pruned:  $SYMLINKS_PRUNED"
+log "Skills install:      $SKILLS_STATUS"
+log "Oh My Zsh AI plugins ready/skipped: ${ZSH_PLUGINS_READY}/${ZSH_PLUGINS_SKIPPED}"
+if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
+    log "Oh My Zsh plugins enabled/skipped in ~/.zshrc: ${ZSH_PLUGINS_ENABLED}/${ZSH_PLUGINS_ENABLE_SKIPPED}"
+fi
 
 if [[ $ERRORS -gt 0 ]]; then
     error "Errors encountered:  $ERRORS"
     exit 1
 fi
 
+log ""
 if [[ "$DRY_RUN" == true ]]; then
-    log ""
-    success "Dry run complete."
-    log ""
-    log "What would be deployed:"
-    log "  Source directories:"
-    for dir in "${AGENT_DIRS[@]}"; do
-        log "    ${AGENTS_DIR}/${dir}/"
-    done
-    log "    ${AGENTS_DIR}/AGENTS.md"
-    log "    ${AI_ZSH_PLUGIN_CACHE_DIR}/{claude,codex,gemini}/"
-    if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
-        log "    ~/.zshrc plugins=(...) block"
-    fi
-    log ""
-    log "  Symbolic links to create:"
-    for dir in "${AGENT_DIRS[@]}"; do
-        log "    ${HOME}/${dir} → ${AGENTS_DIR}/${dir}"
-    done
-    log "    ${HOME}/AGENTS.md → ${AGENTS_DIR}/AGENTS.md"
-    log "    ${OH_MY_ZSH_CUSTOM_PLUGINS_DIR}/{claude,codex,gemini} → ${AI_ZSH_PLUGIN_CACHE_DIR}/{claude,codex,gemini}"
-    if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
-        log "    ~/.zshrc updated to include: ${AI_ZSH_PLUGIN_NAMES[*]}"
-    fi
-    log ""
-    log "${YELLOW}No changes were applied in dry-run mode.${NC}"
-    log "Run 'bash deploy-agents.sh' to apply, or 'bash deploy-agents.sh --force' to skip confirmation."
+    success "Dry run complete. No changes were applied."
+    log "Run 'bash deploy-agents.sh' to apply, or add --force to skip confirmation."
 else
-    log ""
-    success "Agent configurations deployed successfully!"
-    log ""
-    log "Agent resources are now available at:"
-    log "  - ~/.agents/skills/        (OpenSpec and domain-specific skills)"
-    log "  - ~/.agents/prompts/       (Agent prompts and templates)"
-    log "  - ~/.agents/commands/      (CLI command definitions)"
-    log "  - ~/.oh-my-zsh/custom/plugins/claude"
-    log "  - ~/.oh-my-zsh/custom/plugins/codex"
-    log "  - ~/.oh-my-zsh/custom/plugins/gemini"
-    log "  - ~/AGENTS.md              (Workflow documentation)"
-    log ""
-    log "Oh My Zsh AI plugins ready: ${ZSH_PLUGINS_READY}"
-    log "Oh My Zsh AI plugins skipped: ${ZSH_PLUGINS_SKIPPED}"
-    if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
-        log "Oh My Zsh plugins enabled in ~/.zshrc: ${ZSH_PLUGINS_ENABLED}"
-        log "Oh My Zsh plugin enables skipped: ${ZSH_PLUGINS_ENABLE_SKIPPED}"
-    fi
-    log ""
-    log "Verify deployment:"
-    log "  ls -la ~/.agents/"
-    log "  ls -la ~/.oh-my-zsh/custom/plugins/"
-    log "  cat ~/AGENTS.md"
-    log ""
-    log "Next steps:"
-    log "  1. Review ~/.agents/ structure"
-    log "  2. Configure agent-specific settings in ~/.agents/settings.json"
-    log "  3. Start using agents with: copilot, claude, opencode, etc."
-    log ""
-    log "Reference: See ~/AGENTS.md for complete documentation"
+    success "Agent configurations deployed."
+    log "Add a global skill:  cd ~ && npx skills add <owner/repo> --skill <name>"
+    log "Then commit:         ${AGENTS_DIR}/${SKILLS_LOCK_FILE}"
 fi
 
 exit 0

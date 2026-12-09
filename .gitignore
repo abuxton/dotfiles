@@ -36,3 +36,9 @@ node_modules
 ./agents/.bob/*.json
 agents/.bob/
 agents/.bob/tmp/**
+
+# Agent runtime artifacts (device-local, never committed)
+agents/.claude/cache/
+agents/.claude/backups/
+agents/.agents/skills/
+agents/.agents/.skill-lock.json

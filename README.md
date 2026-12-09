@@ -38,7 +38,7 @@ git clone https://github.com/abuxton/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 bash bootstrap.sh       # 1. git pull, oh-my-zsh, rsync dotfiles into $HOME
 bash setup.sh           # 2. symlinks, profiles, directories, secrets template
-bash deploy-agents.sh   # 3. AI agent configs and oh-my-zsh AI CLI plugins
+bash deploy-agents.sh   # 3. AI agent configs, global skills, oh-my-zsh AI CLI plugins
 ./validate-dotfiles.sh  # verify
 ```
 
@@ -52,7 +52,7 @@ when you intend to overwrite home-directory copies with the repository versions.
 |--------|-------------|-------------|---------|
 | `bootstrap.sh` | New machine, or to force-refresh deployed copies | Yes, but rsync **overwrites** files in `$HOME` | `--dry-run`, `--force`/`-f`, `--skip-npm` |
 | `setup.sh` | After bootstrap, and any time to reconfigure | Yes (idempotent) | `--dry-run`, `--skip-brew` |
-| `deploy-agents.sh` | After setup, and any time to update agent configs | Yes (idempotent) | `--dry-run`, `--force`/`-f`, `--enable-zsh-plugins`, `--verbose` |
+| `deploy-agents.sh` | After setup, and any time to update agent configs | Yes (idempotent) | `--dry-run`, `--force`/`-f`, `--skip-skills`, `--skills-agent`, `--enable-zsh-plugins`, `--verbose` |
 | `migrate.sh` | Moving an old bootstrap-only install to the current workflow | Yes | `--dry-run`, `--auto` |
 
 **`bootstrap.sh`**: repository sync and initial deployment
@@ -184,16 +184,42 @@ bootstraps are not deleted automatically.
 
 ## AI agent configuration
 
-`deploy-agents.sh` symlinks agent configuration from `agents/` into `$HOME`:
+`deploy-agents.sh` symlinks agent configuration from `agents/` into `$HOME`.
+`~/.agents/` and `~/.claude/` stay real directories, because they hold
+per-device state such as installed skills, sessions and history. The script
+links each repo-managed item into them instead of replacing the whole folder.
 
 | Target | Source | Purpose |
 |--------|--------|---------|
-| `~/.agents/` | `agents/.agents/` | Shared skills, prompts, commands, `settings.json` |
-| `~/.bob/` | `agents/.bob/` | IBM Bob configuration |
-| `~/.claude/` | `agents/.claude/` | Claude Code configuration |
-| `~/.github/` | `agents/.github/` | GitHub Copilot configuration |
-| `~/.opencode/` | `agents/.opencode/` | OpenCode CLI configuration |
+| `~/skills-lock.json` | `agents/skills-lock.json` | Global skills lock for this device |
+| `~/.agents/<item>` | `agents/.agents/<item>` | Agent-wide `settings.json` |
+| `~/.claude/<item>` | `agents/.claude/<item>` | Claude Code `settings.json`, `CLAUDE.md` |
+| `~/.bob/` | `agents/.bob/` | IBM Bob configuration (optional, gitignored) |
+| `~/.github/` | `agents/.github/` | GitHub Copilot `copilot-instructions.md` |
 | `~/AGENTS.md` | `agents/AGENTS.md` | Agent workflow guide |
+
+### Global skills
+
+`agents/skills-lock.json` lists the skills every AI agent on the device
+should have. It is a [`skills`](https://github.com/vercel-labs/skills) CLI
+lock, with `$HOME` as the project. After linking it, the script runs:
+
+```bash
+cd ~ && npx skills install --agent claude-code
+```
+
+This restores each skill into `~/.agents/skills/`, which Codex, Copilot,
+OpenCode, Cursor and Gemini CLI read, and links it into `~/.claude/skills/`.
+Pass `--skills-agent <name>` (repeatable) to link other agents, or
+`--skip-skills` to skip the install. Requires Node.js 22.20+.
+
+To add a global skill, install it from `$HOME`. The CLI writes through the
+symlink, so commit the updated lock afterwards:
+
+```bash
+cd ~ && npx skills add <owner/repo> --skill <name>
+git -C ~/.dotfiles add agents/skills-lock.json
+```
 
 It also syncs [ohmyzsh-ai-cli-plugins](https://github.com/abuxton/ohmyzsh-ai-cli-plugins)
 and links the `claude`, `codex` and `gemini` plugins into
