@@ -213,13 +213,33 @@ OpenCode, Cursor and Gemini CLI read, and links it into `~/.claude/skills/`.
 Pass `--skills-agent <name>` (repeatable) to link other agents, or
 `--skip-skills` to skip the install. Requires Node.js 22.20+.
 
-To add a global skill, install it from `$HOME`. The CLI writes through the
-symlink, so commit the updated lock afterwards:
+#### Maintaining the lock
+
+Run every `skills` command **from `$HOME` and without `-g`**. In `~`, the CLI
+treats your home folder as the project, so it reads and writes
+`~/skills-lock.json`, which is the repo's lock. `-g` writes to a separate
+global lock (`~/.agents/.skill-lock.json`) that this repo doesn't track.
+
+| Task | Command (from `~`) |
+|------|--------------------|
+| Add a skill | `npx skills add <owner/repo> --skill <name>` |
+| Remove a skill | `npx skills remove <name>` |
+| Check for upstream changes | `npx skills check` |
+| Update to latest upstream | `npx skills update` |
+| List what's installed | `npx skills list` |
+| Restore on a new machine | `bash ~/.dotfiles/deploy-agents.sh` |
+
+Every change lands in `agents/skills-lock.json` through the symlink, so
+commit it on a branch afterwards:
 
 ```bash
-cd ~ && npx skills add <owner/repo> --skill <name>
-git -C ~/.dotfiles add agents/skills-lock.json
+cd ~/.dotfiles && git switch -c chore/skills-<what> origin/main
+git add agents/skills-lock.json && git commit -m "chore(agents): <what>"
 ```
+
+If `deploy-agents.sh` reports `Failed to restore <skill>`, the skill was
+renamed or removed upstream. Run `npx skills remove <skill>` from `~` and
+add its replacement if there is one.
 
 It also syncs [ohmyzsh-ai-cli-plugins](https://github.com/abuxton/ohmyzsh-ai-cli-plugins)
 and links the `claude`, `codex` and `gemini` plugins into
