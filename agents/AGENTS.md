@@ -33,28 +33,22 @@ This structure enables methodical progression from planning through completion.
 
 ## Available Skills
 
-All skills are available in a unified location. The path depends on your context:
+Global skills are installed system-wide from a lock file, not stored in the
+dotfiles repo:
 
-**Development (in project):**
-- **Location:** `./.agents/skills/`
-- **Commands:** `./.agents/commands/`
-- **Prompts:** `./.agents/prompts/`
-- **Configuration:** `./.agents/settings.json`
-
-**Deployed (system-wide):**
-- **Location:** `~/.agents/skills/`
-- **Commands:** `~/.agents/commands/`
-- **Prompts:** `~/.agents/prompts/`
+- **Skills lock:** `~/skills-lock.json` (symlink to the dotfiles repo's
+  `agents/skills-lock.json`)
+- **Installed skills:** `~/.agents/skills/` (linked into `~/.claude/skills/`)
 - **Configuration:** `~/.agents/settings.json`
 
-Access available skills:
+Project-scoped tooling such as OpenSpec skills, prompts and commands is
+generated in each project by its own CLI (for example `openspec init`), so it
+lives in the project's `.agents/`, `.github/` or `.opencode/` folders.
 
 ```bash
-# During development (in project)
-ls ./.agents/skills/
-
-# After deployment to home directory
-ls ~/.agents/skills/
+ls ~/.agents/skills/                              # global skills
+cd ~ && npx skills list                           # what the lock installs
+cd ~ && npx skills add <owner/repo> --skill <name> # add a global skill
 ```
 
 All skills follow the same conceptual pattern:
@@ -270,21 +264,8 @@ schema: spec-driven
 
 ### Agent Resources Configuration
 
-Agent settings and environment configuration lives in `~/.agents/settings.json`:
-
-```json
-{
-  "version": "1.0",
-  "settings": {
-    "// Comment": "Agent integration settings"
-  },
-  "skills": {},
-  "commands": {},
-  "prompts": {}
-}
-```
-
-During development, this file is at `./.agents/settings.json` in your project. When deployed to your home directory, agents use `~/.agents/settings.json` to configure their behavior and available resources.
+Agent-wide settings live in `~/.agents/settings.json`, which is symlinked from
+the dotfiles repo's `agents/.agents/settings.json`.
 
 ## Tips for Effective Use
 
@@ -314,60 +295,18 @@ When ready to commit work:
 
 ## Agent Integration
 
-All agents access the same unified resource structure in `~/.agents/`:
+Global skills share one location, `~/.agents/`:
 
 ```
+~/skills-lock.json   # Global skills lock (→ dotfiles agents/skills-lock.json)
 ~/.agents/
-├── skills/          # All OpenSpec and domain-specific skills
-│   ├── openspec-new-change/
-│   ├── openspec-apply-change/
-│   ├── openspec-explore/
-│   ├── openspec-verify-change/
-│   ├── openspec-archive-change/
-│   ├── openspec-bulk-archive-change/
-│   ├── openspec-continue-change/
-│   ├── openspec-ff-change/
-│   ├── openspec-sync-specs/
-│   ├── openspec-onboard/
-│   ├── git-workflow/
-│   ├── go-development-skill/
-│   └── [other domain-specific skills]
-│
-├── commands/        # CLI command definitions for OpenCode and similar
-│   └── [command definitions]
-│
-├── prompts/         # Prompt templates for Copilot and other agents
-│   ├── opsx-new.prompt.md
-│   ├── opsx-apply.prompt.md
-│   ├── opsx-explore.prompt.md
-│   └── [other prompts]
-│
-└── settings.json    # Configuration and integration settings
+├── skills/          # Installed by `npx skills install` from the lock
+└── settings.json    # → dotfiles agents/.agents/settings.json
+~/.claude/skills/    # Symlinks into ~/.agents/skills/ for Claude Code
 ```
 
-### How Different Agents Use `~/.agents/`
-
-During development, agents reference `.agents/` in your project directory. After deployment, the same structure is available at `~/.agents/` for system-wide access.
-
-**Claude AI:**
-- Loads skills from `~/.agents/skills/`
-- References prompts for guidance
-- Uses settings.json for integration parameters
-
-**GitHub Copilot:**
-- Uses `~/.agents/prompts/` for custom prompt workflows
-- Accesses skills from `~/.agents/skills/`
-- References settings.json for VS Code integration
-
-**OpenCode CLI:**
-- Uses `~/.agents/commands/` for CLI operations
-- Loads skills from `~/.agents/skills/`
-- Reads settings.json for CLI configuration
-
-**Custom Integrations:**
-- Any agent can read from `~/.agents/skills/`
-- Use `~/.agents/settings.json` for agent-specific configuration
-- Reference `~/.agents/prompts/` for interaction patterns
+Codex, GitHub Copilot, OpenCode, Cursor and Gemini CLI read
+`~/.agents/skills/` directly. Claude Code reads `~/.claude/skills/`.
 
 ## Common Workflows
 
@@ -493,16 +432,9 @@ The `./tmp/` directory is git-ignored to prevent version control of ephemeral fi
 ## Directory Reference
 
 **Agent Resources (Deployed):**
-- `~/.agents/skills/` - All OpenSpec and domain-specific skills
-- `~/.agents/commands/` - CLI command definitions
-- `~/.agents/prompts/` - Prompt templates for agent workflows
+- `~/skills-lock.json` - Global skills lock
+- `~/.agents/skills/` - Installed global skills
 - `~/.agents/settings.json` - Agent configuration and integration settings
-
-**Agent Resources (Development):**
-- `.agents/skills/` - All OpenSpec and domain-specific skills
-- `.agents/commands/` - CLI command definitions
-- `.agents/prompts/` - Prompt templates for agent workflows
-- `.agents/settings.json` - Agent configuration and integration settings
 
 **Project Configuration:**
 - `openspec/config.yaml` - Schema and project context
@@ -510,5 +442,5 @@ The `./tmp/` directory is git-ignored to prevent version control of ephemeral fi
 - `openspec/specs/` - Specification files for the project
 
 **Deployment:**
-- Copy entire `.agents/` directory from project to `~/.agents/` for system-wide home-based access
-- Agents automatically locate resources in `~/.agents/` on any system
+- Run `deploy-agents.sh` from the dotfiles repo: it links global config and runs
+  `cd ~ && npx skills install` to restore skills from the lock
