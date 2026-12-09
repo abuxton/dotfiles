@@ -1,0 +1,815 @@
+{
+  "version": 1,
+  "skills": {
+    "act": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/act/SKILL.md"
+    },
+    "agent-governance": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/agent-governance/SKILL.md"
+    },
+    "agent-teams": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/conjure/skills/agent-teams/SKILL.md"
+    },
+    "agentic-eval": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/agentic-eval/SKILL.md"
+    },
+    "ansible-automation": {
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/aj-geddes/useful-ai-prompts.git",
+      "skillPath": "skills/ansible-automation/SKILL.md"
+    },
+    "architecture-blueprint-generator": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/architecture-blueprint-generator/SKILL.md"
+    },
+    "architecture-review": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/pensive/skills/architecture-review/SKILL.md"
+    },
+    "asciinema-record": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/asciinema-record/SKILL.md"
+    },
+    "automate-this": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/automate-this/SKILL.md"
+    },
+    "azure-verified-modules": {
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/hashicorp/agent-skills.git",
+      "skillPath": "terraform/code-generation/skills/azure-verified-modules/SKILL.md"
+    },
+    "blast-radius": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/pensive/skills/blast-radius/SKILL.md"
+    },
+    "bob-sessions": {
+      "source": "abuxton/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/skills.git",
+      "skillPath": "skills/bob-sessions/SKILL.md"
+    },
+    "breakdown-feature-implementation": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/breakdown-feature-implementation/SKILL.md"
+    },
+    "breakdown-feature-prd": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/breakdown-feature-prd/SKILL.md"
+    },
+    "breakdown-plan": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/breakdown-plan/SKILL.md"
+    },
+    "breakdown-test": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/breakdown-test/SKILL.md"
+    },
+    "bug-review": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/pensive/skills/bug-review/SKILL.md"
+    },
+    "chief-of-staff": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/in-progress/chief-of-staff/SKILL.md"
+    },
+    "code-review": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/code-review/SKILL.md"
+    },
+    "codebase-design": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/codebase-design/SKILL.md"
+    },
+    "commit": {
+      "source": "seabbs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/seabbs/skills.git",
+      "skillPath": "plugins/dev-workflow/skills/commit/SKILL.md"
+    },
+    "content-management-systems": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/content-management-systems/SKILL.md"
+    },
+    "context-map": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/context-map/SKILL.md"
+    },
+    "convert-plaintext-to-md": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/convert-plaintext-to-md/SKILL.md"
+    },
+    "copilot-instructions-blueprint-generator": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/copilot-instructions-blueprint-generator/SKILL.md"
+    },
+    "create-agentsmd": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-agentsmd/SKILL.md"
+    },
+    "create-architectural-decision-record": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-architectural-decision-record/SKILL.md"
+    },
+    "create-github-action-workflow-specification": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-github-action-workflow-specification/SKILL.md"
+    },
+    "create-github-issue-feature-from-specification": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-github-issue-feature-from-specification/SKILL.md"
+    },
+    "create-github-issues-feature-from-implementation-plan": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-github-issues-feature-from-implementation-plan/SKILL.md"
+    },
+    "create-github-issues-for-unmet-specification-requirements": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-github-issues-for-unmet-specification-requirements/SKILL.md"
+    },
+    "create-implementation-plan": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-implementation-plan/SKILL.md"
+    },
+    "create-readme": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-readme/SKILL.md"
+    },
+    "create-specification": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-specification/SKILL.md"
+    },
+    "create-technical-spike": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-technical-spike/SKILL.md"
+    },
+    "create-tldr-page": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/create-tldr-page/SKILL.md"
+    },
+    "dependabot": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/dependabot/SKILL.md"
+    },
+    "diagnosing-bugs": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md"
+    },
+    "dispatching-parallel-agents": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/dispatching-parallel-agents/SKILL.md"
+    },
+    "do-nothing-scripting": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/do-nothing-scripting/SKILL.md"
+    },
+    "doc-consolidation": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/sanctum/skills/doc-consolidation/SKILL.md"
+    },
+    "doc-generator": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/scribe/skills/doc-generator/SKILL.md"
+    },
+    "doc-updates": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/sanctum/skills/doc-updates/SKILL.md"
+    },
+    "document-conversion": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/leyline/skills/document-conversion/SKILL.md"
+    },
+    "documentation-writer": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/documentation-writer/SKILL.md"
+    },
+    "domain-modeling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md"
+    },
+    "doublecheck": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/doublecheck/SKILL.md"
+    },
+    "finalize-agent-prompt": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/finalize-agent-prompt/SKILL.md"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "skillPath": "skills/find-skills/SKILL.md"
+    },
+    "finishing-a-development-branch": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/finishing-a-development-branch/SKILL.md"
+    },
+    "first-ask": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/first-ask/SKILL.md"
+    },
+    "generate-custom-instructions-from-codebase": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/generate-custom-instructions-from-codebase/SKILL.md"
+    },
+    "git-commit": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/git-commit/SKILL.md"
+    },
+    "git-flow-branch-creator": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/git-flow-branch-creator/SKILL.md"
+    },
+    "gitattributes-manager": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/gitattributes-manager/SKILL.md"
+    },
+    "github-actions-creator": {
+      "source": "davila7/claude-code-templates",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/davila7/claude-code-templates.git",
+      "skillPath": "cli-tool/components/skills/development/github-actions-creator/SKILL.md"
+    },
+    "github-gist": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/github-gist/SKILL.md"
+    },
+    "github-issues": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/github-issues/SKILL.md"
+    },
+    "grill-me": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/grill-me/SKILL.md"
+    },
+    "grill-with-docs": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md"
+    },
+    "grilling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/grilling/SKILL.md"
+    },
+    "handoff": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/handoff/SKILL.md"
+    },
+    "implement": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/implement/SKILL.md"
+    },
+    "implement-spec": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/implement-spec/SKILL.md"
+    },
+    "improve-codebase-architecture": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md"
+    },
+    "issue-reply": {
+      "source": "seabbs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/seabbs/skills.git",
+      "skillPath": "plugins/github-ops/skills/issue-reply/SKILL.md"
+    },
+    "issue-summary": {
+      "source": "seabbs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/seabbs/skills.git",
+      "skillPath": "plugins/github-ops/skills/issue-summary/SKILL.md"
+    },
+    "jira": {
+      "source": "softaworks/agent-toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/softaworks/agent-toolkit.git",
+      "skillPath": "skills/jira/SKILL.md"
+    },
+    "jira-cli": {
+      "source": "code-and-sorts/awesome-copilot-agents",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/code-and-sorts/awesome-copilot-agents.git",
+      "skillPath": "skills/jira-cli/SKILL.md"
+    },
+    "loop-me": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/in-progress/loop-me/SKILL.md"
+    },
+    "make-repo-contribution": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/make-repo-contribution/SKILL.md"
+    },
+    "makefile-generation": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/attune/skills/makefile-generation/SKILL.md"
+    },
+    "makefile-review": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/pensive/skills/makefile-review/SKILL.md"
+    },
+    "markdown-documentation": {
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/aj-geddes/useful-ai-prompts.git",
+      "skillPath": "skills/markdown-documentation/SKILL.md"
+    },
+    "markdown-to-html": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/markdown-to-html/SKILL.md"
+    },
+    "obs-memory": {
+      "source": "adamtylerlynch/obsidian-agent-memory-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/adamtylerlynch/obsidian-agent-memory-skills.git",
+      "skillPath": "skills/obs/SKILL.md"
+    },
+    "obsidian-bases": {
+      "source": "kepano/obsidian-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/kepano/obsidian-skills.git",
+      "skillPath": "skills/obsidian-bases/SKILL.md"
+    },
+    "obsidian-cli": {
+      "source": "kepano/obsidian-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/kepano/obsidian-skills.git",
+      "skillPath": "skills/obsidian-cli/SKILL.md"
+    },
+    "obsidian-markdown": {
+      "source": "kepano/obsidian-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/kepano/obsidian-skills.git",
+      "skillPath": "skills/obsidian-markdown/SKILL.md"
+    },
+    "onboard": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/gauntlet/skills/onboard/SKILL.md"
+    },
+    "playwright-cli": {
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/microsoft/playwright-cli.git",
+      "skillPath": "skills/playwright-cli/SKILL.md"
+    },
+    "pr": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/pr/SKILL.md"
+    },
+    "pr-prep": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/sanctum/skills/pr-prep/SKILL.md"
+    },
+    "pr-review": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/sanctum/skills/pr-review/SKILL.md"
+    },
+    "publishing-npm": {
+      "source": "abuxton/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/skills.git",
+      "skillPath": "skills/publishing-npm/SKILL.md"
+    },
+    "receiving-code-review": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/receiving-code-review/SKILL.md"
+    },
+    "refactor": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/refactor/SKILL.md"
+    },
+    "refactor-method-complexity-reduce": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/refactor-method-complexity-reduce/SKILL.md"
+    },
+    "refactor-module": {
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/hashicorp/agent-skills.git",
+      "skillPath": "terraform/module-generation/skills/refactor-module/SKILL.md"
+    },
+    "refactor-plan": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/refactor-plan/SKILL.md"
+    },
+    "remember": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/remember/SKILL.md"
+    },
+    "remove-ai-marks": {
+      "source": "guillaumemeyer/watermarks-remover",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/guillaumemeyer/watermarks-remover.git",
+      "skillPath": "skills/remove-ai-marks/SKILL.md"
+    },
+    "requesting-code-review": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/requesting-code-review/SKILL.md"
+    },
+    "research": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/research/SKILL.md"
+    },
+    "retro": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/retro/SKILL.md"
+    },
+    "roundup": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/roundup/SKILL.md"
+    },
+    "roundup-setup": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/roundup-setup/SKILL.md"
+    },
+    "run-acceptance-tests": {
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/hashicorp/agent-skills.git",
+      "skillPath": "terraform/provider-development/skills/run-acceptance-tests/SKILL.md"
+    },
+    "scaffold-exercises": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/misc/scaffold-exercises/SKILL.md"
+    },
+    "shields-badges": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/shields-badges/SKILL.md"
+    },
+    "skill-creator": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/skill-creator/SKILL.md"
+    },
+    "subagent-driven-development": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/subagent-driven-development/SKILL.md"
+    },
+    "suggest-awesome-github-copilot-instructions": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/suggest-awesome-github-copilot-instructions/SKILL.md"
+    },
+    "suggest-awesome-github-copilot-skills": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/suggest-awesome-github-copilot-skills/SKILL.md"
+    },
+    "taskfile-automation": {
+      "source": "seabbs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/seabbs/skills.git",
+      "skillPath": "plugins/dev-workflow/skills/taskfile-automation/SKILL.md"
+    },
+    "tdd": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/tdd/SKILL.md"
+    },
+    "teach": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/teach/SKILL.md"
+    },
+    "technology-stack-blueprint-generator": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/technology-stack-blueprint-generator/SKILL.md"
+    },
+    "terraform-style-guide": {
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/hashicorp/agent-skills.git",
+      "skillPath": "terraform/code-generation/skills/terraform-style-guide/SKILL.md"
+    },
+    "terraform-test": {
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/hashicorp/agent-skills.git",
+      "skillPath": "terraform/code-generation/skills/terraform-test/SKILL.md"
+    },
+    "tldr-prompt": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/tldr-prompt/SKILL.md"
+    },
+    "to-questionnaire": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/to-questionnaire/SKILL.md"
+    },
+    "to-spec": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/to-spec/SKILL.md"
+    },
+    "to-tickets": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/to-tickets/SKILL.md"
+    },
+    "triage": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/triage/SKILL.md"
+    },
+    "user-story-writing": {
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/aj-geddes/useful-ai-prompts.git",
+      "skillPath": "skills/user-story-writing/SKILL.md"
+    },
+    "using-git-worktrees": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/using-git-worktrees/SKILL.md"
+    },
+    "using-superpowers": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/using-superpowers/SKILL.md"
+    },
+    "verification-before-completion": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "skillPath": "skills/verification-before-completion/SKILL.md"
+    },
+    "vhs-recording": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/scry/skills/vhs-recording/SKILL.md"
+    },
+    "wait-what": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/wait-what/SKILL.md"
+    },
+    "war-room": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/attune/skills/war-room/SKILL.md"
+    },
+    "war-room-checkpoint": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/attune/skills/war-room-checkpoint/SKILL.md"
+    },
+    "wizard": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/wizard/SKILL.md"
+    },
+    "workflow-diagram": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/cartograph/skills/workflow-diagram/SKILL.md"
+    },
+    "workflow-improvement": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/sanctum/skills/workflow-improvement/SKILL.md"
+    },
+    "write-coding-standards-from-file": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/write-coding-standards-from-file/SKILL.md"
+    },
+    "writing-beats": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/in-progress/writing-beats/SKILL.md"
+    },
+    "writing-clearly-and-concisely": {
+      "source": "softaworks/agent-toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/softaworks/agent-toolkit.git",
+      "skillPath": "skills/writing-clearly-and-concisely/SKILL.md"
+    },
+    "writing-for-agents": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md"
+    },
+    "writing-fragments": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/in-progress/writing-fragments/SKILL.md"
+    },
+    "writing-rules": {
+      "source": "athola/claude-night-market",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/athola/claude-night-market.git",
+      "skillPath": "plugins/hookify/skills/writing-rules/SKILL.md"
+    },
+    "writing-shape": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/in-progress/writing-shape/SKILL.md"
+    },
+    "writing-skills": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/writing-skills/SKILL.md"
+    },
+    "xkcd-says-what": {
+      "source": "abuxton/Skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/abuxton/Skills.git",
+      "skillPath": "skills/xkcd-says-what/SKILL.md"
+    }
+  }
+}

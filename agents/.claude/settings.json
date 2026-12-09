@@ -1,30 +1,14 @@
 {
   "hooks": {
-    "SessionStart": [
+    "Notification": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
           }
         ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Stop": [
+      },
       {
         "matcher": "",
         "hooks": [
@@ -38,41 +22,13 @@
     ],
     "PermissionRequest": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
           }
         ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
+      },
       {
         "matcher": "",
         "hooks": [
@@ -86,12 +42,149 @@
     ],
     "PostToolUse": [
       {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      },
+      {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
             "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
             "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/abuxton/.config/iterm2/it2\" handle-agent-hook"
           }
         ]
       }
@@ -120,7 +213,19 @@
         ]
       }
     ],
-    "SubagentStop": [
+    "TeammateIdle": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
       {
         "matcher": "",
         "hooks": [
@@ -133,5 +238,12 @@
       }
     ]
   },
-  "theme": "dark"
+  "statusLine": {
+    "type": "command",
+    "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-statusline.js\""
+  },
+  "theme": "auto",
+  "enabledPlugins": {
+    "swift-lsp@claude-plugins-official": true
+  }
 }
