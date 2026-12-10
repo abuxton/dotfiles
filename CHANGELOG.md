@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `.exports` sets `OBSIDIAN_VAULT_PATH` to `~/src/obsidian/memory` so the obs-memory agent skill finds the Obsidian vault in every shell.
 - `bootstrap.sh` installs Rosetta 2 on Apple Silicon (`softwareupdate --install-rosetta --agree-to-license`) as Step 0b; skipped on Intel/non-macOS and when already installed, honours `--dry-run`.
 
 ### Documentation

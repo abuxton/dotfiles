@@ -33,3 +33,5 @@ export MANPAGER='less -X';
 # https://stackoverflow.com/a/42265848/96656
 export GPG_TTY=$(tty);
 
+# Obsidian agent-memory vault used by the obs-memory skill.
+export OBSIDIAN_VAULT_PATH="${HOME}/src/obsidian/memory";
