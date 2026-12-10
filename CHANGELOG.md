@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `.exports` sets `OBSIDIAN_VAULT_PATH` to `~/src/obsidian/memory` so the obs-memory agent skill finds the Obsidian vault in every shell.
-- `agents/.claude/settings.json` adds an `autoMode.environment` block describing the trusted environment for Claude Code auto mode.
+- `agents/.claude/settings.json` adds an account-wide `autoMode.environment` block for Claude Code auto mode (trusted repos are the user's own under github.com/abuxton; auto mode only reads this key from user settings).
 - `bootstrap.sh` installs Rosetta 2 on Apple Silicon (`softwareupdate --install-rosetta --agree-to-license`) as Step 0b; skipped on Intel/non-macOS and when already installed, honours `--dry-run`.
 
 ### Documentation
