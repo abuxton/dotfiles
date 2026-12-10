@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `agents/.claude/settings.json` adds an account-wide `autoMode.environment` block for Claude Code auto mode (trusted repos are the user's own under github.com/abuxton; auto mode only reads this key from user settings).
 - `bootstrap.sh` installs Rosetta 2 on Apple Silicon (`softwareupdate --install-rosetta --agree-to-license`) as Step 0b; skipped on Intel/non-macOS and when already installed, honours `--dry-run`.
 
+### Removed
+- `pretty-format-json` pre-commit hook: it sorts keys and escapes non-ASCII across whole files, which fights tool-written JSON such as `agents/.claude/settings.json`. `check-json` still validates syntax.
+
 ### Documentation
 
 #### Audit: Deployment Coverage & Script Responsibilities (New)
