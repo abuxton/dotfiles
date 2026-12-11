@@ -162,7 +162,15 @@ alias abc-netstat='netstat tulpn'
 alias weather='open http://wttr.in/London'
 alias glr="curl -s https://api.github.com/users/abuxton/repos | jq '.[]|.html_url\' "
 alias gls='curl -s https://api.github.com/'
-alias curli='curl -I' #get health responce header form curl
+# curl helpers
+alias curli='curl -I' # response headers only (HEAD request)
+alias curlh='curl -sSL -D - -o /dev/null' # response headers via GET, follows redirects (for servers that reject HEAD)
+alias curlc='curl -sSL -o /dev/null -w "%{http_code}\n"' # HTTP status code only, e.g. curlc https://example.com -> 200
+alias curlv='curl -v' # verbose: request/response headers and TLS handshake
+alias curlt='curl -sSL -o /dev/null -w "dns:%{time_namelookup}s connect:%{time_connect}s tls:%{time_appconnect}s ttfb:%{time_starttransfer}s total:%{time_total}s code:%{http_code}\n"' # timing breakdown
+alias curlr='curl -sSL -o /dev/null -w "%{num_redirects} redirect(s) -> %{url_effective} (%{http_code})\n"' # where a URL ends up after redirects
+alias curlj='curl -sSL -H "Accept: application/json"' # request JSON, pipe to jq
+alias curlf='curl -fsSL' # non-zero exit on HTTP >= 400, for scripts and && chains
 # lazy admin
 alias monitor="htop && open -a Activity\ Monitor"
 alias history='fc -li'
