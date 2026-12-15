@@ -1,0 +1,53 @@
+# abuxton/dotfiles
+
+> macOS-first dotfiles: ZSH (Oh My Zsh, Powerlevel10k) with simplified Bash, per-tool profiles, Homebrew helpers, optional macOS preferences, and AI agent configuration with a global skills lock. Deployment is three idempotent Bash scripts, run in order, each with a `--dry-run` preview. This file tells coding agents (Claude Code, GitHub Copilot, OpenAI Codex and others) how to run, preview and validate the deployment. To change the repository itself, follow AGENTS.md instead.
+
+The checkout lives at `~/.dotfiles`. Run every command from there.
+
+Run order:
+
+1. `bash bootstrap.sh`: installs Xcode Command Line Tools if missing, runs `git pull`, installs Oh My Zsh, and rsyncs repository files into `$HOME`. It overwrites home-directory copies.
+2. `bash setup.sh`: creates backup-safe symlinks, function modules and `~/.bash_secrets`, offers Homebrew, configures Touch ID for sudo, then validates.
+3. `bash deploy-agents.sh`: links agent configuration into `~/.claude`, `~/.agents` and `~/.github`, and restores global skills from `agents/skills-lock.json`. Needs Node.js 22.20+.
+4. `./validate-dotfiles.sh`: checks symlinks, profiles and permissions.
+
+On a new Mac, Strap runs steps 1 to 3 through `script/setup`, installs Homebrew Bundle, then runs `script/strap-after-setup`, which installs deferred npm globals and validates.
+
+Rules for agents:
+
+- Preview first. Run the same command with `--dry-run` (or `--do-nothing` for `script/*` and `macos-setup.sh`), show the person the output, and get approval before the real run.
+- Without a terminal, the scripts' `y/n` prompts cannot be answered. Pass the documented non-interactive flag (`--force`, `--skip-brew`) only after the person approves it.
+- Hand these to the person, because they use sudo, Touch ID or typed confirmations: `bootstrap.sh`, `setup.sh`, `script/setup`, `script/strap-after-setup --apply-macos`, `macos-setup.sh --apply` and `migrate.sh`. In Claude Code, the person can run one in the session by typing `! <command>`.
+- You may run these yourself: any `--dry-run` or `--do-nothing` preview, `./validate-dotfiles.sh`, the `tests/` scripts, and `bash deploy-agents.sh --force` once approved.
+- Never read, print or commit `~/.bash_secrets`, `*_profile` files that hold tokens, or anything under `~/Dropbox/profile/`.
+- Edit files in `~/.dotfiles`, never their copies or symlinks in `$HOME`. `bootstrap.sh` overwrites `$HOME` copies on its next run.
+- `deploy-agents.sh` replaces your own `~/.claude/settings.json`, `~/.claude/CLAUDE.md` and `~/.github/` configuration, and backs up the old files to `~/.dotfiles.backup/`. Ask the person to restart you afterwards.
+
+## Run
+
+- [README](https://github.com/abuxton/dotfiles/blob/main/README.md): Quick Start, every script's options, Strap integration, troubleshooting
+- [bootstrap.sh](https://github.com/abuxton/dotfiles/blob/main/bootstrap.sh): Step 1. `--dry-run`, `--force`/`-f`, `--skip-npm`
+- [setup.sh](https://github.com/abuxton/dotfiles/blob/main/setup.sh): Step 2. `--dry-run`, `--skip-brew`
+- [deploy-agents.sh](https://github.com/abuxton/dotfiles/blob/main/deploy-agents.sh): Step 3. `--dry-run`, `--force`/`-f`, `--skip-skills`, `--skills-agent NAME`, `--enable-zsh-plugins`, `--verbose`
+- [validate-dotfiles.sh](https://github.com/abuxton/dotfiles/blob/main/validate-dotfiles.sh): Validation. Safe to run at any time
+- [script/setup](https://github.com/abuxton/dotfiles/blob/main/script/setup): Strap adapter that runs steps 1 to 3. `--dry-run`, `--do-nothing`
+- [script/strap-after-setup](https://github.com/abuxton/dotfiles/blob/main/script/strap-after-setup): Strap post-Homebrew adapter. `--dry-run`, `--do-nothing`, `--apply-macos`
+
+## Docs
+
+- [Bootstrap order diagram](https://github.com/abuxton/dotfiles/blob/main/docs/diagrams/README.md): Every script step and function in call order, with source links
+- [DEPLOYMENT_WORKFLOW.md](https://github.com/abuxton/dotfiles/blob/main/docs/DEPLOYMENT_WORKFLOW.md): Which script to run for a new machine, an update or a repair
+- [DEPLOYMENT_MATRIX.md](https://github.com/abuxton/dotfiles/blob/main/docs/DEPLOYMENT_MATRIX.md): Which script deploys each file
+- [DEPLOYMENT_REFERENCE.md](https://github.com/abuxton/dotfiles/blob/main/docs/DEPLOYMENT_REFERENCE.md): Dry-run behaviour, idempotency and troubleshooting
+- [SHELL_CONFIGURATION.md](https://github.com/abuxton/dotfiles/blob/main/docs/SHELL_CONFIGURATION.md): Shell load order and profiles
+
+## Change the repository
+
+- [AGENTS.md](https://github.com/abuxton/dotfiles/blob/main/AGENTS.md): OpenSpec workflow for features, fixes and refactors
+- [CONTRIBUTING.md](https://github.com/abuxton/dotfiles/blob/main/CONTRIBUTING.md): Contribution guidelines and POSIX-compatible shell patterns
+
+## Optional
+
+- [macos-setup.sh](https://github.com/abuxton/dotfiles/blob/main/macos-setup.sh): Opt-in macOS preferences in phases. `--dry-run`, `--do-nothing`, `--apply`, `--phase NAME`
+- [migrate.sh](https://github.com/abuxton/dotfiles/blob/main/migrate.sh): Move an old bootstrap-only install to the current workflow. `--dry-run`, `--auto`
+- [Strap](https://github.com/MikeMcQuaid/strap): Upstream macOS bootstrap that calls the `script/` adapters

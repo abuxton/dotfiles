@@ -21,6 +21,7 @@ helpers, optional macOS preferences, and AI agent (OpenSpec) configuration.
 ## Contents
 
 - [Quick Start](#quick-start)
+- [Running with an AI agent](#running-with-an-ai-agent)
 - [The setup scripts](#the-setup-scripts)
 - [Strap integration](#strap-integration)
 - [Homebrew](#homebrew)
@@ -45,6 +46,36 @@ bash deploy-agents.sh   # 3. AI agent configs, global skills, oh-my-zsh AI CLI p
 Every script accepts `--dry-run` to preview changes. To update an existing
 machine, re-run `setup.sh` and `deploy-agents.sh`; re-run `bootstrap.sh` only
 when you intend to overwrite home-directory copies with the repository versions.
+
+## Running with an AI agent
+
+[`llms.txt`](./llms.txt) is a short index for coding agents such as Claude
+Code, GitHub Copilot and OpenAI Codex. It follows the
+[llms.txt](https://llmstxt.org/) convention: a summary, the run order, rules for
+agents, and links to every script and document an agent needs. Point an agent
+at it to run, preview or validate this repository:
+
+```text
+Read ~/.dotfiles/llms.txt and set up this Mac with it. Preview each step first.
+```
+
+An agent that only has the repository URL can fetch
+`https://raw.githubusercontent.com/abuxton/dotfiles/main/llms.txt` instead.
+
+| File | Read by | Answers |
+|------|---------|---------|
+| `llms.txt` | Any agent you point at it | How do I **run** these dotfiles? |
+| [`AGENTS.md`](./AGENTS.md) | Agents working in the repository | How do I **change** these dotfiles (OpenSpec)? |
+
+The agent runs `--dry-run` previews, `./validate-dotfiles.sh`, the `tests/`
+scripts and, once you approve, `deploy-agents.sh --force`. It hands you the
+steps that need sudo, Touch ID or a typed confirmation: `bootstrap.sh`,
+`setup.sh`, the `script/` adapters, `macos-setup.sh --apply` and `migrate.sh`.
+In Claude Code, run one of these in the session by typing `! <command>`.
+Restart the agent after `deploy-agents.sh`, which replaces its configuration.
+
+`bootstrap.sh` excludes `llms.txt` from its rsync, so it is never copied into
+`$HOME`.
 
 ## The setup scripts
 
@@ -86,7 +117,9 @@ Existing files are backed up to `~/.dotfiles.backup` before they are replaced.
 
 [![Bootstrap order: entry, bootstrap.sh, setup.sh, deploy-agents.sh, after Homebrew, every new zsh](./docs/diagrams/bootstrap-order.svg)](./docs/diagrams/README.md)
 
-Read the lanes top to bottom and each lane left to right. Every box is one
+Read the lanes top to bottom and each lane left to right. The Entry lane
+shows the three ways in: Strap, a manual clone, or an AI agent reading
+[`llms.txt`](#running-with-an-ai-agent). Every box is one
 script step or function, in the order it is **called**, which is not always the
 order it is declared. Edge labels show the flags (`--skip-npm`, `--skip-brew`,
 `--force`) and prompts that gate each hand-off. The diagram follows the
@@ -405,6 +438,7 @@ More in [docs/DEPLOYMENT_REFERENCE.md](./docs/DEPLOYMENT_REFERENCE.md).
 
 | Document | Covers |
 |----------|--------|
+| [llms.txt](./llms.txt) | Run order and rules for AI coding agents |
 | [diagrams/README.md](./docs/diagrams/README.md) | Visual bootstrap order: scripts, functions and shell load sequence |
 | [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | End-to-end deployment workflow |
 | [DEPLOYMENT_WORKFLOW.md](./docs/DEPLOYMENT_WORKFLOW.md) | "Which script should I run?" decision guide |

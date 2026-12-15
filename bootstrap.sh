@@ -326,6 +326,7 @@ function doIt() {
 		  --exclude "*.sh" \
 		  --exclude "README.md" \
 		  --exclude "LICENSE*" \
+		  --exclude "llms.txt" \
 			--exclude "agents" \
 		  --exclude "*.md" \
 		  --exclude "*_profile" \
