@@ -1,3 +1,6 @@
+# Generated Archify diagrams stay byte-identical to the renderer output
+# (the HTML is a ~1 MB self-contained viewer). Edit the .workflow.json instead.
+exclude: ^docs/diagrams/.*\.(html|svg)$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v2.5.0 # Get the latest from: https://github.com/gruntwork-io/pre-commit/releases
