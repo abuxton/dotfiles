@@ -1,0 +1,821 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "New MacBook bootstrap: script and function order",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/bootstrap-order.html",
+    "repository": {
+      "url": "https://github.com/abuxton/dotfiles.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2a05b45b4fe14c7d7bc9a9488c2379e84a2eb676"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Entry point / outside tool"
+        },
+        "backend": {
+          "label": "Script step or function"
+        },
+        "cloud": {
+          "label": "Network install"
+        },
+        "database": {
+          "label": "Writes into $HOME"
+        },
+        "security": {
+          "label": "Secrets / sudo / security"
+        },
+        "messagebus": {
+          "label": "Optional or flag-gated"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "entry",
+      "label": "Entry"
+    },
+    {
+      "id": "boot",
+      "label": "bootstrap.sh"
+    },
+    {
+      "id": "setup",
+      "label": "setup.sh"
+    },
+    {
+      "id": "agents",
+      "label": "deploy-agents.sh"
+    },
+    {
+      "id": "post",
+      "label": "After Homebrew"
+    },
+    {
+      "id": "shell",
+      "label": "Every new zsh"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "strap",
+      "lane": "entry",
+      "col": 0,
+      "type": "external",
+      "label": "Strap clones repo",
+      "sublabel": "or: git clone + run by hand",
+      "icon": "start",
+      "explanation": "Two ways in. Strap clones ~/.dotfiles and runs the executable script/setup. By hand, README Quick Start runs bootstrap.sh, setup.sh, deploy-agents.sh, then ./validate-dotfiles.sh in that order.",
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 36,
+          "end_line": 48,
+          "label": "manual order"
+        },
+        {
+          "path": "README.md",
+          "line": 80,
+          "end_line": 98,
+          "label": "Strap order"
+        }
+      ]
+    },
+    {
+      "id": "script_setup",
+      "lane": "entry",
+      "col": 1,
+      "type": "backend",
+      "label": "script/setup main()",
+      "sublabel": "run_stage \u00d7 3",
+      "tag": "--dry-run / --do-nothing",
+      "explanation": "main() calls run_stage for run_bootstrap (bootstrap.sh --force --skip-npm, with RUNZSH=no CHSH=no), then run_setup (setup.sh --skip-brew), then run_agents (deploy-agents.sh --force). set -euo pipefail means a failing stage stops the rest.",
+      "sources": [
+        {
+          "path": "script/setup",
+          "line": 58,
+          "end_line": 68,
+          "label": "run_* functions"
+        },
+        {
+          "path": "script/setup",
+          "line": 86,
+          "end_line": 118,
+          "label": "main()"
+        }
+      ]
+    },
+    {
+      "id": "clt",
+      "lane": "boot",
+      "col": 0,
+      "type": "cloud",
+      "label": "Step 0: Xcode CLT",
+      "sublabel": "softwareupdate -i",
+      "tag": "sudo",
+      "explanation": "Runs first because git needs the Command Line Tools. If no CLT package is found it opens the GUI installer and exits 1, so you re-run bootstrap.sh afterwards.",
+      "sources": [
+        {
+          "path": "bootstrap.sh",
+          "line": 222,
+          "end_line": 256
+        }
+      ]
+    },
+    {
+      "id": "rosetta",
+      "lane": "boot",
+      "col": 1,
+      "type": "cloud",
+      "label": "Step 0b: Rosetta 2",
+      "sublabel": "Apple Silicon only",
+      "sources": [
+        {
+          "path": "bootstrap.sh",
+          "line": 258,
+          "end_line": 278
+        }
+      ]
+    },
+    {
+      "id": "pull",
+      "lane": "boot",
+      "col": 2,
+      "type": "cloud",
+      "label": "Step 1: git pull",
+      "sublabel": "origin main",
+      "sources": [
+        {
+          "path": "bootstrap.sh",
+          "line": 280,
+          "end_line": 287
+        }
+      ]
+    },
+    {
+      "id": "omz",
+      "lane": "boot",
+      "col": 3,
+      "type": "cloud",
+      "label": "makeItHappen()",
+      "sublabel": "install Oh My Zsh",
+      "explanation": "Declared as 'Step 3' but called first in Step 5: makeItHappen \u2192 doIt \u2192 nodeKnows. Interactive runs ask 'Are you sure? (y/n)' before any of the three; --force and --dry-run skip the prompt.",
+      "sources": [
+        {
+          "path": "bootstrap.sh",
+          "line": 345,
+          "end_line": 351
+        },
+        {
+          "path": "bootstrap.sh",
+          "line": 389,
+          "end_line": 400,
+          "label": "call order"
+        }
+      ]
+    },
+    {
+      "id": "rsync",
+      "lane": "boot",
+      "col": 4,
+      "type": "database",
+      "label": "doIt()",
+      "sublabel": "rsync \u2192 ~, source .zshrc",
+      "explanation": "Copies dotfiles into $HOME, excluding *.sh, *_profile, docs, agents and anything setup.sh has already symlinked (keep_links). Then sources ~/.zshrc. On a brand-new Mac nothing is symlinked yet, so these are plain copies until setup.sh replaces them.",
+      "sources": [
+        {
+          "path": "bootstrap.sh",
+          "line": 294,
+          "end_line": 338
+        }
+      ]
+    },
+    {
+      "id": "npm",
+      "lane": "boot",
+      "col": 5,
+      "type": "messagebus",
+      "label": "nodeKnows()",
+      "sublabel": "npm i -g add-gitignore",
+      "tag": "skipped by --skip-npm",
+      "explanation": "Skipped under Strap (--skip-npm) because Node only exists after brew bundle; script/strap-after-setup installs it later instead.",
+      "sources": [
+        {
+          "path": "bootstrap.sh",
+          "line": 358,
+          "end_line": 369
+        },
+        {
+          "path": "bootstrap.sh",
+          "line": 394,
+          "end_line": 398
+        }
+      ]
+    },
+    {
+      "id": "dirs",
+      "lane": "setup",
+      "col": 0,
+      "type": "database",
+      "label": "1: parse_args, mkdir",
+      "sublabel": "~/.functions.d, ~/.config",
+      "sources": [
+        {
+          "path": "setup.sh",
+          "line": 339,
+          "end_line": 360
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "lane": "setup",
+      "col": 1,
+      "type": "security",
+      "label": "2: ~/.bash_secrets",
+      "sublabel": "from template, chmod 600",
+      "sources": [
+        {
+          "path": "setup.sh",
+          "line": 362,
+          "end_line": 386
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "lane": "setup",
+      "col": 2,
+      "type": "database",
+      "label": "3: create_symlink()",
+      "sublabel": "rc files, .ssh, .*_profile",
+      "tag": "backup_file first",
+      "explanation": "Links .bash_profile .bashrc .zshrc .aliases .exports .path .gitconfig .skillshub, then .ssh (repo or Dropbox), then every .*_profile. create_symlink backs up an existing file to ~/.dotfiles.backup before replacing it.",
+      "sources": [
+        {
+          "path": "setup.sh",
+          "line": 287,
+          "end_line": 337,
+          "label": "backup/create_symlink"
+        },
+        {
+          "path": "setup.sh",
+          "line": 388,
+          "end_line": 442
+        }
+      ]
+    },
+    {
+      "id": "funcs",
+      "lane": "setup",
+      "col": 3,
+      "type": "database",
+      "label": "4: copy .functions.d",
+      "sublabel": "git, productivity, system",
+      "sources": [
+        {
+          "path": "setup.sh",
+          "line": 444,
+          "end_line": 469
+        }
+      ]
+    },
+    {
+      "id": "brew",
+      "lane": "setup",
+      "col": 4,
+      "type": "messagebus",
+      "label": "6: brewfile-setup.sh",
+      "sublabel": "brew init \u2192 install \u2192 bundle",
+      "tag": "skipped by --skip-brew",
+      "explanation": "Only when you answer y. Sources brewfile-setup.sh, then calls brew_initialize_home, brew_is_installed / brew_install_homebrew, and brew_install_from_file. Strap passes --skip-brew because it owns brew bundle.",
+      "sources": [
+        {
+          "path": "setup.sh",
+          "line": 484,
+          "end_line": 537
+        },
+        {
+          "path": "brewfile-setup.sh",
+          "line": 132,
+          "end_line": 216
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "lane": "setup",
+      "col": 5,
+      "type": "security",
+      "label": "7\u20138: validate + security",
+      "sublabel": "validate, Touch ID, FileVault",
+      "tag": "sudo",
+      "explanation": "Step 5 checks dirs and secrets exist; step 7 runs validate-dotfiles.sh quietly; step 8 adds pam_tid.so to /etc/pam.d/sudo_local and checks FileVault.",
+      "sources": [
+        {
+          "path": "setup.sh",
+          "line": 472,
+          "end_line": 482
+        },
+        {
+          "path": "setup.sh",
+          "line": 539,
+          "end_line": 586
+        }
+      ]
+    },
+    {
+      "id": "precheck",
+      "lane": "agents",
+      "col": 0,
+      "type": "backend",
+      "label": "Validate inputs",
+      "sublabel": "AGENTS.md, skills-lock.json",
+      "sources": [
+        {
+          "path": "deploy-agents.sh",
+          "line": 497,
+          "end_line": 571
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "lane": "agents",
+      "col": 1,
+      "type": "backend",
+      "label": "Preview + confirm",
+      "sublabel": "auto with --force",
+      "sources": [
+        {
+          "path": "deploy-agents.sh",
+          "line": 573,
+          "end_line": 622
+        }
+      ]
+    },
+    {
+      "id": "agentlinks",
+      "lane": "agents",
+      "col": 2,
+      "type": "database",
+      "label": "Link agent config",
+      "sublabel": "prune + merge_link_dir",
+      "explanation": "Links ~/skills-lock.json, prunes stale links, merges .claude/.agents per item, links whole dirs like .github/.opencode, then ~/AGENTS.md.",
+      "sources": [
+        {
+          "path": "deploy-agents.sh",
+          "line": 140,
+          "end_line": 273,
+          "label": "link helpers"
+        },
+        {
+          "path": "deploy-agents.sh",
+          "line": 628,
+          "end_line": 643
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "lane": "agents",
+      "col": 3,
+      "type": "cloud",
+      "label": "install_global_skills()",
+      "sublabel": "cd ~ && npx skills install",
+      "tag": "--skip-skills",
+      "sources": [
+        {
+          "path": "deploy-agents.sh",
+          "line": 276,
+          "end_line": 315
+        },
+        {
+          "path": "deploy-agents.sh",
+          "line": 645,
+          "end_line": 645
+        }
+      ]
+    },
+    {
+      "id": "zshplugins",
+      "lane": "agents",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Oh My Zsh AI plugins",
+      "sublabel": "link + enable in .zshrc",
+      "tag": "--enable-zsh-plugins",
+      "explanation": "deploy_ohmyzsh_ai_plugins links AI CLI plugins into the Oh My Zsh custom dir; enable_ohmyzsh_plugins_in_zshrc only edits the plugins array when --enable-zsh-plugins is given.",
+      "sources": [
+        {
+          "path": "deploy-agents.sh",
+          "line": 333,
+          "end_line": 458
+        },
+        {
+          "path": "deploy-agents.sh",
+          "line": 647,
+          "end_line": 648
+        }
+      ]
+    },
+    {
+      "id": "agentverify",
+      "lane": "agents",
+      "col": 5,
+      "type": "backend",
+      "label": "validate_symlink()",
+      "sublabel": "every link + locked skills",
+      "sources": [
+        {
+          "path": "deploy-agents.sh",
+          "line": 654,
+          "end_line": 690
+        }
+      ]
+    },
+    {
+      "id": "bundle",
+      "lane": "post",
+      "col": 0,
+      "type": "external",
+      "label": "Strap: brew bundle",
+      "sublabel": "--global (~/.Brewfile)",
+      "icon": "external",
+      "sources": [
+        {
+          "path": "script/strap-after-setup",
+          "line": 6,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "deferred_npm",
+      "lane": "post",
+      "col": 1,
+      "type": "cloud",
+      "label": "install_deferred_npm()",
+      "sublabel": "add-gitignore, now Node exists",
+      "sources": [
+        {
+          "path": "script/strap-after-setup",
+          "line": 53,
+          "end_line": 63
+        }
+      ]
+    },
+    {
+      "id": "macos",
+      "lane": "post",
+      "col": 2,
+      "type": "messagebus",
+      "label": "macos-setup.sh --apply",
+      "sublabel": "preflight \u2192 backup \u2192 phases",
+      "tag": "--apply-macos only",
+      "explanation": "Opt-in via --apply-macos or DOTFILES_APPLY_MACOS=true. main() runs preflight, confirm_apply, init_backup_dir, start_sudo_keepalive, then run_phase for each phase in canonical order, writing a restore.sh.",
+      "sources": [
+        {
+          "path": "script/strap-after-setup",
+          "line": 65,
+          "end_line": 67
+        },
+        {
+          "path": "macos-setup.sh",
+          "line": 534,
+          "end_line": 611
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "lane": "post",
+      "col": 3,
+      "type": "backend",
+      "label": "validate-dotfiles.sh",
+      "sublabel": "9 checks in a login zsh",
+      "icon": "success",
+      "explanation": "Runs through /bin/zsh -lic so the freshly linked shell config is loaded. Checks dirs, secrets perms, symlinks, functions, rc sourcing, profiles, language managers, shell sourcing and PATH.",
+      "sources": [
+        {
+          "path": "script/strap-after-setup",
+          "line": 81,
+          "end_line": 89
+        },
+        {
+          "path": "validate-dotfiles.sh",
+          "line": 1,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "p10k",
+      "lane": "shell",
+      "col": 0,
+      "type": "backend",
+      "label": "p10k instant prompt",
+      "sublabel": "top of ~/.zshrc",
+      "sources": [
+        {
+          "path": ".zshrc",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "omzload",
+      "lane": "shell",
+      "col": 1,
+      "type": "backend",
+      "label": "oh-my-zsh.sh",
+      "sublabel": "plugins, then ~/.p10k.zsh",
+      "sources": [
+        {
+          "path": ".zshrc",
+          "line": 133,
+          "end_line": 133
+        },
+        {
+          "path": ".zshrc",
+          "line": 162,
+          "end_line": 162
+        }
+      ]
+    },
+    {
+      "id": "dotsrc",
+      "lane": "shell",
+      "col": 2,
+      "type": "backend",
+      "label": "Core dotfiles",
+      "sublabel": ".path .exports .aliases \u2026",
+      "sources": [
+        {
+          "path": ".zshrc",
+          "line": 164,
+          "end_line": 167
+        }
+      ]
+    },
+    {
+      "id": "funcsrc",
+      "lane": "shell",
+      "col": 3,
+      "type": "security",
+      "label": "~/.functions.d/*.sh",
+      "sublabel": "then ~/.bash_secrets",
+      "sources": [
+        {
+          "path": ".zshrc",
+          "line": 169,
+          "end_line": 176
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "lane": "shell",
+      "col": 4,
+      "type": "backend",
+      "label": "Ordered profiles",
+      "sublabel": "brew \u2192 lang \u2192 cloud \u2192 devops",
+      "explanation": "brew first so pyenv/rbenv shims added later win; then python, ruby, go, rust, node, perl; cloud CLIs; docker, kubernetes, vault, terraform.",
+      "sources": [
+        {
+          "path": ".zshrc",
+          "line": 186,
+          "end_line": 197
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "lane": "shell",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Optional profiles",
+      "sublabel": "per-host skips, theme, fzf",
+      "sources": [
+        {
+          "path": ".zshrc",
+          "line": 178,
+          "end_line": 184,
+          "label": "host skips"
+        },
+        {
+          "path": ".zshrc",
+          "line": 199,
+          "end_line": 212
+        },
+        {
+          "path": ".zshrc",
+          "line": 251,
+          "end_line": 251
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-entry",
+      "from": "strap",
+      "to": "script_setup",
+      "label": "Strap"
+    },
+    {
+      "id": "e-boot",
+      "from": "script_setup",
+      "to": "clt",
+      "label": "--force --skip-npm",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e-b1",
+      "from": "clt",
+      "to": "rosetta"
+    },
+    {
+      "id": "e-b2",
+      "from": "rosetta",
+      "to": "pull"
+    },
+    {
+      "id": "e-b3",
+      "from": "pull",
+      "to": "omz",
+      "label": "confirm y/n"
+    },
+    {
+      "id": "e-b4",
+      "from": "omz",
+      "to": "rsync"
+    },
+    {
+      "id": "e-b5",
+      "from": "rsync",
+      "to": "npm"
+    },
+    {
+      "id": "e-setup",
+      "from": "npm",
+      "to": "dirs",
+      "label": "--skip-brew",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e-s1",
+      "from": "dirs",
+      "to": "secrets"
+    },
+    {
+      "id": "e-s2",
+      "from": "secrets",
+      "to": "links"
+    },
+    {
+      "id": "e-s3",
+      "from": "links",
+      "to": "funcs"
+    },
+    {
+      "id": "e-s4",
+      "from": "funcs",
+      "to": "brew",
+      "label": "y/n"
+    },
+    {
+      "id": "e-s5",
+      "from": "brew",
+      "to": "verify"
+    },
+    {
+      "id": "e-agents",
+      "from": "verify",
+      "to": "precheck",
+      "label": "--force",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e-a1",
+      "from": "precheck",
+      "to": "confirm"
+    },
+    {
+      "id": "e-a2",
+      "from": "confirm",
+      "to": "agentlinks"
+    },
+    {
+      "id": "e-a3",
+      "from": "agentlinks",
+      "to": "skills"
+    },
+    {
+      "id": "e-a4",
+      "from": "skills",
+      "to": "zshplugins"
+    },
+    {
+      "id": "e-a5",
+      "from": "zshplugins",
+      "to": "agentverify"
+    },
+    {
+      "id": "e-post",
+      "from": "agentverify",
+      "to": "bundle",
+      "label": "script/setup returns",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e-p1",
+      "from": "bundle",
+      "to": "deferred_npm",
+      "label": "after-setup hook"
+    },
+    {
+      "id": "e-p2",
+      "from": "deferred_npm",
+      "to": "macos"
+    },
+    {
+      "id": "e-p3",
+      "from": "macos",
+      "to": "validate"
+    },
+    {
+      "id": "e-shell",
+      "from": "validate",
+      "to": "p10k",
+      "label": "open new shell",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e-z1",
+      "from": "p10k",
+      "to": "omzload"
+    },
+    {
+      "id": "e-z2",
+      "from": "omzload",
+      "to": "dotsrc"
+    },
+    {
+      "id": "e-z3",
+      "from": "dotsrc",
+      "to": "funcsrc"
+    },
+    {
+      "id": "e-z4",
+      "from": "funcsrc",
+      "to": "profiles"
+    },
+    {
+      "id": "e-z5",
+      "from": "profiles",
+      "to": "extras"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Precedence rules",
+      "items": [
+        "Scripts run bootstrap \u2192 setup \u2192 deploy-agents \u2192 validate; Strap inserts brew bundle before validation",
+        "bootstrap.sh calls makeItHappen \u2192 doIt \u2192 nodeKnows, not their declaration order",
+        "setup.sh symlinks replace bootstrap's rsync copies; later bootstrap runs skip existing symlinks"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Manual run differences",
+      "items": [
+        "Without Strap: nodeKnows runs in bootstrap and setup.sh offers Homebrew (step 6)",
+        "macos-setup.sh is never run by default; use --apply-macos or run it yourself",
+        "README lists validate before macos-setup, but strap-after-setup runs macos-setup first"
+      ]
+    }
+  ]
+}

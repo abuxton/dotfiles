@@ -42,3 +42,9 @@ agents/.claude/cache/
 agents/.claude/backups/
 agents/.agents/skills/
 agents/.agents/.skill-lock.json
+
+# Archify build output and receipts (diagram sources live in docs/diagrams/)
+.archify/
+docs/diagrams/*.delivery.json
+docs/diagrams/*.finalize*.json
+docs/diagrams/*.browser-check.json

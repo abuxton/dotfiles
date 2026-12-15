@@ -82,6 +82,22 @@ Existing files are backed up to `~/.dotfiles.backup` before they are replaced.
 `setup.sh`, validates, and offers to migrate custom functions and secrets. See
 [docs/MIGRATION.md](./docs/MIGRATION.md).
 
+### How it runs on a new Mac
+
+[![Bootstrap order: entry, bootstrap.sh, setup.sh, deploy-agents.sh, after Homebrew, every new zsh](./docs/diagrams/bootstrap-order.svg)](./docs/diagrams/README.md)
+
+Read the lanes top to bottom and each lane left to right. Every box is one
+script step or function, in the order it is **called**, which is not always the
+order it is declared. Edge labels show the flags (`--skip-npm`, `--skip-brew`,
+`--force`) and prompts that gate each hand-off. The diagram follows the
+[Strap](#strap-integration) path; a manual run also installs npm globals inside
+`bootstrap.sh` and lets `setup.sh` offer Homebrew.
+
+For per-step explanations and links to the exact source lines, open the
+interactive version locally with `open docs/diagrams/bootstrap-order.html`.
+[docs/diagrams/README.md](./docs/diagrams/README.md) explains how to read it
+and how to update and review it when the setup scripts change.
+
 ## Strap integration
 
 [Strap](https://github.com/MikeMcQuaid/strap) automatically looks for an
@@ -389,6 +405,7 @@ More in [docs/DEPLOYMENT_REFERENCE.md](./docs/DEPLOYMENT_REFERENCE.md).
 
 | Document | Covers |
 |----------|--------|
+| [diagrams/README.md](./docs/diagrams/README.md) | Visual bootstrap order: scripts, functions and shell load sequence |
 | [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | End-to-end deployment workflow |
 | [DEPLOYMENT_WORKFLOW.md](./docs/DEPLOYMENT_WORKFLOW.md) | "Which script should I run?" decision guide |
 | [DEPLOYMENT_MATRIX.md](./docs/DEPLOYMENT_MATRIX.md) | Which script deploys each file |
