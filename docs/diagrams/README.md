@@ -29,7 +29,7 @@ is not always the order it is declared (for example `bootstrap.sh` declares
 
 | Lane | Script | Notes |
 |------|--------|-------|
-| 1 · Entry | Strap or a manual clone | `script/setup` runs the next three lanes in order |
+| 1 · Entry | Strap, a manual clone, or an AI agent reading [`llms.txt`](../../llms.txt) | `script/setup` runs the next three lanes in order; the agent's dashed edge means it previews and you run the sudo steps |
 | 2 · bootstrap.sh | CLT, Rosetta, `git pull`, Oh My Zsh, rsync, npm | npm skipped by `--skip-npm` under Strap |
 | 3 · setup.sh | dirs, secrets, symlinks, functions, Homebrew, validation | Homebrew skipped by `--skip-brew` under Strap |
 | 4 · deploy-agents.sh | agent links, global skills, zsh AI plugins | `--force` under Strap |

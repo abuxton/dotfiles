@@ -10,7 +10,7 @@
       "url": "https://github.com/abuxton/dotfiles.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "f3b66816a501068b0ad8cc92198e6e287da28993"
+      "revision": "af6cfd4173cf2cb4a0656b2529277ed56f5c0826"
     },
     "legend": {
       "entries": {
@@ -74,14 +74,14 @@
       "sources": [
         {
           "path": "README.md",
-          "line": 36,
-          "end_line": 43,
+          "line": 37,
+          "end_line": 44,
           "label": "manual order"
         },
         {
           "path": "README.md",
-          "line": 101,
-          "end_line": 120,
+          "line": 134,
+          "end_line": 153,
           "label": "Strap order"
         }
       ]
@@ -107,6 +107,37 @@
           "line": 86,
           "end_line": 118,
           "label": "main()"
+        }
+      ]
+    },
+    {
+      "id": "agent_llms",
+      "lane": "entry",
+      "col": 2,
+      "type": "external",
+      "icon": "person",
+      "label": "Agent reads llms.txt",
+      "sublabel": "Claude \u00b7 Copilot \u00b7 Codex",
+      "tag": "--dry-run",
+      "explanation": "Third way in. A coding agent pointed at llms.txt gets the run order (bootstrap.sh, setup.sh, deploy-agents.sh, validate-dotfiles.sh) and rules: preview every script with --dry-run, get approval, and hand steps that need sudo, Touch ID or typed confirmation (bootstrap.sh, setup.sh, script/setup, macos-setup.sh --apply, migrate.sh) to the person. The agent may run previews, validate-dotfiles.sh, tests/ and deploy-agents.sh --force itself. bootstrap.sh excludes llms.txt from its rsync, so it is never copied into $HOME.",
+      "sources": [
+        {
+          "path": "llms.txt",
+          "line": 7,
+          "end_line": 24,
+          "label": "run order and agent rules"
+        },
+        {
+          "path": "README.md",
+          "line": 50,
+          "end_line": 78,
+          "label": "Running with an AI agent"
+        },
+        {
+          "path": "bootstrap.sh",
+          "line": 329,
+          "end_line": 329,
+          "label": "rsync excludes llms.txt"
         }
       ]
     },
@@ -168,13 +199,13 @@
       "sources": [
         {
           "path": "bootstrap.sh",
-          "line": 345,
-          "end_line": 351
+          "line": 346,
+          "end_line": 352
         },
         {
           "path": "bootstrap.sh",
-          "line": 389,
-          "end_line": 400,
+          "line": 390,
+          "end_line": 401,
           "label": "call order"
         }
       ]
@@ -191,7 +222,7 @@
         {
           "path": "bootstrap.sh",
           "line": 294,
-          "end_line": 338
+          "end_line": 339
         }
       ]
     },
@@ -207,13 +238,13 @@
       "sources": [
         {
           "path": "bootstrap.sh",
-          "line": 358,
-          "end_line": 369
+          "line": 359,
+          "end_line": 370
         },
         {
           "path": "bootstrap.sh",
-          "line": 394,
-          "end_line": 398
+          "line": 395,
+          "end_line": 399
         }
       ]
     },
@@ -630,6 +661,12 @@
       "label": "Strap"
     },
     {
+      "id": "e-agent-entry",
+      "from": "agent_llms",
+      "to": "script_setup",
+      "variant": "dashed"
+    },
+    {
       "id": "e-boot",
       "from": "script_setup",
       "to": "clt",
@@ -814,7 +851,8 @@
       "items": [
         "Without Strap: nodeKnows runs in bootstrap and setup.sh offers Homebrew (step 6)",
         "macos-setup.sh is never run by default; use --apply-macos or run it yourself",
-        "After setup.sh, open a new terminal or run exec zsh to load the new config"
+        "After setup.sh, open a new terminal or run exec zsh to load the new config",
+        "With an AI agent (llms.txt): it previews with --dry-run and hands sudo steps to you; restart it after deploy-agents.sh"
       ]
     }
   ]

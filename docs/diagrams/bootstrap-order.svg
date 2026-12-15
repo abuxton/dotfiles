@@ -502,25 +502,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.062% { opacity: var(--flow-peak, 0.9); }
-  6.007% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  7.422%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-5 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.007% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  13.971%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-6 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   0.336% { opacity: var(--flow-peak, 0.9); }
   1.682% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   3.098%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
+@keyframes archify-relay-wake-5 { 
+  0%, 0.505% { opacity: 0; }
+  1.682% { opacity: var(--flow-peak, 0.3); }
+  9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-6 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.062% { opacity: var(--flow-peak, 0.9); }
+  6.007% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  7.422%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
 @keyframes archify-relay-wake-6 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.007% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  13.971%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-7 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -568,25 +568,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  0.809% { opacity: var(--flow-peak, 0.9); }
-  4.044% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  5.46%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-11 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  4.044% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  12.009%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-12 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   0.336% { opacity: var(--flow-peak, 0.9); }
   1.682% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   3.098%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-12 { 
+@keyframes archify-relay-wake-11 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-12 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  0.809% { opacity: var(--flow-peak, 0.9); }
+  4.044% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  5.46%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-12 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  4.044% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  12.009%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-13 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -623,25 +623,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-16 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.062% { opacity: var(--flow-peak, 0.9); }
-  6.007% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  7.422%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-16 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.007% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  13.971%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-17 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   0.336% { opacity: var(--flow-peak, 0.9); }
   1.682% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   3.098%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-17 { 
+@keyframes archify-relay-wake-16 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-17 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.062% { opacity: var(--flow-peak, 0.9); }
+  6.007% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  7.422%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-17 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  6.007% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  13.971%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-18 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -689,14 +689,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-22 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.062% { opacity: var(--flow-peak, 0.9); }
-  6.007% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  7.422%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  0.336% { opacity: var(--flow-peak, 0.9); }
+  1.682% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  3.098%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-22 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.007% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  13.971%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-23 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -711,14 +711,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-24 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  0.336% { opacity: var(--flow-peak, 0.9); }
-  1.682% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  3.098%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.062% { opacity: var(--flow-peak, 0.9); }
+  6.007% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  7.422%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-24 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.007% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  13.971%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-25 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -764,6 +764,17 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
+@keyframes archify-relay-comet-29 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  0.336% { opacity: var(--flow-peak, 0.9); }
+  1.682% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  3.098%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-29 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.682% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  9.646%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
@@ -772,173 +783,179 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  0% { filter: var(--ambient-node-base-filter, none); }
+  1.062%, 3.717% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  10.619% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-2 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   1.682% { filter: var(--ambient-node-base-filter, none); }
   2.744%, 5.399% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   12.301% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-2 { 
+@keyframes archify-relay-node-3 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   6.126% { filter: var(--ambient-node-base-filter, none); }
   7.188%, 9.843% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   16.746% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-3 { 
+@keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   8.209% { filter: var(--ambient-node-base-filter, none); }
   9.27%, 11.925% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   18.828% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-4 { 
+@keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   10.291% { filter: var(--ambient-node-base-filter, none); }
   11.353%, 14.008% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   20.91% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-5 { 
+@keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   12.373% { filter: var(--ambient-node-base-filter, none); }
   13.435%, 16.09% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   22.992% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-6 { 
+@keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   14.455% { filter: var(--ambient-node-base-filter, none); }
   15.517%, 18.172% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   25.075% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-7 { 
+@keyframes archify-relay-node-8 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   16.538% { filter: var(--ambient-node-base-filter, none); }
   17.599%, 20.254% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   27.157% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-8 { 
+@keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   22.944% { filter: var(--ambient-node-base-filter, none); }
   24.006%, 26.661% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   33.564% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-9 { 
+@keyframes archify-relay-node-10 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   25.027% { filter: var(--ambient-node-base-filter, none); }
   26.089%, 28.744% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   35.646% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-10 { 
+@keyframes archify-relay-node-11 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   27.109% { filter: var(--ambient-node-base-filter, none); }
   28.171%, 30.826% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   37.728% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-11 { 
+@keyframes archify-relay-node-12 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   29.191% { filter: var(--ambient-node-base-filter, none); }
   30.253%, 32.908% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   39.811% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-12 { 
+@keyframes archify-relay-node-13 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   31.274% { filter: var(--ambient-node-base-filter, none); }
   32.335%, 34.99% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   41.893% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-13 { 
+@keyframes archify-relay-node-14 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   33.356% { filter: var(--ambient-node-base-filter, none); }
   34.418%, 37.073% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   43.975% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-14 { 
+@keyframes archify-relay-node-15 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   39.763% { filter: var(--ambient-node-base-filter, none); }
   40.825%, 43.48% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   50.382% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-15 { 
+@keyframes archify-relay-node-16 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   41.845% { filter: var(--ambient-node-base-filter, none); }
   42.907%, 45.562% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   52.464% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-16 { 
+@keyframes archify-relay-node-17 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   43.927% { filter: var(--ambient-node-base-filter, none); }
   44.989%, 47.644% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   54.547% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-17 { 
+@keyframes archify-relay-node-18 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   46.01% { filter: var(--ambient-node-base-filter, none); }
   47.071%, 49.726% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   56.629% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-18 { 
+@keyframes archify-relay-node-19 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   48.092% { filter: var(--ambient-node-base-filter, none); }
   49.154%, 51.809% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   58.711% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-19 { 
+@keyframes archify-relay-node-20 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   50.174% { filter: var(--ambient-node-base-filter, none); }
   51.236%, 53.891% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   60.794% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-20 { 
+@keyframes archify-relay-node-21 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   56.581% { filter: var(--ambient-node-base-filter, none); }
   57.643%, 60.298% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   67.2% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-21 { 
+@keyframes archify-relay-node-22 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   58.663% { filter: var(--ambient-node-base-filter, none); }
   59.725%, 62.38% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   69.283% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-22 { 
+@keyframes archify-relay-node-23 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   60.746% { filter: var(--ambient-node-base-filter, none); }
   61.807%, 64.462% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   71.365% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-23 { 
+@keyframes archify-relay-node-24 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   62.828% { filter: var(--ambient-node-base-filter, none); }
   63.89%, 66.545% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   73.447% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-24 { 
+@keyframes archify-relay-node-25 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   69.235% { filter: var(--ambient-node-base-filter, none); }
   70.297%, 72.952% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   79.854% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-25 { 
+@keyframes archify-relay-node-26 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   71.317% { filter: var(--ambient-node-base-filter, none); }
   72.379%, 75.034% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   81.936% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-26 { 
+@keyframes archify-relay-node-27 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   73.399% { filter: var(--ambient-node-base-filter, none); }
   74.461%, 77.116% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   84.019% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-27 { 
+@keyframes archify-relay-node-28 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   75.481% { filter: var(--ambient-node-base-filter, none); }
   76.543%, 79.198% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   86.101% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-28 { 
+@keyframes archify-relay-node-29 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   77.564% { filter: var(--ambient-node-base-filter, none); }
   78.626%, 81.281% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   88.183% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-29 { 
+@keyframes archify-relay-node-30 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   79.646% { filter: var(--ambient-node-base-filter, none); }
   80.708%, 83.363% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
@@ -1410,36 +1427,37 @@ opened. The complete license is preserved in
         <path data-edge-from="agentlinks" data-edge-to="skills" data-edge-key="2" data-edge-id="e-a3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="655,498;691,498" d="M 655 498 L 691 498" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="skills" data-edge-to="zshplugins" data-edge-key="3" data-edge-id="e-a4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="843,498;877,498" d="M 843 498 L 877 498" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="zshplugins" data-edge-to="agentverify" data-edge-key="4" data-edge-id="e-a5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1009,498;1059,498" d="M 1009 498 L 1059 498" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="verify" data-edge-to="precheck" data-edge-label="--force" data-edge-key="5" data-edge-id="e-agents" data-edge-role="return" data-composition-points="1127,406;1127,432;186.20000000000002,432;186.20000000000002,472" d="M 1127 406 L 1127 424 Q 1127 432 1119 432 L 194.20000000000002 432 Q 186.20000000000002 432 186.20000000000002 440 L 186.20000000000002 472" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="clt" data-edge-to="rosetta" data-edge-key="6" data-edge-id="e-b1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="242.20000000000002,246;357,246" d="M 242.20000000000002 246 L 357 246" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="rosetta" data-edge-to="pull" data-edge-key="7" data-edge-id="e-b2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="477,246;545,246" d="M 477 246 L 545 246" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="pull" data-edge-to="omz" data-edge-label="confirm y/n" data-edge-key="8" data-edge-id="e-b3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="649,246;721,246" d="M 649 246 L 721 246" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="omz" data-edge-to="rsync" data-edge-key="9" data-edge-id="e-b4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="813,246;883,246" d="M 813 246 L 883 246" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="rsync" data-edge-to="npm" data-edge-key="10" data-edge-id="e-b5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1003,246;1069,246" d="M 1003 246 L 1069 246" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="script_setup" data-edge-to="clt" data-edge-label="--force --skip-npm" data-edge-key="11" data-edge-id="e-boot" data-edge-role="return" data-composition-points="417,154;417,180;186.20000000000002,180;186.20000000000002,212" d="M 417 154 L 417 172 Q 417 180 409 180 L 194.20000000000002 180 Q 186.20000000000002 180 186.20000000000002 188 L 186.20000000000002 212" class="a-emphasis" data-animate="edge" style="--step: 11;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="strap" data-edge-to="script_setup" data-edge-label="Strap" data-edge-key="12" data-edge-id="e-entry" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="256.20000000000005,120;355,120" d="M 256.20000000000005 120 L 355 120" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="bundle" data-edge-to="deferred_npm" data-edge-label="after-setup hook" data-edge-key="13" data-edge-id="e-p1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="246.20000000000002,624;341,624" d="M 246.20000000000002 624 L 341 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="deferred_npm" data-edge-to="macos" data-edge-key="14" data-edge-id="e-p2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="493,624;525,624" d="M 493 624 L 525 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="macos" data-edge-to="validate" data-edge-key="15" data-edge-id="e-p3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="669,624;701,624" d="M 669 624 L 701 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="agentverify" data-edge-to="bundle" data-edge-label="script/setup returns" data-edge-key="16" data-edge-id="e-post" data-edge-role="return" data-composition-points="1127,524;1127,558;186.20000000000002,558;186.20000000000002,598" d="M 1127 524 L 1127 550 Q 1127 558 1119 558 L 194.20000000000002 558 Q 186.20000000000002 558 186.20000000000002 566 L 186.20000000000002 598" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="dirs" data-edge-to="secrets" data-edge-key="17" data-edge-id="e-s1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="252.20000000000002,372;355,372" d="M 252.20000000000002 372 L 355 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="secrets" data-edge-to="links" data-edge-key="18" data-edge-id="e-s2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="479,372;529,372" d="M 479 372 L 529 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="links" data-edge-to="funcs" data-edge-key="19" data-edge-id="e-s3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="665,372;701,372" d="M 665 372 L 701 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="funcs" data-edge-to="brew" data-edge-label="y/n" data-edge-key="20" data-edge-id="e-s4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="833,372;871,372" d="M 833 372 L 871 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="brew" data-edge-to="verify" data-edge-key="21" data-edge-id="e-s5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1015,372;1047,372" d="M 1015 372 L 1047 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="npm" data-edge-to="dirs" data-edge-label="--skip-brew" data-edge-key="22" data-edge-id="e-setup" data-edge-role="return" data-composition-points="1127,280;1127,306;186.20000000000002,306;186.20000000000002,346" d="M 1127 280 L 1127 298 Q 1127 306 1119 306 L 194.20000000000002 306 Q 186.20000000000002 306 186.20000000000002 314 L 186.20000000000002 346" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="validate" data-edge-to="p10k" data-edge-label="open new shell" data-edge-key="23" data-edge-id="e-shell" data-edge-role="return" data-composition-points="767,650;767,672;186.20000000000002,672;186.20000000000002,724" d="M 767 650 L 767 664 Q 767 672 759 672 L 194.20000000000002 672 Q 186.20000000000002 672 186.20000000000002 680 L 186.20000000000002 724" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="p10k" data-edge-to="omzload" data-edge-key="24" data-edge-id="e-z1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="248.20000000000002,750;353,750" d="M 248.20000000000002 750 L 353 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="omzload" data-edge-to="dotsrc" data-edge-key="25" data-edge-id="e-z2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="481,750;533,750" d="M 481 750 L 533 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="dotsrc" data-edge-to="funcsrc" data-edge-key="26" data-edge-id="e-z3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="661,750;705,750" d="M 661 750 L 705 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="funcsrc" data-edge-to="profiles" data-edge-key="27" data-edge-id="e-z4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="829,750;871,750" d="M 829 750 L 871 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="profiles" data-edge-to="extras" data-edge-key="28" data-edge-id="e-z5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1015,750;1059,750" d="M 1015 750 L 1059 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="agent_llms" data-edge-to="script_setup" data-edge-key="5" data-edge-id="e-agent-entry" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="531,120;479,120" d="M 531 120 L 479 120" class="a-dashed" data-animate="edge" style="--step: 5;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="verify" data-edge-to="precheck" data-edge-label="--force" data-edge-key="6" data-edge-id="e-agents" data-edge-role="return" data-composition-points="1127,406;1127,432;186.20000000000002,432;186.20000000000002,472" d="M 1127 406 L 1127 424 Q 1127 432 1119 432 L 194.20000000000002 432 Q 186.20000000000002 432 186.20000000000002 440 L 186.20000000000002 472" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="clt" data-edge-to="rosetta" data-edge-key="7" data-edge-id="e-b1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="242.20000000000002,246;357,246" d="M 242.20000000000002 246 L 357 246" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="rosetta" data-edge-to="pull" data-edge-key="8" data-edge-id="e-b2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="477,246;545,246" d="M 477 246 L 545 246" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="pull" data-edge-to="omz" data-edge-label="confirm y/n" data-edge-key="9" data-edge-id="e-b3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="649,246;721,246" d="M 649 246 L 721 246" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="omz" data-edge-to="rsync" data-edge-key="10" data-edge-id="e-b4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="813,246;883,246" d="M 813 246 L 883 246" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="rsync" data-edge-to="npm" data-edge-key="11" data-edge-id="e-b5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1003,246;1069,246" d="M 1003 246 L 1069 246" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="script_setup" data-edge-to="clt" data-edge-label="--force --skip-npm" data-edge-key="12" data-edge-id="e-boot" data-edge-role="return" data-composition-points="417,154;417,180;186.20000000000002,180;186.20000000000002,212" d="M 417 154 L 417 172 Q 417 180 409 180 L 194.20000000000002 180 Q 186.20000000000002 180 186.20000000000002 188 L 186.20000000000002 212" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="strap" data-edge-to="script_setup" data-edge-label="Strap" data-edge-key="13" data-edge-id="e-entry" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="256.20000000000005,120;355,120" d="M 256.20000000000005 120 L 355 120" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="bundle" data-edge-to="deferred_npm" data-edge-label="after-setup hook" data-edge-key="14" data-edge-id="e-p1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="246.20000000000002,624;341,624" d="M 246.20000000000002 624 L 341 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="deferred_npm" data-edge-to="macos" data-edge-key="15" data-edge-id="e-p2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="493,624;525,624" d="M 493 624 L 525 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="macos" data-edge-to="validate" data-edge-key="16" data-edge-id="e-p3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="669,624;701,624" d="M 669 624 L 701 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="agentverify" data-edge-to="bundle" data-edge-label="script/setup returns" data-edge-key="17" data-edge-id="e-post" data-edge-role="return" data-composition-points="1127,524;1127,558;186.20000000000002,558;186.20000000000002,598" d="M 1127 524 L 1127 550 Q 1127 558 1119 558 L 194.20000000000002 558 Q 186.20000000000002 558 186.20000000000002 566 L 186.20000000000002 598" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="dirs" data-edge-to="secrets" data-edge-key="18" data-edge-id="e-s1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="252.20000000000002,372;355,372" d="M 252.20000000000002 372 L 355 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="secrets" data-edge-to="links" data-edge-key="19" data-edge-id="e-s2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="479,372;529,372" d="M 479 372 L 529 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="links" data-edge-to="funcs" data-edge-key="20" data-edge-id="e-s3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="665,372;701,372" d="M 665 372 L 701 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="funcs" data-edge-to="brew" data-edge-label="y/n" data-edge-key="21" data-edge-id="e-s4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="833,372;871,372" d="M 833 372 L 871 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="brew" data-edge-to="verify" data-edge-key="22" data-edge-id="e-s5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1015,372;1047,372" d="M 1015 372 L 1047 372" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="npm" data-edge-to="dirs" data-edge-label="--skip-brew" data-edge-key="23" data-edge-id="e-setup" data-edge-role="return" data-composition-points="1127,280;1127,306;186.20000000000002,306;186.20000000000002,346" d="M 1127 280 L 1127 298 Q 1127 306 1119 306 L 194.20000000000002 306 Q 186.20000000000002 306 186.20000000000002 314 L 186.20000000000002 346" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="validate" data-edge-to="p10k" data-edge-label="open new shell" data-edge-key="24" data-edge-id="e-shell" data-edge-role="return" data-composition-points="767,650;767,672;186.20000000000002,672;186.20000000000002,724" d="M 767 650 L 767 664 Q 767 672 759 672 L 194.20000000000002 672 Q 186.20000000000002 672 186.20000000000002 680 L 186.20000000000002 724" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="p10k" data-edge-to="omzload" data-edge-key="25" data-edge-id="e-z1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="248.20000000000002,750;353,750" d="M 248.20000000000002 750 L 353 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="omzload" data-edge-to="dotsrc" data-edge-key="26" data-edge-id="e-z2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="481,750;533,750" d="M 481 750 L 533 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="dotsrc" data-edge-to="funcsrc" data-edge-key="27" data-edge-id="e-z3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="661,750;705,750" d="M 661 750 L 705 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="funcsrc" data-edge-to="profiles" data-edge-key="28" data-edge-id="e-z4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="829,750;871,750" d="M 829 750 L 871 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="profiles" data-edge-to="extras" data-edge-key="29" data-edge-id="e-z5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1015,750;1059,750" d="M 1015 750 L 1059 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
         <g id="node-strap" data-node-id="strap" data-node-label="Strap clones repo" tabindex="0" role="button" aria-label="Focus Strap clones repo, or: git clone + run by hand, Entry" aria-pressed="false" data-node-kind="external" data-node-sublabel="or: git clone + run by hand" data-node-context="Entry">
           <title>Strap clones repo · or: git clone + run by hand · Entry</title>
           <rect x="116.20000000000002" y="94" width="140" height="52" rx="8" class="c-mask"/>
-          <rect x="116.20000000000002" y="94" width="140" height="52" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <rect x="116.20000000000002" y="94" width="140" height="52" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="start" class="semantic-sigil s-external" transform="translate(122.20000000000002 100) scale(0.6875)">
             <circle cx="8" cy="8" r="5"/>
             <path d="m7 5.4 3.6 2.6L7 10.6Z" class="sigil-fill"/>
@@ -1451,7 +1469,7 @@ opened. The complete license is preserved in
         <g id="node-script_setup" data-node-id="script_setup" data-node-label="script/setup main()" tabindex="0" role="button" aria-label="Focus script/setup main(), run_stage × 3, Entry" aria-pressed="false" data-node-kind="backend" data-node-sublabel="run_stage × 3" data-node-tag="--dry-run / --do-nothing" data-node-context="Entry">
           <title>script/setup main() · run_stage × 3 · Entry · --dry-run / --do-nothing</title>
           <rect x="355" y="86" width="124" height="68" rx="8" class="c-mask"/>
-          <rect x="355" y="86" width="124" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <rect x="355" y="86" width="124" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(361 92) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1460,10 +1478,22 @@ opened. The complete license is preserved in
         <text x="417" y="146.7" class="t-backend" font-size="7" text-anchor="middle">--dry-run / --do-nothing</text>
         </g>
 
+        <g id="node-agent_llms" data-node-id="agent_llms" data-node-label="Agent reads llms.txt" tabindex="0" role="button" aria-label="Focus Agent reads llms.txt, Claude · Copilot · Codex, Entry" aria-pressed="false" data-node-kind="external" data-node-sublabel="Claude · Copilot · Codex" data-node-tag="--dry-run" data-node-context="Entry">
+          <title>Agent reads llms.txt · Claude · Copilot · Codex · Entry · --dry-run</title>
+          <rect x="531" y="86" width="132" height="68" rx="8" class="c-mask"/>
+          <rect x="531" y="86" width="132" height="68" rx="8" class="c-external" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(537 92) scale(0.6875)">
+            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+          </g>
+          <text data-node-label="" x="597" y="119.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">Agent reads llms.txt</text>
+          <text x="597" y="134.1" class="t-muted" font-size="8" text-anchor="middle">Claude · Copilot · Codex</text>
+        <text x="597" y="146.9" class="t-external" font-size="7" text-anchor="middle">--dry-run</text>
+        </g>
+
         <g id="node-clt" data-node-id="clt" data-node-label="Step 0: Xcode CLT" tabindex="0" role="button" aria-label="Focus Step 0: Xcode CLT, softwareupdate -i, bootstrap.sh" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="softwareupdate -i" data-node-tag="sudo" data-node-context="bootstrap.sh">
           <title>Step 0: Xcode CLT · softwareupdate -i · bootstrap.sh · sudo</title>
           <rect x="130.20000000000002" y="212" width="112" height="68" rx="8" class="c-mask"/>
-          <rect x="130.20000000000002" y="212" width="112" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <rect x="130.20000000000002" y="212" width="112" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(136.20000000000002 218) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
@@ -1475,7 +1505,7 @@ opened. The complete license is preserved in
         <g id="node-rosetta" data-node-id="rosetta" data-node-label="Step 0b: Rosetta 2" tabindex="0" role="button" aria-label="Focus Step 0b: Rosetta 2, Apple Silicon only, bootstrap.sh" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Apple Silicon only" data-node-context="bootstrap.sh">
           <title>Step 0b: Rosetta 2 · Apple Silicon only · bootstrap.sh</title>
           <rect x="357" y="220" width="120" height="52" rx="8" class="c-mask"/>
-          <rect x="357" y="220" width="120" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <rect x="357" y="220" width="120" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(363 226) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
@@ -1486,7 +1516,7 @@ opened. The complete license is preserved in
         <g id="node-pull" data-node-id="pull" data-node-label="Step 1: git pull" tabindex="0" role="button" aria-label="Focus Step 1: git pull, origin main, bootstrap.sh" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="origin main" data-node-context="bootstrap.sh">
           <title>Step 1: git pull · origin main · bootstrap.sh</title>
           <rect x="545" y="220" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="545" y="220" width="104" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <rect x="545" y="220" width="104" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(551 226) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
@@ -1497,7 +1527,7 @@ opened. The complete license is preserved in
         <g id="node-omz" data-node-id="omz" data-node-label="makeItHappen()" tabindex="0" role="button" aria-label="Focus makeItHappen(), install Oh My Zsh, bootstrap.sh" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="install Oh My Zsh" data-node-context="bootstrap.sh">
           <title>makeItHappen() · install Oh My Zsh · bootstrap.sh</title>
           <rect x="721" y="220" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="721" y="220" width="92" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <rect x="721" y="220" width="92" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(727 226) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
@@ -1508,7 +1538,7 @@ opened. The complete license is preserved in
         <g id="node-rsync" data-node-id="rsync" data-node-label="doIt()" tabindex="0" role="button" aria-label="Focus doIt(), rsync repo → ~ (copies), bootstrap.sh" aria-pressed="false" data-node-kind="database" data-node-sublabel="rsync repo → ~ (copies)" data-node-context="bootstrap.sh">
           <title>doIt() · rsync repo → ~ (copies) · bootstrap.sh</title>
           <rect x="883" y="220" width="120" height="52" rx="8" class="c-mask"/>
-          <rect x="883" y="220" width="120" height="52" rx="8" class="c-database" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <rect x="883" y="220" width="120" height="52" rx="8" class="c-database" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(889 226) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1520,7 +1550,7 @@ opened. The complete license is preserved in
         <g id="node-npm" data-node-id="npm" data-node-label="nodeKnows()" tabindex="0" role="button" aria-label="Focus nodeKnows(), npm i -g add-gitignore, bootstrap.sh" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="npm i -g add-gitignore" data-node-tag="skipped by --skip-npm" data-node-context="bootstrap.sh">
           <title>nodeKnows() · npm i -g add-gitignore · bootstrap.sh · skipped by --skip-npm</title>
           <rect x="1069" y="212" width="116" height="68" rx="8" class="c-mask"/>
-          <rect x="1069" y="212" width="116" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <rect x="1069" y="212" width="116" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(1075 218) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
@@ -1535,7 +1565,7 @@ opened. The complete license is preserved in
         <g id="node-dirs" data-node-id="dirs" data-node-label="1: parse_args, mkdir" tabindex="0" role="button" aria-label="Focus 1: parse_args, mkdir, ~/.functions.d, ~/.config, setup.sh" aria-pressed="false" data-node-kind="database" data-node-sublabel="~/.functions.d, ~/.config" data-node-context="setup.sh">
           <title>1: parse_args, mkdir · ~/.functions.d, ~/.config · setup.sh</title>
           <rect x="120.20000000000002" y="346" width="132" height="52" rx="8" class="c-mask"/>
-          <rect x="120.20000000000002" y="346" width="132" height="52" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <rect x="120.20000000000002" y="346" width="132" height="52" rx="8" class="c-database" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(126.20000000000002 352) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1547,7 +1577,7 @@ opened. The complete license is preserved in
         <g id="node-secrets" data-node-id="secrets" data-node-label="2: ~/.bash_secrets" tabindex="0" role="button" aria-label="Focus 2: ~/.bash_secrets, from template, chmod 600, setup.sh" aria-pressed="false" data-node-kind="security" data-node-sublabel="from template, chmod 600" data-node-context="setup.sh">
           <title>2: ~/.bash_secrets · from template, chmod 600 · setup.sh</title>
           <rect x="355" y="346" width="124" height="52" rx="8" class="c-mask"/>
-          <rect x="355" y="346" width="124" height="52" rx="8" class="c-security" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <rect x="355" y="346" width="124" height="52" rx="8" class="c-security" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(361 352) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -1559,7 +1589,7 @@ opened. The complete license is preserved in
         <g id="node-links" data-node-id="links" data-node-label="3: create_symlink()" tabindex="0" role="button" aria-label="Focus 3: create_symlink(), rc files, .ssh, .*_profile, setup.sh" aria-pressed="false" data-node-kind="database" data-node-sublabel="rc files, .ssh, .*_profile" data-node-tag="backup_file first" data-node-context="setup.sh">
           <title>3: create_symlink() · rc files, .ssh, .*_profile · setup.sh · backup_file first</title>
           <rect x="529" y="338" width="136" height="68" rx="8" class="c-mask"/>
-          <rect x="529" y="338" width="136" height="68" rx="8" class="c-database" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <rect x="529" y="338" width="136" height="68" rx="8" class="c-database" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(535 344) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1572,7 +1602,7 @@ opened. The complete license is preserved in
         <g id="node-funcs" data-node-id="funcs" data-node-label="4: copy .functions.d" tabindex="0" role="button" aria-label="Focus 4: copy .functions.d, git, productivity, system, setup.sh" aria-pressed="false" data-node-kind="database" data-node-sublabel="git, productivity, system" data-node-context="setup.sh">
           <title>4: copy .functions.d · git, productivity, system · setup.sh</title>
           <rect x="701" y="346" width="132" height="52" rx="8" class="c-mask"/>
-          <rect x="701" y="346" width="132" height="52" rx="8" class="c-database" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <rect x="701" y="346" width="132" height="52" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(707 352) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1584,7 +1614,7 @@ opened. The complete license is preserved in
         <g id="node-brew" data-node-id="brew" data-node-label="6: brewfile-setup.sh" tabindex="0" role="button" aria-label="Focus 6: brewfile-setup.sh, brew init → install → bundle, setup.sh" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="brew init → install → bundle" data-node-tag="skipped by --skip-brew" data-node-context="setup.sh">
           <title>6: brewfile-setup.sh · brew init → install → bundle · setup.sh · skipped by --skip-brew</title>
           <rect x="871" y="338" width="144" height="68" rx="8" class="c-mask"/>
-          <rect x="871" y="338" width="144" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
+          <rect x="871" y="338" width="144" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(877 344) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
@@ -1599,7 +1629,7 @@ opened. The complete license is preserved in
         <g id="node-verify" data-node-id="verify" data-node-label="7–8: validate + security" tabindex="0" role="button" aria-label="Focus 7–8: validate + security, validate, Touch ID, FileVault, setup.sh" aria-pressed="false" data-node-kind="security" data-node-sublabel="validate, Touch ID, FileVault" data-node-tag="sudo" data-node-context="setup.sh">
           <title>7–8: validate + security · validate, Touch ID, FileVault · setup.sh · sudo</title>
           <rect x="1047" y="338" width="160" height="68" rx="8" class="c-mask"/>
-          <rect x="1047" y="338" width="160" height="68" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
+          <rect x="1047" y="338" width="160" height="68" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1053 344) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -1612,7 +1642,7 @@ opened. The complete license is preserved in
         <g id="node-precheck" data-node-id="precheck" data-node-label="Validate inputs" tabindex="0" role="button" aria-label="Focus Validate inputs, AGENTS.md, skills-lock.json, deploy-agents.sh" aria-pressed="false" data-node-kind="backend" data-node-sublabel="AGENTS.md, skills-lock.json" data-node-context="deploy-agents.sh">
           <title>Validate inputs · AGENTS.md, skills-lock.json · deploy-agents.sh</title>
           <rect x="116.20000000000002" y="472" width="140" height="52" rx="8" class="c-mask"/>
-          <rect x="116.20000000000002" y="472" width="140" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
+          <rect x="116.20000000000002" y="472" width="140" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(122.20000000000002 478) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1623,7 +1653,7 @@ opened. The complete license is preserved in
         <g id="node-confirm" data-node-id="confirm" data-node-label="Preview + confirm" tabindex="0" role="button" aria-label="Focus Preview + confirm, auto with --force, deploy-agents.sh" aria-pressed="false" data-node-kind="backend" data-node-sublabel="auto with --force" data-node-context="deploy-agents.sh">
           <title>Preview + confirm · auto with --force · deploy-agents.sh</title>
           <rect x="361" y="472" width="112" height="52" rx="8" class="c-mask"/>
-          <rect x="361" y="472" width="112" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
+          <rect x="361" y="472" width="112" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(367 478) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1634,7 +1664,7 @@ opened. The complete license is preserved in
         <g id="node-agentlinks" data-node-id="agentlinks" data-node-label="Link agent config" tabindex="0" role="button" aria-label="Focus Link agent config, prune + merge_link_dir, deploy-agents.sh" aria-pressed="false" data-node-kind="database" data-node-sublabel="prune + merge_link_dir" data-node-context="deploy-agents.sh">
           <title>Link agent config · prune + merge_link_dir · deploy-agents.sh</title>
           <rect x="539" y="472" width="116" height="52" rx="8" class="c-mask"/>
-          <rect x="539" y="472" width="116" height="52" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
+          <rect x="539" y="472" width="116" height="52" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(545 478) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1646,7 +1676,7 @@ opened. The complete license is preserved in
         <g id="node-skills" data-node-id="skills" data-node-label="install_global_skills()" tabindex="0" role="button" aria-label="Focus install_global_skills(), cd ~ &amp;&amp; npx skills install, deploy-agents.sh" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="cd ~ &amp;&amp; npx skills install" data-node-tag="--skip-skills" data-node-context="deploy-agents.sh">
           <title>install_global_skills() · cd ~ &amp;&amp; npx skills install · deploy-agents.sh · --skip-skills</title>
           <rect x="691" y="464" width="152" height="68" rx="8" class="c-mask"/>
-          <rect x="691" y="464" width="152" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.5"/>
+          <rect x="691" y="464" width="152" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-18;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(697 470) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
@@ -1658,7 +1688,7 @@ opened. The complete license is preserved in
         <g id="node-zshplugins" data-node-id="zshplugins" data-node-label="Oh My Zsh AI plugins" tabindex="0" role="button" aria-label="Focus Oh My Zsh AI plugins, link + enable in .zshrc, deploy-agents.sh" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="link + enable in .zshrc" data-node-tag="--enable-zsh-plugins" data-node-context="deploy-agents.sh">
           <title>Oh My Zsh AI plugins · link + enable in .zshrc · deploy-agents.sh · --enable-zsh-plugins</title>
           <rect x="877" y="464" width="132" height="68" rx="8" class="c-mask"/>
-          <rect x="877" y="464" width="132" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-18;" stroke-width="1.5"/>
+          <rect x="877" y="464" width="132" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-19;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(883 470) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
@@ -1673,7 +1703,7 @@ opened. The complete license is preserved in
         <g id="node-agentverify" data-node-id="agentverify" data-node-label="validate_symlink()" tabindex="0" role="button" aria-label="Focus validate_symlink(), every link + locked skills, deploy-agents.sh" aria-pressed="false" data-node-kind="backend" data-node-sublabel="every link + locked skills" data-node-context="deploy-agents.sh">
           <title>validate_symlink() · every link + locked skills · deploy-agents.sh</title>
           <rect x="1059" y="472" width="136" height="52" rx="8" class="c-mask"/>
-          <rect x="1059" y="472" width="136" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-19;" stroke-width="1.5"/>
+          <rect x="1059" y="472" width="136" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-20;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1065 478) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1684,7 +1714,7 @@ opened. The complete license is preserved in
         <g id="node-bundle" data-node-id="bundle" data-node-label="Strap: brew bundle" tabindex="0" role="button" aria-label="Focus Strap: brew bundle, --global (~/.Brewfile), After Homebrew" aria-pressed="false" data-node-kind="external" data-node-sublabel="--global (~/.Brewfile)" data-node-context="After Homebrew">
           <title>Strap: brew bundle · --global (~/.Brewfile) · After Homebrew</title>
           <rect x="126.20000000000002" y="598" width="120" height="52" rx="8" class="c-mask"/>
-          <rect x="126.20000000000002" y="598" width="120" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-20;" stroke-width="1.5"/>
+          <rect x="126.20000000000002" y="598" width="120" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-21;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(132.20000000000002 604) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
@@ -1696,7 +1726,7 @@ opened. The complete license is preserved in
         <g id="node-deferred_npm" data-node-id="deferred_npm" data-node-label="install_deferred_npm()" tabindex="0" role="button" aria-label="Focus install_deferred_npm(), add-gitignore, now Node exists, After Homebrew" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="add-gitignore, now Node exists" data-node-context="After Homebrew">
           <title>install_deferred_npm() · add-gitignore, now Node exists · After Homebrew</title>
           <rect x="341" y="598" width="152" height="52" rx="8" class="c-mask"/>
-          <rect x="341" y="598" width="152" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-21;" stroke-width="1.5"/>
+          <rect x="341" y="598" width="152" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-22;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(347 604) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
@@ -1707,7 +1737,7 @@ opened. The complete license is preserved in
         <g id="node-macos" data-node-id="macos" data-node-label="macos-setup.sh --apply" tabindex="0" role="button" aria-label="Focus macos-setup.sh --apply, preflight → backup → phases, After Homebrew" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="preflight → backup → phases" data-node-tag="--apply-macos only" data-node-context="After Homebrew">
           <title>macos-setup.sh --apply · preflight → backup → phases · After Homebrew · --apply-macos only</title>
           <rect x="525" y="590" width="144" height="68" rx="8" class="c-mask"/>
-          <rect x="525" y="590" width="144" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-22;" stroke-width="1.5"/>
+          <rect x="525" y="590" width="144" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-23;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(531 596) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
@@ -1722,7 +1752,7 @@ opened. The complete license is preserved in
         <g id="node-validate" data-node-id="validate" data-node-label="validate-dotfiles.sh" tabindex="0" role="button" aria-label="Focus validate-dotfiles.sh, 9 checks in a login zsh, After Homebrew" aria-pressed="false" data-node-kind="backend" data-node-sublabel="9 checks in a login zsh" data-node-context="After Homebrew">
           <title>validate-dotfiles.sh · 9 checks in a login zsh · After Homebrew</title>
           <rect x="701" y="598" width="132" height="52" rx="8" class="c-mask"/>
-          <rect x="701" y="598" width="132" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-23;" stroke-width="1.5"/>
+          <rect x="701" y="598" width="132" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-24;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-backend" transform="translate(707 604) scale(0.6875)">
             <circle cx="8" cy="8" r="5.3"/>
             <path d="m5.2 8 1.8 1.8 3.8-4"/>
@@ -1734,7 +1764,7 @@ opened. The complete license is preserved in
         <g id="node-p10k" data-node-id="p10k" data-node-label="p10k instant prompt" tabindex="0" role="button" aria-label="Focus p10k instant prompt, top of ~/.zshrc, Every new zsh" aria-pressed="false" data-node-kind="backend" data-node-sublabel="top of ~/.zshrc" data-node-context="Every new zsh">
           <title>p10k instant prompt · top of ~/.zshrc · Every new zsh</title>
           <rect x="124.20000000000002" y="724" width="124" height="52" rx="8" class="c-mask"/>
-          <rect x="124.20000000000002" y="724" width="124" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-24;" stroke-width="1.5"/>
+          <rect x="124.20000000000002" y="724" width="124" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-25;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(130.20000000000002 730) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1745,7 +1775,7 @@ opened. The complete license is preserved in
         <g id="node-omzload" data-node-id="omzload" data-node-label="oh-my-zsh.sh" tabindex="0" role="button" aria-label="Focus oh-my-zsh.sh, plugins, then ~/.p10k.zsh, Every new zsh" aria-pressed="false" data-node-kind="backend" data-node-sublabel="plugins, then ~/.p10k.zsh" data-node-context="Every new zsh">
           <title>oh-my-zsh.sh · plugins, then ~/.p10k.zsh · Every new zsh</title>
           <rect x="353" y="724" width="128" height="52" rx="8" class="c-mask"/>
-          <rect x="353" y="724" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-25;" stroke-width="1.5"/>
+          <rect x="353" y="724" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-26;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(359 730) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1756,7 +1786,7 @@ opened. The complete license is preserved in
         <g id="node-dotsrc" data-node-id="dotsrc" data-node-label="Core dotfiles" tabindex="0" role="button" aria-label="Focus Core dotfiles, .path .exports .aliases …, Every new zsh" aria-pressed="false" data-node-kind="backend" data-node-sublabel=".path .exports .aliases …" data-node-context="Every new zsh">
           <title>Core dotfiles · .path .exports .aliases … · Every new zsh</title>
           <rect x="533" y="724" width="128" height="52" rx="8" class="c-mask"/>
-          <rect x="533" y="724" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-26;" stroke-width="1.5"/>
+          <rect x="533" y="724" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-27;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(539 730) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1767,7 +1797,7 @@ opened. The complete license is preserved in
         <g id="node-funcsrc" data-node-id="funcsrc" data-node-label="~/.functions.d/*.sh" tabindex="0" role="button" aria-label="Focus ~/.functions.d/*.sh, then ~/.bash_secrets, Every new zsh" aria-pressed="false" data-node-kind="security" data-node-sublabel="then ~/.bash_secrets" data-node-context="Every new zsh">
           <title>~/.functions.d/*.sh · then ~/.bash_secrets · Every new zsh</title>
           <rect x="705" y="724" width="124" height="52" rx="8" class="c-mask"/>
-          <rect x="705" y="724" width="124" height="52" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-27;" stroke-width="1.5"/>
+          <rect x="705" y="724" width="124" height="52" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-28;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(711 730) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -1779,7 +1809,7 @@ opened. The complete license is preserved in
         <g id="node-profiles" data-node-id="profiles" data-node-label="Ordered profiles" tabindex="0" role="button" aria-label="Focus Ordered profiles, brew → lang → cloud → devops, Every new zsh" aria-pressed="false" data-node-kind="backend" data-node-sublabel="brew → lang → cloud → devops" data-node-context="Every new zsh">
           <title>Ordered profiles · brew → lang → cloud → devops · Every new zsh</title>
           <rect x="871" y="724" width="144" height="52" rx="8" class="c-mask"/>
-          <rect x="871" y="724" width="144" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-28;" stroke-width="1.5"/>
+          <rect x="871" y="724" width="144" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-29;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(877 730) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1790,7 +1820,7 @@ opened. The complete license is preserved in
         <g id="node-extras" data-node-id="extras" data-node-label="Optional profiles" tabindex="0" role="button" aria-label="Focus Optional profiles, per-host skips, theme, fzf, Every new zsh" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="per-host skips, theme, fzf" data-node-context="Every new zsh">
           <title>Optional profiles · per-host skips, theme, fzf · Every new zsh</title>
           <rect x="1059" y="724" width="136" height="52" rx="8" class="c-mask"/>
-          <rect x="1059" y="724" width="136" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-29;" stroke-width="1.5"/>
+          <rect x="1059" y="724" width="136" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-30;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(1065 730) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
@@ -1807,49 +1837,50 @@ opened. The complete license is preserved in
 
 
 
-        <g data-edge-from="verify" data-edge-to="precheck" data-edge-label="--force" data-edge-key="5" data-edge-id="e-agents">
+
+        <g data-edge-from="verify" data-edge-to="precheck" data-edge-label="--force" data-edge-key="6" data-edge-id="e-agents">
           <rect x="634.8000000000001" y="412" width="43.6" height="14" rx="3" class="c-mask"/>
           <text x="656.6" y="422" class="t-edge-emphasis" font-size="8" text-anchor="middle">--force</text>
         </g>
 
 
-        <g data-edge-from="pull" data-edge-to="omz" data-edge-label="confirm y/n" data-edge-key="8" data-edge-id="e-b3">
+        <g data-edge-from="pull" data-edge-to="omz" data-edge-label="confirm y/n" data-edge-key="9" data-edge-id="e-b3">
           <rect x="653.6" y="226" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="685" y="236" class="t-muted" font-size="8" text-anchor="middle">confirm y/n</text>
         </g>
 
 
-        <g data-edge-from="script_setup" data-edge-to="clt" data-edge-label="--force --skip-npm" data-edge-key="11" data-edge-id="e-boot">
+        <g data-edge-from="script_setup" data-edge-to="clt" data-edge-label="--force --skip-npm" data-edge-key="12" data-edge-id="e-boot">
           <rect x="253.40000000000003" y="160" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
           <text x="301.6" y="170" class="t-edge-emphasis" font-size="8" text-anchor="middle">--force --skip-npm</text>
         </g>
-        <g data-edge-from="strap" data-edge-to="script_setup" data-edge-label="Strap" data-edge-key="12" data-edge-id="e-entry">
+        <g data-edge-from="strap" data-edge-to="script_setup" data-edge-label="Strap" data-edge-key="13" data-edge-id="e-entry">
           <rect x="288.6" y="100" width="34" height="14" rx="3" class="c-mask"/>
           <text x="305.6" y="110" class="t-muted" font-size="8" text-anchor="middle">Strap</text>
         </g>
-        <g data-edge-from="bundle" data-edge-to="deferred_npm" data-edge-label="after-setup hook" data-edge-key="13" data-edge-id="e-p1">
+        <g data-edge-from="bundle" data-edge-to="deferred_npm" data-edge-label="after-setup hook" data-edge-key="14" data-edge-id="e-p1">
           <rect x="250.20000000000002" y="604" width="86.8" height="14" rx="3" class="c-mask"/>
           <text x="293.6" y="614" class="t-muted" font-size="8" text-anchor="middle">after-setup hook</text>
         </g>
 
 
-        <g data-edge-from="agentverify" data-edge-to="bundle" data-edge-label="script/setup returns" data-edge-key="16" data-edge-id="e-post">
+        <g data-edge-from="agentverify" data-edge-to="bundle" data-edge-label="script/setup returns" data-edge-key="17" data-edge-id="e-post">
           <rect x="603.6" y="538" width="106" height="14" rx="3" class="c-mask"/>
           <text x="656.6" y="548" class="t-edge-emphasis" font-size="8" text-anchor="middle">script/setup returns</text>
         </g>
 
 
 
-        <g data-edge-from="funcs" data-edge-to="brew" data-edge-label="y/n" data-edge-key="20" data-edge-id="e-s4">
+        <g data-edge-from="funcs" data-edge-to="brew" data-edge-label="y/n" data-edge-key="21" data-edge-id="e-s4">
           <rect x="837" y="352" width="30" height="14" rx="3" class="c-mask"/>
           <text x="852" y="362" class="t-muted" font-size="8" text-anchor="middle">y/n</text>
         </g>
 
-        <g data-edge-from="npm" data-edge-to="dirs" data-edge-label="--skip-brew" data-edge-key="22" data-edge-id="e-setup">
+        <g data-edge-from="npm" data-edge-to="dirs" data-edge-label="--skip-brew" data-edge-key="23" data-edge-id="e-setup">
           <rect x="625.2" y="286" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="656.6" y="296" class="t-edge-emphasis" font-size="8" text-anchor="middle">--skip-brew</text>
         </g>
-        <g data-edge-from="validate" data-edge-to="p10k" data-edge-label="open new shell" data-edge-key="23" data-edge-id="e-shell">
+        <g data-edge-from="validate" data-edge-to="p10k" data-edge-label="open new shell" data-edge-key="24" data-edge-id="e-shell">
           <rect x="438" y="652" width="77.2" height="14" rx="3" class="c-mask"/>
           <text x="476.6" y="662" class="t-edge-emphasis" font-size="8" text-anchor="middle">open new shell</text>
         </g>
