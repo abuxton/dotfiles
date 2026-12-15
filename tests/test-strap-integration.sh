@@ -23,6 +23,7 @@ grep -q 'npm i -g add-gitignore' <<<"$after_output"
 grep -q 'macos-setup.sh --apply' <<<"$after_output"
 grep -q 'validate-dotfiles.sh' <<<"$after_output"
 grep -q -- '--exclude ".macos"' "$repo/bootstrap.sh"
+grep -q -- '--exclude "llms.txt"' "$repo/bootstrap.sh"
 
 # strap-after-setup applies macOS preferences before the final validation,
 # and the README's Strap diagram must list them in the same order (#7).
