@@ -243,7 +243,8 @@
     "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-statusline.js\""
   },
   "enabledPlugins": {
-    "swift-lsp@claude-plugins-official": true
+    "swift-lsp@claude-plugins-official": true,
+    "railway@anthropic-plugin-directory": true
   },
   "theme": "auto",
   "autoMode": {
