@@ -10,7 +10,7 @@
       "url": "https://github.com/abuxton/dotfiles.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "2a05b45b4fe14c7d7bc9a9488c2379e84a2eb676"
+      "revision": "f3b66816a501068b0ad8cc92198e6e287da28993"
     },
     "legend": {
       "entries": {
@@ -75,13 +75,13 @@
         {
           "path": "README.md",
           "line": 36,
-          "end_line": 48,
+          "end_line": 43,
           "label": "manual order"
         },
         {
           "path": "README.md",
-          "line": 80,
-          "end_line": 98,
+          "line": 101,
+          "end_line": 120,
           "label": "Strap order"
         }
       ]
@@ -185,8 +185,8 @@
       "col": 4,
       "type": "database",
       "label": "doIt()",
-      "sublabel": "rsync \u2192 ~, source .zshrc",
-      "explanation": "Copies dotfiles into $HOME, excluding *.sh, *_profile, docs, agents and anything setup.sh has already symlinked (keep_links). Then sources ~/.zshrc. On a brand-new Mac nothing is symlinked yet, so these are plain copies until setup.sh replaces them.",
+      "sublabel": "rsync repo \u2192 ~ (copies)",
+      "explanation": "Copies dotfiles into $HOME, excluding *.sh, *_profile, docs, agents and anything setup.sh has already symlinked (keep_links). It does not source ~/.zshrc: bootstrap.sh is bash and the config is zsh-only, so it loads in the next zsh. On a brand-new Mac nothing is symlinked yet, so these are plain copies until setup.sh replaces them.",
       "sources": [
         {
           "path": "bootstrap.sh",
@@ -814,7 +814,7 @@
       "items": [
         "Without Strap: nodeKnows runs in bootstrap and setup.sh offers Homebrew (step 6)",
         "macos-setup.sh is never run by default; use --apply-macos or run it yourself",
-        "README lists validate before macos-setup, but strap-after-setup runs macos-setup first"
+        "After setup.sh, open a new terminal or run exec zsh to load the new config"
       ]
     }
   ]

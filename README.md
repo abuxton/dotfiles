@@ -115,8 +115,8 @@ script/setup
 Strap → brew bundle --global
   └─ script/strap-after-setup
        ├─ npm globals (add-gitignore), now that Node exists
-       ├─ validate-dotfiles.sh
-       └─ macos-setup.sh --apply   (only with --apply-macos)
+       ├─ macos-setup.sh --apply   (only with --apply-macos)
+       └─ validate-dotfiles.sh     (last, so it checks the final state)
 ```
 
 `--skip-brew` prevents `setup.sh` from competing with Strap over Homebrew

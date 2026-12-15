@@ -74,7 +74,7 @@ function doIt() {
     --exclude "assets/" \
     --exclude "*.md" \
     -avh --no-perms . ~;
-  source ~/.zshrc;
+  # No `source ~/.zshrc`: this is bash; open a new zsh after setup.sh instead
 }
 
 # 4. Install oh-my-zsh if not present
