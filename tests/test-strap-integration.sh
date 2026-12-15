@@ -24,6 +24,27 @@ grep -q 'macos-setup.sh --apply' <<<"$after_output"
 grep -q 'validate-dotfiles.sh' <<<"$after_output"
 grep -q -- '--exclude ".macos"' "$repo/bootstrap.sh"
 
+# strap-after-setup applies macOS preferences before the final validation,
+# and the README's Strap diagram must list them in the same order (#7).
+assert_before() { # <first> <second> <text>
+  local first second
+  first="$(grep -n -m1 -F -- "$1" <<<"$3" | cut -d: -f1)"
+  second="$(grep -n -m1 -F -- "$2" <<<"$3" | cut -d: -f1)"
+  [[ -n "$first" && -n "$second" && "$first" -lt "$second" ]] || {
+    printf 'Expected "%s" before "%s"\n' "$1" "$2" >&2
+    exit 1
+  }
+}
+assert_before 'macos-setup.sh --apply' 'validate-dotfiles.sh' "$after_output"
+readme_strap="$(sed -n '/^Strap → brew bundle --global/,/^```/p' "$repo/README.md")"
+assert_before 'macos-setup.sh --apply' 'validate-dotfiles.sh' "$readme_strap"
+
+# bootstrap.sh is bash; it must not source the zsh-only ~/.zshrc (#7).
+if grep -qE '^[[:space:]]*(source|\.)[[:space:]]+~/\.zshrc' "$repo/bootstrap.sh"; then
+  printf 'bootstrap.sh must not source ~/.zshrc from bash\n' >&2
+  exit 1
+fi
+
 macos_output="$("$repo/macos-setup.sh" --dry-run)"
 grep -q '^==> security$' <<<"$macos_output"
 grep -q '^==> ui$' <<<"$macos_output"

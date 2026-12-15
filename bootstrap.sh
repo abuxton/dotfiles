@@ -69,10 +69,10 @@
 #      - Checks if tool exists before installing (idempotent)
 #      - Full responsibility: Global npm tools available
 #
-#   5. SHELL RELOAD
-#      - Sources ~/.zshrc after rsync to activate new environment
-#      - Loads all profiles, aliases, functions for current session
-#      - Full responsibility: New environment active in current shell
+#   5. SHELL RELOAD (manual)
+#      - bootstrap.sh runs in bash, so it does not source the zsh-only ~/.zshrc
+#      - Open a new terminal or run `exec zsh` after setup.sh to load the
+#        new profiles, aliases and functions
 #
 # DEPLOYMENT SEQUENCE:
 #   - cd to script directory
@@ -82,7 +82,7 @@
 #       1. makeItHappen() → Install oh-my-zsh
 #       2. doIt() → Rsync dotfiles
 #       3. nodeKnows() → Install npm globals, unless deferred
-#   - source ~/.zshrc
+#   - Next: bash setup.sh, then open a new shell (exec zsh)
 #
 # WHAT GETS DEPLOYED (rsync):
 #   ✓ All dotfiles (.bash_profile, .zshrc, .aliases, etc.)
@@ -307,7 +307,6 @@ function doIt() {
 	if [ "$DRY_RUN" = true ]; then
 	  echo "   [DRY RUN] Would deploy files via rsync (excluding .git, .DS_Store, *.md, etc.)"
 	  [ ${#keep_links[@]} -gt 0 ] && echo "   [DRY RUN] Would keep existing symlinks: ${keep_links[*]}"
-	  echo "   [DRY RUN] Would source ~/.zshrc to reload environment"
 	else
 	  rsync --exclude ".git/" \
 	    --exclude ".gitignore" \
@@ -332,8 +331,9 @@ function doIt() {
 		  --exclude "*_profile" \
 		  ${keep_links[@]+"${keep_links[@]}"} \
 		  -avh --no-perms . ~;
-	  # Reload shell environment to activate new dotfiles and profiles
-	  source ~/.zshrc;
+	  # Don't source ~/.zshrc here: it is zsh syntax and this is a bash
+	  # process, so it would only error and could not change the user's
+	  # interactive shell anyway. The new config loads in the next zsh.
 	fi
 }
 
