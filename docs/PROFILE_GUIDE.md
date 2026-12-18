@@ -71,6 +71,7 @@ Configure specific development platforms
 | `.openai_profile` | OpenAI | OpenAI API key, model defaults | ✅ Active |
 | `.claude_profile` | Anthropic Claude | Claude API configuration | ✅ Active |
 | `.instruqt_profile` | Instruqt | Instruqt lab environment | ✅ Active |
+| `.untl_profile` | Until (`untl`) | Shell completion fallback (zsh/bash cache), `untl_completion_refresh` | ✅ Active |
 
 ### 6. Editor & IDE Configuration
 Configure development editors

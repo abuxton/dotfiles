@@ -198,7 +198,7 @@ done
 unset profile
 
 # Load additional optional profiles (these are supplementary, failures won't break setup)
-for optional_profile in ~/.{openai,claude,instruqt,bob,vscode,atlasssian,hashicorp,rancher,vagrant,github}_profile; do
+for optional_profile in ~/.{openai,claude,instruqt,bob,vscode,atlasssian,hashicorp,rancher,vagrant,github,untl}_profile; do
   _skip_profile "$optional_profile" && continue
   [ -r "$optional_profile" ] && [ -f "$optional_profile" ] && source "$optional_profile";
 done

@@ -1,0 +1,46 @@
+# ~/.untl_profile - Until (untl) CLI: shell completion
+#
+# untl ships with the Until desktop app. Zsh completion comes from ~/.zsh.d/_untl
+# (on fpath before compinit). When that is not deployed yet, and for bash, this
+# profile loads a cached `untl completion <shell>` script, regenerated whenever
+# the untl binary is newer than the cache. Does nothing if untl is not installed.
+
+command -v untl >/dev/null 2>&1 || return 0
+
+_untl_cached_completion() {
+  # $1 = shell (zsh|bash), $2 = cache file name; prints the cache path
+  local dir="${XDG_CACHE_HOME:-$HOME/.cache}/untl"
+  local file="$dir/$2"
+  local bin
+  bin="$(command -v untl)"
+  if [ ! -s "$file" ] || [ "$bin" -nt "$file" ]; then
+    mkdir -p "$dir" || return 1
+    untl completion "$1" > "$file.tmp" 2>/dev/null && [ -s "$file.tmp" ] \
+      && mv -f "$file.tmp" "$file" || { rm -f "$file.tmp"; return 1; }
+  fi
+  printf '%s\n' "$file"
+}
+
+if [ -n "${ZSH_VERSION:-}" ]; then
+  if (( $+functions[compdef] )) && (( ! $+_comps[untl] )); then
+    _untl_cache="$(_untl_cached_completion zsh _untl)" && source "$_untl_cache"
+    unset _untl_cache
+  fi
+elif [ -n "${BASH_VERSION:-}" ]; then
+  if ! complete -p untl >/dev/null 2>&1; then
+    _untl_cache="$(_untl_cached_completion bash untl.bash)" && source "$_untl_cache"
+    unset _untl_cache
+  fi
+fi
+
+# Regenerate the committed zsh completion after a untl upgrade.
+untl_completion_refresh() {
+  local repo="${DOTFILES_DIR:-$HOME/.dotfiles}"
+  local target="$repo/.zsh.d/_untl"
+  [ -d "$repo/.zsh.d" ] || { echo "✗ $repo/.zsh.d not found (set DOTFILES_DIR)" >&2; return 1; }
+  untl completion zsh > "$target.tmp" && mv -f "$target.tmp" "$target" \
+    || { rm -f "$target.tmp"; echo "✗ untl completion zsh failed" >&2; return 1; }
+  mkdir -p "$HOME/.zsh.d" && cp -f "$target" "$HOME/.zsh.d/_untl"
+  rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/untl"
+  echo "✓ Updated $target and ~/.zsh.d/_untl; open a new shell to reload"
+}
