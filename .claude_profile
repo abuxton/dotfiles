@@ -1,10 +1,301 @@
-function claude_profile() {
+# ~/.claude_profile - Claude Code CLI: helpers and shell completion
+#
+# Completion is built from `claude --help` (and `claude <cmd> --help`, recursively),
+# so it covers every command, alias, option and option choice the installed
+# version has. The parsed spec is cached and rebuilt on the first <Tab> after the
+# claude binary changes (e.g. a brew upgrade). Works in zsh and bash.
+#
+# Replaces the oh-my-zsh `claude` plugin, which listed an old subset of commands,
+# aliased `cc` over the C compiler, and defined aliases for commands that do not
+# exist (`claude chat`, `claude api`, `claude config`): Claude Code treats any
+# unknown word as the prompt, so those started a session with the prompt "chat".
+#
+#   claude_profile               show install status and plugins
+#   claude_completion_refresh    rebuild the completion cache now
+#
+# Does nothing if claude is not installed.
 
-  if [ ! -x "$(command -v claude)" ]; then
-	echo 'Error: claude is not installed.' >&2
-  else
-    echo "Claude CLI is installed. Installed plugins:"
-	echo $( cat ~/.claude/plugins/installed_plugins.json | jq -r '.plugins | keys[] ' )
+command -v claude >/dev/null 2>&1 || return 0
+
+function claude_profile() {
+  echo "Claude Code $(claude --version 2>/dev/null) at $(command -v claude)"
+  if [ -r ~/.claude/plugins/installed_plugins.json ] && command -v jq >/dev/null 2>&1; then
+    echo "Installed plugins:"
+    jq -r '.plugins | keys[]' ~/.claude/plugins/installed_plugins.json | sed 's/^/  /'
   fi
 }
 
+_CLAUDE_COMP_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/claude-completion"
+_CLAUDE_COMP_SPEC="$_CLAUDE_COMP_DIR/spec.tsv"
+
+# Parse one `--help` page into spec rows (tab separated):
+#   path  kind(opt|cmd)  names(space sep)  arg(-|req:<x>|opt:<x>)  choices(space sep)  description
+_claude_comp_parse() {
+  awk -v path="$1" '
+    function flush(   head, desc, n, i, t, names, arg, ch, m, c, k) {
+      if (cur == "") return
+      head = cur; desc = cdesc; cur = ""; cdesc = ""
+      gsub(/[ \t]+/, " ", desc); sub(/^ /, "", desc)
+      ch = ""
+      if (match(desc, /\(choices: [^)]*\)/)) {
+        c = substr(desc, RSTART + 10, RLENGTH - 11); gsub(/[",]/, " ", c)
+        n = split(c, parts, " "); for (k = 1; k <= n; k++) if (parts[k] != "") ch = ch (ch == "" ? "" : " ") parts[k]
+      } else if (match(desc, /\(([a-z][a-z-]*, )+[a-z][a-z-]*\)/)) {
+        c = substr(desc, RSTART + 1, RLENGTH - 2); gsub(/,/, "", c); ch = c
+      }
+      sub(/\. .*/, "", desc); sub(/ \(choices:.*/, "", desc)
+      if (length(desc) > 70) desc = substr(desc, 1, 67) "..."
+      gsub(/\t/, " ", desc)
+      n = split(head, t, " "); names = ""; arg = "-"
+      if (section == "opt") {
+        for (i = 1; i <= n; i++) {
+          if (t[i] ~ /^-/) { sub(/,$/, "", t[i]); names = names (names == "" ? "" : " ") t[i] }
+          else if (t[i] ~ /^</) { m = t[i]; gsub(/[<>.]/, "", m); arg = "req:" m }
+          else if (t[i] ~ /^\[/) { m = t[i]; gsub(/[\[\].]/, "", m); arg = "opt:" m }
+        }
+      } else {
+        names = t[1]; gsub(/\|/, " ", names)
+        for (i = 2; i <= n; i++) if (t[i] != "[options]" && t[i] ~ /^(<|\[)/) { m = t[i]; gsub(/[<>.]/, "", m); gsub(/[\[\]]/, "", m); arg = "pos:" m; break }
+        if (names == "help") return
+      }
+      if (names != "") printf "%s\t%s\t%s\t%s\t%s\t%s\n", path, section, names, arg, (ch == "" ? "-" : ch), desc
+    }
+    /^Options:/  { flush(); section = "opt"; next }
+    /^Commands:/ { flush(); section = "cmd"; next }
+    /^[^ ]/      { flush(); section = ""; next }
+    section == "" { next }
+    /^  [^ ]/ {
+      flush()
+      line = substr($0, 3)
+      if (match(line, /  +/)) { cur = substr(line, 1, RSTART - 1); cdesc = substr(line, RSTART + RLENGTH) }
+      else { cur = line; cdesc = "" }
+      next
+    }
+    /^   +[^ ]/ { if (cur != "") cdesc = cdesc " " $0; next }
+    END { flush() }
+  '
+}
+
+# Build the spec for every command path, four levels deep.
+_claude_comp_build() {
+  local bin tmp queue next p out cmd
+  bin="$(command -v claude)" || return 1
+  mkdir -p "$_CLAUDE_COMP_DIR" || return 1
+  tmp="$_CLAUDE_COMP_SPEC.$$"
+  printf '#bin\t%s\t%s\n' "$bin" "$(claude --version 2>/dev/null)" > "$tmp"
+  queue=("")
+  local depth=0
+  while [ "${#queue[@]}" -gt 0 ] && [ "$depth" -lt 4 ]; do
+    next=()
+    for p in "${queue[@]}"; do
+      # Only ever run `--help` on names claude itself listed: an unknown word
+      # would be taken as a prompt and start a session.
+      # shellcheck disable=SC2086
+      out="$(eval "claude $p --help" </dev/null 2>/dev/null)" || continue
+      case "$out" in Usage:*) ;; *) continue ;; esac
+      printf '%s\n' "$out" | _claude_comp_parse "${p:-.}" >> "$tmp"
+      while IFS= read -r cmd; do
+        next+=("${p:+$p }$cmd")
+      done < <(printf '%s\n' "$out" | _claude_comp_parse "${p:-.}" | awk -F'\t' '$2 == "cmd" { split($3, n, " "); print n[1] }')
+    done
+    queue=("${next[@]}")
+    depth=$((depth + 1))
+  done
+  if ! grep -q "	cmd	" "$tmp"; then rm -f "$tmp"; return 1; fi
+  mv -f "$tmp" "$_CLAUDE_COMP_SPEC"
+}
+
+# Rebuild when missing or when the claude binary changed since the last build.
+_claude_comp_ensure() {
+  local bin first
+  bin="$(command -v claude)"
+  if [ -s "$_CLAUDE_COMP_SPEC" ]; then
+    IFS= read -r first < "$_CLAUDE_COMP_SPEC"
+    case "$first" in "#bin	$bin	"*)
+      [ "$bin" -nt "$_CLAUDE_COMP_SPEC" ] || return 0 ;;
+    esac
+  fi
+  _claude_comp_build
+  _CLAUDE_COMP_LOADED=""
+}
+
+claude_completion_refresh() {
+  rm -f "$_CLAUDE_COMP_SPEC"
+  _CLAUDE_COMP_LOADED=""
+  if _claude_comp_build; then
+    echo "✓ Rebuilt $_CLAUDE_COMP_SPEC ($(grep -vc '^#' "$_CLAUDE_COMP_SPEC") entries)"
+  else
+    echo "✗ Could not build Claude completion" >&2; return 1
+  fi
+}
+
+# Values that `--help` cannot list: read from Claude's own config files.
+_claude_comp_dynamic() {
+  # $1 = command path, prints candidate words for its positional argument
+  command -v jq >/dev/null 2>&1 || return 0
+  case "$1" in
+    "mcp get"|"mcp remove"|"mcp login"|"mcp logout")
+      jq -r --arg d "$PWD" '[(.mcpServers // {} | keys[]), (.projects[$d].mcpServers // {} | keys[])] | unique[]' \
+        ~/.claude.json 2>/dev/null
+      [ -r .mcp.json ] && jq -r '.mcpServers // {} | keys[]' .mcp.json 2>/dev/null ;;
+    "plugin uninstall"|"plugin update"|"plugin enable"|"plugin disable"|"plugin configure"|"plugin details")
+      jq -r '.plugins | keys[]' ~/.claude/plugins/installed_plugins.json 2>/dev/null ;;
+    "plugin marketplace remove"|"plugin marketplace update")
+      jq -r 'keys[]' ~/.claude/plugins/known_marketplaces.json 2>/dev/null ;;
+    attach|logs|stop|rm|respawn)
+      claude agents --json </dev/null 2>/dev/null | jq -r '.[] | select(.kind != "interactive") | .name // empty' ;;
+  esac
+}
+
+_CLAUDE_MODELS="sonnet opus haiku fable claude-fable-5-2 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5"
+
+if [ -n "${ZSH_VERSION:-}" ]; then
+  typeset -gA _CLAUDE_COMP_CMDS _CLAUDE_COMP_OPTS _CLAUDE_COMP_ARG _CLAUDE_COMP_CHOICES _CLAUDE_COMP_POS
+
+  _claude_comp_load() {
+    [[ -n "$_CLAUDE_COMP_LOADED" ]] && return 0
+    _claude_comp_ensure || return 1
+    _CLAUDE_COMP_CMDS=() _CLAUDE_COMP_OPTS=() _CLAUDE_COMP_ARG=() _CLAUDE_COMP_CHOICES=() _CLAUDE_COMP_POS=()
+    local p kind names arg ch desc n k spec nl=$'\n'
+    local -a nm
+    while IFS=$'\t' read -r p kind names arg ch desc; do
+      [[ "$p" == \#* ]] && continue
+      desc="${desc//:/\\:}"
+      nm=( ${=names} )
+      if [[ "$kind" == cmd ]]; then
+        if [[ "$p" == . ]]; then k="${nm[1]}"; else k="$p ${nm[1]}"; fi
+        _CLAUDE_COMP_POS[$k]="$arg"
+      fi
+      for n in "${nm[@]}"; do
+        spec="$n:$desc"
+        if [[ "$kind" == cmd ]]; then
+          _CLAUDE_COMP_CMDS[$p]+="${_CLAUDE_COMP_CMDS[$p]:+$nl}$spec"
+          k="$p|cmd|$n"; _CLAUDE_COMP_ARG[$k]="${nm[1]}"
+        else
+          _CLAUDE_COMP_OPTS[$p]+="${_CLAUDE_COMP_OPTS[$p]:+$nl}$spec"
+          k="$p|$n"; _CLAUDE_COMP_ARG[$k]="$arg"
+          [[ "$ch" != - ]] && _CLAUDE_COMP_CHOICES[$k]="$ch"
+        fi
+      done
+    done < "$_CLAUDE_COMP_SPEC"
+    _CLAUDE_COMP_LOADED=1
+  }
+
+  _claude() {
+    _claude_comp_load || return 1
+    local cpath="." w arg i positional=0 prev="" prevarg=""
+    for (( i = 2; i < CURRENT; i++ )); do
+      w="${words[i]}"
+      if [[ -n "$prevarg" ]]; then prevarg=""; continue; fi
+      if [[ "$w" == --*=* ]]; then continue; fi
+      if [[ "$w" == -* ]]; then
+        arg="${_CLAUDE_COMP_ARG[$cpath|$w]}"
+        [[ "$arg" == req:* ]] && prevarg=1
+        continue
+      fi
+      if (( ! positional )) && [[ -n "${_CLAUDE_COMP_ARG[$cpath|cmd|$w]}" ]]; then
+        w="${_CLAUDE_COMP_ARG[$cpath|cmd|$w]}"
+        if [[ "$cpath" == . ]]; then cpath="$w"; else cpath="$cpath $w"; fi
+      else
+        positional=1
+      fi
+    done
+
+    # Completing the value of an option.
+    prev="${words[CURRENT-1]}"
+    local cur="${words[CURRENT]}" opt="$prev" pre=""
+    if [[ "$cur" == --*=* ]]; then opt="${cur%%=*}"; pre="$opt="; cur="${cur#*=}"; fi
+    arg="${_CLAUDE_COMP_ARG[$cpath|$opt]}"
+    if [[ ( "$CURRENT" -gt 2 && "$prev" == -* || -n "$pre" ) && "$arg" != "" && "$arg" != "-" \
+          && ( "$arg" == req:* || "$cur" != -* ) ]]; then
+      local -a vals
+      vals=( ${=_CLAUDE_COMP_CHOICES[$cpath|$opt]} )
+      if (( ${#vals} )); then
+        compadd -P "$pre" -a vals; return
+      fi
+      case "$opt" in
+        --model|--fallback-model) vals=( ${=_CLAUDE_MODELS} ); compadd -P "$pre" -a vals; return ;;
+        --setting-sources) _values -s , 'setting sources' user project local; return ;;
+      esac
+      case "${arg#*:}" in
+        *dir*|*directories*) _files -/ ; return ;;
+        *path*|*file*|*config*|*schema*|*settings*) _files ; return ;;
+      esac
+      [[ "$arg" == req:* ]] && { _message "${arg#req:}"; return; }
+    fi
+
+    if [[ "$cur" == -* ]]; then
+      local -a opts; opts=( ${(f)_CLAUDE_COMP_OPTS[$cpath]} )
+      _describe -t options "claude ${cpath#.} options" opts
+      return
+    fi
+    local -a cmds; cmds=( ${(f)_CLAUDE_COMP_CMDS[$cpath]} )
+    if (( ! positional )) && (( ${#cmds} )); then
+      _describe -t commands "claude ${cpath#.} commands" cmds
+    fi
+    local -a dyn; dyn=( ${(f)"$(_claude_comp_dynamic "$cpath")"} )
+    (( ${#dyn} )) && compadd -a dyn
+    # Top level: the positional word is the prompt, so offer nothing for it.
+    # Subcommands whose argument is a path (plugin validate <path>, purge [path]) get files.
+    case "${_CLAUDE_COMP_POS[$cpath]}" in pos:*path*|pos:*file*|pos:*dir*) _files ;; esac
+    return 0
+  }
+
+  if (( $+functions[compdef] )); then
+    compdef _claude claude
+  fi
+
+elif [ -n "${BASH_VERSION:-}" ]; then
+  _claude_bash() {
+    _claude_comp_ensure || return 0
+    local cur="${COMP_WORDS[COMP_CWORD]}" prev="${COMP_WORDS[COMP_CWORD-1]}"
+    local cpath="." w i positional=0 skip=0 row pos=""
+    for (( i = 1; i < COMP_CWORD; i++ )); do
+      w="${COMP_WORDS[i]}"
+      if (( skip )); then skip=0; continue; fi
+      if [[ "$w" == -* ]]; then
+        row="$(awk -F'\t' -v p="$cpath" -v w="$w" '$1 == p && $2 == "opt" { n = split($3, a, " "); for (i = 1; i <= n; i++) if (a[i] == w) { print $4; exit } }' "$_CLAUDE_COMP_SPEC")"
+        [[ "$row" == req:* ]] && skip=1
+        continue
+      fi
+      row=""
+      (( positional )) || row="$(awk -F'\t' -v p="$cpath" -v w="$w" '$1 == p && $2 == "cmd" { n = split($3, a, " "); for (i = 1; i <= n; i++) if (a[i] == w) { print a[1] "\t" $4; exit } }' "$_CLAUDE_COMP_SPEC")"
+      if [[ -n "$row" ]]; then
+        pos="${row#*$'\t'}"; row="${row%%$'\t'*}"
+        if [[ "$cpath" == . ]]; then cpath="$row"; else cpath="$cpath $row"; fi
+      else
+        positional=1
+      fi
+    done
+
+    if [[ "$prev" == -* ]]; then
+      row="$(awk -F'\t' -v p="$cpath" -v w="$prev" '$1 == p && $2 == "opt" { n = split($3, a, " "); for (i = 1; i <= n; i++) if (a[i] == w) { print $4 "\t" $5; exit } }' "$_CLAUDE_COMP_SPEC")"
+      local arg="${row%%$'\t'*}" ch="${row#*$'\t'}"
+      [[ "$ch" == - ]] && ch=""
+      if [[ "$arg" == req:* || ( "$arg" == opt:* && "$cur" != -* ) ]]; then
+        [[ "$prev" == --model || "$prev" == --fallback-model ]] && ch="$_CLAUDE_MODELS"
+        if [[ -n "$ch" ]]; then COMPREPLY=( $(compgen -W "$ch" -- "$cur") ); return; fi
+        case "${arg#*:}" in
+          *dir*) compopt -o filenames; COMPREPLY=( $(compgen -d -- "$cur") ); return ;;
+          *path*|*file*|*config*|*schema*|*settings*) compopt -o filenames; COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
+        esac
+        [[ "$arg" == req:* ]] && return
+      fi
+    fi
+
+    local words
+    if [[ "$cur" == -* ]]; then
+      words="$(awk -F'\t' -v p="$cpath" '$1 == p && $2 == "opt" { print $3 }' "$_CLAUDE_COMP_SPEC")"
+    elif (( ! positional )); then
+      words="$(awk -F'\t' -v p="$cpath" '$1 == p && $2 == "cmd" { print $3 }' "$_CLAUDE_COMP_SPEC")"
+    fi
+    words="$words $(_claude_comp_dynamic "$cpath")"
+    COMPREPLY=( $(compgen -W "$words" -- "$cur") )
+    # Only commands whose argument is a path get files; at the top level the
+    # positional word is the prompt.
+    case "$pos" in pos:*path*|pos:*file*|pos:*dir*)
+      compopt -o filenames; COMPREPLY+=( $(compgen -f -- "$cur") ) ;;
+    esac
+  }
+  complete -F _claude_bash claude
+fi
