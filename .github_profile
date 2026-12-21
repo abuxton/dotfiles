@@ -62,3 +62,227 @@ function git_secrets_setup_autorun() {
 
 git_secrets_setup_autorun
 
+
+# --- GitHub / GitLab service status -----------------------------------------
+# Query the public status pages (no auth). Needs curl and jq.
+#   github_status [-a]   githubstatus.com (Atlassian Statuspage API)
+#   gitlab_status [-a]   status.gitlab.com (status.io API)
+#   git_hosts_status [-a]  both
+# -a lists every component; by default only degraded ones are shown.
+# Returns 0 when operational, 1 when degraded, 2 when the check failed.
+# Override the endpoints with GITHUB_STATUS_URL / GITLAB_STATUS_URL.
+
+_git_host_status_fetch() {
+	# $1 = url; prints the JSON body
+	command -v curl >/dev/null 2>&1 || { echo "✗ curl is required" >&2; return 2; }
+	command -v jq >/dev/null 2>&1 || { echo "✗ jq is required (brew install jq)" >&2; return 2; }
+	curl -fsSL --max-time 10 "$1" 2>/dev/null || { echo "✗ could not reach $1" >&2; return 2; }
+}
+
+function github_status() {
+	local all=false json
+	[ "${1:-}" = "-a" ] && all=true
+	json="$(_git_host_status_fetch "${GITHUB_STATUS_URL:-https://www.githubstatus.com/api/v2/summary.json}")" || return 2
+	printf '%s\n' "$json" | jq -r --argjson all "$all" '
+		def mark: if . == "operational" or . == "none" then "✓" elif . == "major_outage" or . == "critical" then "✗" else "⚠" end;
+		"\(.status.indicator | mark) GitHub: \(.status.description)",
+		(.components[] | select(.group != true) | select(.name | startswith("Visit ") | not)
+			| select($all or .status != "operational")
+			| "    \(.status | mark) \(.name): \(.status | gsub("_"; " "))"),
+		(.incidents[]? | "    ⚠ Incident: \(.name) [\(.status)] \(.shortlink // "")"),
+		(.scheduled_maintenances[]? | select(.status == "in_progress")
+			| "    ⚠ Maintenance: \(.name) \(.shortlink // "")")
+	' || return 2
+	printf '%s\n' "$json" | jq -e '.status.indicator == "none"' >/dev/null || return 1
+}
+
+function gitlab_status() {
+	local all=false json
+	[ "${1:-}" = "-a" ] && all=true
+	json="$(_git_host_status_fetch "${GITLAB_STATUS_URL:-https://status.gitlab.com/1.0/status/5b36dc6502d06804c08349f7}")" || return 2
+	printf '%s\n' "$json" | jq -r --argjson all "$all" '
+		def mark: if . == 100 then "✓" elif . >= 500 then "✗" else "⚠" end;
+		.result as $r
+		| "\($r.status_overall.status_code | mark) GitLab: \($r.status_overall.status)",
+		($r.status[] | select($all or .status_code != 100)
+			| "    \(.status_code | mark) \(.name): \(.status)"),
+		($r.incidents[]? | "    ⚠ Incident: \(.name // ._id)"),
+		($r.maintenance.active[]? | "    ⚠ Maintenance: \(.name // ._id)")
+	' || return 2
+	printf '%s\n' "$json" | jq -e '.result.status_overall.status_code == 100' >/dev/null || return 1
+}
+
+function git_hosts_status() {
+	local rc=0 r
+	github_status "$@"; r=$?; [ "$r" -gt "$rc" ] && rc=$r
+	gitlab_status "$@"; r=$?; [ "$r" -gt "$rc" ] && rc=$r
+	echo "  (details: https://www.githubstatus.com  https://status.gitlab.com)"
+	return "$rc"
+}
+
+alias github-status='github_status'
+alias gitlab-status='gitlab_status'
+alias git-hosts-status='git_hosts_status'
+
+# --- Local SSH status and debugging -----------------------------------------
+#   ssh_status [-n] [host...]  agent, keys, permissions, known_hosts and auth
+#                              to each host (default github.com gitlab.com);
+#                              -n skips the network checks. Returns 1 on problems.
+#   ssh_debug <host>           verbose connection trace, filtered; full log kept
+#   ssh_agent_restart          restart the macOS launchd agent (or start one)
+#   ssh_trust_host <host>      show a host's key fingerprints, add on confirm
+# Every agent and network call is time-limited, so a hung agent cannot hang the shell.
+
+_ssh_timeout() { # $1 = seconds, rest = command; exit 142 on timeout
+	local secs=$1; shift
+	perl -e 'alarm shift @ARGV; exec @ARGV or exit 127' "$secs" "$@"
+}
+
+_ssh_mode() { stat -L -f '%Lp' "$1" 2>/dev/null || stat -L -c '%a' "$1" 2>/dev/null; }
+
+_ssh_auth_test() { # $1 = host; prints ok|fail line, returns 0 when authenticated
+	local h=$1 target out rc
+	case "$h" in *@*) target=$h ;; *) target="git@$h" ;; esac
+	out="$(_ssh_timeout 20 ssh -T -o BatchMode=yes -o ConnectTimeout=10 "$target" 2>&1)"; rc=$?
+	if printf '%s' "$out" | grep -q -i -E 'successfully authenticated|welcome to gitlab|^hi |authenticated via'; then
+		echo "    ✓ $h: authenticated"; return 0
+	fi
+	[ "$rc" -eq 142 ] && out="timed out after 20s (hung agent? try: SSH_AUTH_SOCK= ssh -T $target)"
+	echo "    ✗ $h: $(printf '%s' "$out" | tail -1)"
+	return 1
+}
+
+function ssh_status() {
+	local net=true rc=0 sock out arc f mode id ids h
+	[ "${1:-}" = "-n" ] && { net=false; shift; }
+	[ $# -eq 0 ] && set -- github.com gitlab.com
+
+	echo "ℹ $(ssh -V 2>&1)  ($(command -v ssh))"
+
+	# Agent
+	sock="${SSH_AUTH_SOCK:-}"
+	if [ -z "$sock" ]; then
+		echo "⚠ agent: SSH_AUTH_SOCK not set"; rc=1
+	elif [ ! -S "$sock" ]; then
+		echo "✗ agent: socket missing: $sock"; rc=1
+	else
+		out="$(_ssh_timeout 5 ssh-add -l 2>&1)"; arc=$?
+		case $arc in
+			0) echo "✓ agent: responding, $(printf '%s\n' "$out" | wc -l | tr -d ' ') key(s) loaded"
+			   printf '%s\n' "$out" | sed 's/^/    /' ;;
+			1) echo "⚠ agent: responding, no keys loaded (ssh-add --apple-use-keychain <key>)" ;;
+			142) echo "✗ agent: not responding (ssh-add hung for 5s) - run ssh_agent_restart"; rc=1 ;;
+			*) echo "✗ agent: $out"; rc=1 ;;
+		esac
+	fi
+	if [ "$(uname -s)" = Darwin ]; then
+		out="$(launchctl print "gui/$(id -u)/com.openssh.ssh-agent" 2>/dev/null \
+			| awk -F' = ' '/^\tstate =|^\truns =|^\tlast exit code =/ {gsub(/\t/,""); printf "%s=%s ", $1, $2}')"
+		[ -n "$out" ] && echo "    launchd com.openssh.ssh-agent: $out"
+	fi
+
+	# Files and permissions (ssh refuses keys readable by others)
+	for f in "$HOME/.ssh" "$HOME/.ssh/config"; do
+		[ -e "$f" ] || continue
+		mode="$(_ssh_mode "$f")"
+		case "$mode" in
+			700|600|400) ;;
+			*) echo "⚠ permissions: $f is $mode (want 700 dir / 600 file)"; rc=1 ;;
+		esac
+	done
+	[ -L "$HOME/.ssh" ] && echo "ℹ ~/.ssh -> $(readlink "$HOME/.ssh")"
+	ids="$(ssh -G "$1" 2>/dev/null | awk '$1=="identityfile"{print $2}' | sed "s|^~|$HOME|")"
+	for id in $(printf '%s\n' "$ids"); do
+		if [ ! -f "$id" ]; then continue
+		fi
+		mode="$(_ssh_mode "$id")"
+		case "$mode" in
+			600|400) echo "✓ key: $id ($mode, $(ssh-keygen -lf "$id" 2>/dev/null | awk '{print $1, $NF}'))" ;;
+			*) echo "✗ key: $id is $mode (chmod 600)"; rc=1 ;;
+		esac
+	done
+
+	# Per host: known_hosts and authentication
+	for h in "$@"; do
+		if ssh-keygen -F "${h#*@}" >/dev/null 2>&1; then
+			echo "✓ known_hosts: ${h#*@}"
+		else
+			echo "⚠ known_hosts: no entry for ${h#*@} (ssh_trust_host ${h#*@})"; rc=1
+		fi
+	done
+	if $net; then
+		echo "ℹ authentication:"
+		for h in "$@"; do _ssh_auth_test "$h" || rc=1; done
+	fi
+	return "$rc"
+}
+
+function ssh_debug() {
+	local h=${1:?usage: ssh_debug <host>} target log
+	case "$h" in *@*) target=$h ;; *) target="git@$h" ;; esac
+	log="${TMPDIR:-/tmp}/ssh_debug.${h#*@}.log"
+	echo "ℹ effective config for $target:"
+	ssh -G "$target" 2>&1 | grep -E '^(hostname|user|port|identityfile|identitiesonly|identityagent|preferredauthentications|pubkeyacceptedalgorithms|hostkeyalgorithms|proxycommand|proxyjump) ' | sed 's/^/    /'
+	echo "ℹ trace (full log: $log):"
+	_ssh_timeout 30 ssh -vvv -T -o BatchMode=yes -o ConnectTimeout=10 "$target" > "$log" 2>&1
+	[ $? -eq 142 ] && echo "✗ timed out after 30s" >> "$log"
+	grep -E 'OpenSSH_|Reading configuration|Connecting to|Connection established|Remote protocol|kex: algorithm|Server host key|Host key verification|Found key in|get_agent_identities|agent|Will attempt key|Offering public key|Server accepts key|Authentications that can continue|no mutual signature|Permission denied|Authenticated to|successfully authenticated|Welcome to GitLab|timed out|bad permissions|UNPROTECTED|load_pubkey|identity file' "$log" \
+		| grep -v -E '^debug3: ' | sed 's/^/    /' | tail -40
+	if grep -q 'timed out after' "$log"; then
+		case "$(grep -v '^debug3: ' "$log" | grep -v 'timed out' | tail -1)" in
+			*"Authentications that can continue"*|*"Next authentication method: publickey"*|*agent*)
+				echo "ℹ stalled while asking the agent for keys: agent hung - run ssh_agent_restart" ;;
+		esac
+	fi
+}
+
+function ssh_agent_restart() {
+	if [ "$(uname -s)" = Darwin ] && launchctl print "gui/$(id -u)/com.openssh.ssh-agent" >/dev/null 2>&1; then
+		echo "ℹ restarting launchd com.openssh.ssh-agent"
+		if launchctl kickstart -k "gui/$(id -u)/com.openssh.ssh-agent" 2>/dev/null; then
+			# launchd's socket is the system-wide default; point this shell back at it
+			SSH_AUTH_SOCK="$(launchctl getenv SSH_AUTH_SOCK)"; export SSH_AUTH_SOCK
+		else
+			# SIP blocks restarting this system job; a reboot restarts it
+			echo "⚠ launchd refused (SIP); reboot to restart it. Starting a per-shell agent instead"
+			eval "$(ssh-agent -s)" >/dev/null || return 1
+		fi
+	else
+		echo "ℹ starting a new ssh-agent for this shell"
+		eval "$(ssh-agent -s)" >/dev/null || return 1
+	fi
+	local out arc
+	out="$(_ssh_timeout 5 ssh-add -l 2>&1)"; arc=$?
+	case $arc in
+		0|1) echo "✓ agent responding at $SSH_AUTH_SOCK"
+		     [ $arc -eq 1 ] && echo "ℹ load your key: ssh-add --apple-use-keychain ~/.ssh/<key>"
+		     return 0 ;;
+		*) echo "✗ agent still not responding ($out)"
+		   echo "ℹ workaround for this shell: eval \"\$(ssh-agent -s)\" && ssh-add <key>"
+		   return 1 ;;
+	esac
+}
+
+function ssh_trust_host() {
+	local h=${1:?usage: ssh_trust_host <host>} keys reply
+	h=${h#*@}
+	keys="$(_ssh_timeout 15 ssh-keyscan -T 10 "$h" 2>/dev/null)"
+	[ -n "$keys" ] || { echo "✗ could not fetch host keys for $h" >&2; return 1; }
+	echo "ℹ host key fingerprints for $h - compare with the provider's published list:"
+	printf '%s\n' "$keys" | ssh-keygen -lf - | sed 's/^/    /'
+	case "$h" in
+		github.com) echo "    https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints" ;;
+		gitlab.com) echo "    https://docs.gitlab.com/user/gitlab_com/#ssh-host-keys-fingerprints" ;;
+	esac
+	printf 'Add these to ~/.ssh/known_hosts? [y/N] '
+	read -r reply
+	case "$reply" in
+		[yY]*) printf '%s\n' "$keys" >> "$HOME/.ssh/known_hosts" && echo "✓ added $h" ;;
+		*) echo "ℹ not added"; return 1 ;;
+	esac
+}
+
+alias ssh-status='ssh_status'
+alias ssh-debug='ssh_debug'
+alias ssh-agent-restart='ssh_agent_restart'
+alias ssh-trust-host='ssh_trust_host'
