@@ -125,8 +125,8 @@ plugins=(
     vscode
     z
     #claude  # completion now comes from ~/.claude_profile (built from `claude --help`)
-  codex
-  #gemini  # no oh-my-zsh plugin exists yet; re-enable when one is added under custom/plugins
+    #codex
+    gemini  # no oh-my-zsh plugin exists yet; re-enable when one is added under custom/plugins
 )
 export ZSH_PLUGINS=$plugins
 fpath=(~/.zsh.d/ $fpath)
