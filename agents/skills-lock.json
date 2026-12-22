@@ -407,10 +407,10 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "b8bd9835b665fc434c9ed54247a5f320a4208707",
+      "commit": "13e4063a1cf913f5606d57d42ab83a86f5001e04",
       "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
       "skillPath": "skills/find-skills/SKILL.md",
-      "source": "vercel-labs/skills",
+      "source": "mvanhorn/skills",
       "sourceType": "github"
     },
     "first-ask": {
@@ -469,6 +469,13 @@
       "source": "github/awesome-copilot",
       "sourceType": "github"
     },
+    "graphify": {
+      "commit": "2229fd5871a460d383406b889fe3ba1f7108a418",
+      "computedHash": "4b13212c1e488cf07e27a056d20b18e5543a4bfcd8ab4e443328995be3abe864",
+      "skillPath": "graphify/skill.md",
+      "source": "Graphify-Labs/graphify",
+      "sourceType": "github"
+    },
     "grill-me": {
       "commit": "7dd7987c1ed67ba8703b93955830fc755546ec21",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
@@ -495,6 +502,13 @@
       "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "humanizer": {
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "computedHash": "5ecbacbfa039a4549479be8cf2e9c52ad051d6d8b615be862aa706e3d9c5c380",
+      "skillPath": "SKILL.md",
+      "source": "blader/humanizer",
       "sourceType": "github"
     },
     "implement": {
@@ -544,6 +558,13 @@
       "computedHash": "3a8dae38cc490f06453984ef8c671dae6d5af870705dd1d682aa034d5f5341f2",
       "skillPath": "skills/jira-cli/SKILL.md",
       "source": "code-and-sorts/awesome-copilot-agents",
+      "sourceType": "github"
+    },
+    "last30days": {
+      "commit": "d95277f2d684b4004383158cd71772e82dfd5cdb",
+      "computedHash": "477d7f43d71f1f4841eecc3d0491ec627c3e633c28734e422f404617735a86af",
+      "skillPath": "skills/last30days/SKILL.md",
+      "source": "mvanhorn/last30days-skill",
       "sourceType": "github"
     },
     "loop-me": {
@@ -630,6 +651,55 @@
       "source": "microsoft/playwright-cli",
       "sourceType": "github"
     },
+    "ponytail": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-audit": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-debt": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "6bcafbbd5d7ab3c09fbe1b040c2c8f3d0aae3c7e6e24339be253af354ab5cacd",
+      "skillPath": "skills/ponytail-debt/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-gain": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "8dc7d5a5314e0720ff2e2b740486314b4607765181ede820f6b7e86a3d5fd814",
+      "skillPath": "skills/ponytail-gain/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-help": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "9e9a4a4b9a6f2b10d136e3336f06ed8cbcde047c96e585b010d5e2ca2df15bbd",
+      "skillPath": "skills/ponytail-help/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-review": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "d3129d8175cfd80911ffae9c0ee8685688a679dbe5c02428fc2bbce6de8e900d",
+      "skillPath": "skills/ponytail-review/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-task-to-pr": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "5a84266856443249609b9901f30fc5e9c9c9dfc8b00769e2aec54026c88766ba",
+      "skillPath": "skills/ponytail-task-to-pr/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
     "pr": {
       "commit": "7dd7987c1ed67ba8703b93955830fc755546ec21",
       "computedHash": "a66195583d0f9323004cdd4da169f93449071f29023671f3e31a916e740f6861",
@@ -649,6 +719,48 @@
       "computedHash": "10245d4d96d397df3cfab06bdbce8aacdef0adf181aeed9073a5bac3bf37589c",
       "skillPath": "skills/publishing-npm/SKILL.md",
       "source": "abuxton/skills",
+      "sourceType": "github"
+    },
+    "rea-analysis-optimization": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "70ed2fb0f1ff2fbf752bf12e561d29fd8eae6bc41c7d767ed2e248c45d44cf29",
+      "skillPath": ".agents/skills/rea-analysis-optimization/SKILL.md",
+      "source": "morluto/rea",
+      "sourceType": "github"
+    },
+    "rea-artifact-format": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "19d4a0ef4b95356002902f62255caa260df044858439f1b065a452d88376de9a",
+      "skillPath": ".agents/skills/rea-artifact-format/SKILL.md",
+      "source": "morluto/rea",
+      "sourceType": "github"
+    },
+    "rea-bug-fix": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "dcf9101cb8eaa2d84861c79eb5422e0ac1d4aad728e6dfe5d45adc121bf16912",
+      "skillPath": ".agents/skills/rea-bug-fix/SKILL.md",
+      "source": "morluto/rea",
+      "sourceType": "github"
+    },
+    "rea-changelog-update": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "c8496ca25f5b60f491a312713df56b93ca5aa9034b6b7f29ec8f37f735e8c6e3",
+      "skillPath": ".agents/skills/rea-changelog-update/SKILL.md",
+      "source": "morluto/rea",
+      "sourceType": "github"
+    },
+    "rea-ci-tests-audit": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "88361e6c846df838edda3ad101a8c84dc76b8ef0e4125bbf8852f8863357c7f3",
+      "skillPath": ".agents/skills/rea-ci-tests-audit/SKILL.md",
+      "source": "morluto/rea",
+      "sourceType": "github"
+    },
+    "rea-tool-design": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "4211d09eb0f2e8c51b541ff1e91f03b45e13ffee22540b41f4c5665415234ded",
+      "skillPath": ".agents/skills/rea-tool-design/SKILL.md",
+      "source": "morluto/rea",
       "sourceType": "github"
     },
     "refactor": {
@@ -705,6 +817,13 @@
       "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
       "skillPath": "skills/engineering/retro/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "reverse-engineer-anything": {
+      "commit": "d10835b8c30db9fe146c755798a4154ce391eaf7",
+      "computedHash": "b1cb30dae3081c920081afe049fe23829b3d8b3b00258b5c9a4e40a5744db0fd",
+      "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
+      "source": "morluto/rea",
       "sourceType": "github"
     },
     "roundup": {
