@@ -166,6 +166,16 @@ create_symlink() {
         local backup_path
         backup_path="${backup_dir}/$(basename "$target").$(date +%s).bak"
         warning "Target exists and is not a symlink, backing up: $target → $backup_path"
+        # Tools that save by writing a new file and renaming it (e.g. plugin
+        # or hook installers editing ~/.claude/settings.json) replace the
+        # symlink with a regular file. Its edits then exist only in $HOME
+        # and would be set aside in the backup without anyone noticing.
+        if [[ -f "$target" && -f "$source" ]] && ! cmp -s "$target" "$source"; then
+            local changed_copy="$backup_path"
+            [[ "$DRY_RUN" == true ]] && changed_copy="$target"
+            warning "  $name has changes that are not in the repo. Merge them into the repo copy:"
+            warning "    diff \"$source\" \"$changed_copy\""
+        fi
         if [[ "$DRY_RUN" != true ]]; then
             mkdir -p "$backup_dir"
             mv "$target" "$backup_path"

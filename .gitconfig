@@ -155,6 +155,7 @@
 	untracked = cyan
 
 [commit]
+	gpgsign = true
 
 	# https://help.github.com/articles/signing-commits-using-gpg/
   #	gpgsign = true
@@ -216,6 +217,7 @@ ui = auto
 [user]
 name = Adam Buxton
 email = buxton.adam@gmail.com
+	signingkey = /Users/abuxton/.ssh/id_ed25519_github.pub
 
 [github]
 user = abuxton
@@ -243,3 +245,9 @@ user = abuxton
 	templateDir = /Users/abuxton/.git-templates/git-secrets
 [credential "https://dev.azure.com"]
 	useHttpPath = true
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = /Users/abuxton/.ssh/allowed_signers
+[tag]
+	gpgsign = true

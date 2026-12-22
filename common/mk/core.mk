@@ -10,7 +10,7 @@ all: help
 
 
 aws-env: ## generate AWS environment
-	@echo "Review your `AWS_*` env credentials."
+	@echo "Review your `AWS_*` env settings."
 	${BIN_DIR}/mk_aws >> .env
 	env | grep AWS_ | sort >> .env
 	echo "source .env after review || edit."

@@ -5,6 +5,5 @@ cat <<EOF > .env
 #https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html#envvars-list
 # AWS_DEFAULT_REGION=
 # AWS_PROFILE=
-# AWS_SHARED_CREDENTIALS_FILE=/Users/$(whoami)/.aws/credentials
 
 EOF

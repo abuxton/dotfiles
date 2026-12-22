@@ -417,3 +417,42 @@ GitHub **permanently blocks** tag names when releases are deleted. See `github-r
 **Project Reference:**
 - `README.md` - Dotfiles project overview
 - `CONTRIBUTING.md` - Contribution guidelines
+
+<!-- agenttrail -->
+## agenttrail plan convention
+Maintain PLAN.md as the living plan. It is read by the project OWNER, not by you — write it for them.
+- nodes are COMPONENTS of the system being built (`## Plain-language name {#id}`), not phases or sprints; keep the map at 5-9 components regardless of repo size — grow tasks, not cards, and split a component only when one agent could no longer own it for a session
+- naming rule: titles are verb-led, plain-language, and CONCRETE — the owner can tell when it is done ("Read alerts out loud", "Watch the repo"). Never engineer-speak ("fs watcher + activity signal") and never vague vibes ("Decide what matters"); put the engineer phrasing on a `tech:` line under the heading
+- tasks inside a component: `- [ ] Plain outcome {#id}`, optional indented `tech:` line beneath; mark a task `[~]` BEFORE you start it and save PLAN.md immediately — this drives the live in-progress view; flip it to `[x]` the moment it completes, `[!]` if stuck (clear once unblocked). Never batch plan updates for the end of the session
+- when you mark a task `[~]`, add an indented `by: <your name>` line under it (claude, codex, cursor, …) and leave it there when done — it is the record of who did what
+- edges under a component heading: `needs: [id, id]` = must come after those components; `links: [id, id]` = interconnected with / talks to
+- `files: [src/audio/**, config.py]` under a component declares which paths it owns — keep it current; it is how the live view knows which component you are really working in, including when you revisit finished work
+- `{#id}`s are stable — never rename, only add or remove nodes
+- if a component's job is storing or distilling KNOWLEDGE (a vault, research notes, learnings) rather than producing the product itself, add an indented `kind: knowledge` line under its heading — the map renders it as a knowledge organ. If a component is a HUMAN step (a person must act — review, approve, post by hand), mark it `kind: human` instead — it renders dashed in its own color so the owner can spot where they enter the loop. A component whose output is an operable artifact (a local console, dashboard, generated page) may add an indented `url:` line — the card becomes clickable and opens it; omit kind:/url: for everything else
+- open tasks carry an indented `from:` line naming their provenance — `from: agent` when YOU are declaring it as your own imminent build intent (the owner corrects these on sight if wrong), `from: roadmap` when it comes from planning documents (durable intent, backloggable); omit when neither
+- new work NEVER creates a component by default: it lands as your session todos plus tasks under the component whose files it touches. Add a NEW component only when the system grows a durable new part. Durable is not a prediction — test it NOW: something else already depends on it (load-bearing), deleting it would change what the product does, you can name a plausible second task for it, and it owns files no component claims. Record the addition under `## decisions`. Time corrects mistakes cheaply: merge a card back into its neighbor if no second change ever comes; promote a task to a card when work keeps clustering in files its siblings never touch. Remove a component only when that part is deleted from the product
+- before ending a session, graduate your plan-worthy completed todos into PLAN.md as `[x]` tasks (with `by:`) — housekeeping todos stay out of the plan
+- record any plan-affecting decision under `## decisions` BEFORE implementing it
+
+## PLAN.md and OpenSpec
+
+`PLAN.md` is the owner's map of this repository for
+[agenttrail](https://github.com/sodiumsun/agenttrail). OpenSpec changes are the
+units of work. They work together like this:
+
+- A component in `PLAN.md` is a durable part of the dotfiles (bootstrap, setup,
+  shell, profiles, apps, agents, validate, docs). An OpenSpec change is one
+  piece of work inside one or more components.
+- When you start `openspec-apply-change`, mark the matching `PLAN.md` task
+  `[~]` (add a task under the component that owns the files if none exists),
+  with `by:` and a `tech:` line naming the change, e.g.
+  `tech: openspec/changes/add-llms-txt`.
+- When the change is verified, flip the task to `[x]` and cite the
+  implementing file or commit on its `tech:` line. Archiving the change does
+  not remove the task.
+- Record decisions that change the plan under `## decisions` in `PLAN.md`, and
+  design detail in the change's `design.md`.
+- `PLAN.md`, `CLAUDE.md` and `.agenttrail/` stay in the repository:
+  `bootstrap.sh` excludes `*.md` and `.agenttrail/` from its rsync into
+  `$HOME`. The agenttrail Claude Code hooks live in the untracked
+  `.claude/settings.local.json`.
