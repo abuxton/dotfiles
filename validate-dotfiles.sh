@@ -120,6 +120,30 @@ for link_check in "${symlinks[@]}"; do
 done
 echo ""
 
+# Check 3b: Agent config links made by deploy-agents.sh (only once it has run)
+if [ -d "$HOME/.claude" ]; then
+  echo "${BLUE}Checking agent config symlinks...${NC}"
+  for agent_item in .claude/settings.json .claude/CLAUDE.md .agents/settings.json; do
+    agent_src="$DOTFILES_DIR/agents/$agent_item"
+    agent_dst="$HOME/$agent_item"
+    [ -e "$agent_src" ] || continue
+    if [ -L "$agent_dst" ] && [ "$(readlink "$agent_dst")" = "$agent_src" ]; then
+      log_pass "~/$agent_item → $agent_src"
+    elif [ -L "$agent_dst" ]; then
+      log_fail "~/$agent_item points to wrong target: $(readlink "$agent_dst") (run: bash deploy-agents.sh)"
+    elif [ -f "$agent_dst" ]; then
+      if cmp -s "$agent_dst" "$agent_src"; then
+        log_fail "~/$agent_item is a copy, not a symlink (run: bash deploy-agents.sh)"
+      else
+        log_fail "~/$agent_item is a regular file with changes not in the repo - copy them into $agent_src, then run: bash deploy-agents.sh"
+      fi
+    else
+      log_fail "~/$agent_item does not exist (run: bash deploy-agents.sh)"
+    fi
+  done
+  echo ""
+fi
+
 # Check 4: Function modules exist
 echo "${BLUE}Checking function modules...${NC}"
 functions_count=$(find "$HOME/.functions.d" -maxdepth 1 -name "*.sh" 2>/dev/null | wc -l)

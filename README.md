@@ -254,6 +254,14 @@ links each repo-managed item into them instead of replacing the whole folder.
 | `~/.github/` | `agents/.github/` | GitHub Copilot `copilot-instructions.md` |
 | `~/AGENTS.md` | `agents/AGENTS.md` | Agent workflow guide |
 
+Because `~/.claude/settings.json` is a symlink, changes Claude Code makes to
+it (plugins, hooks, `/config`) land in `agents/.claude/settings.json` and show
+up in `git status`. Commit them like any other change. Some tools save
+settings by writing a new file over the old one, which turns the symlink back
+into a regular file with changes only in `$HOME`. `./validate-dotfiles.sh`
+reports that, and `deploy-agents.sh` prints a `diff` command to merge them
+before it re-links.
+
 ### Global skills
 
 `agents/skills-lock.json` lists the skills every AI agent on the device

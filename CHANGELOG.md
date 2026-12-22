@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bootstrap.sh` installs Rosetta 2 on Apple Silicon (`softwareupdate --install-rosetta --agree-to-license`) as Step 0b; skipped on Intel/non-macOS and when already installed, honours `--dry-run`.
 
 ### Fixed
+- `~/.claude/settings.json` is a symlink to `agents/.claude/settings.json` again. It had been replaced by a regular file, so plugin, hook and marketplace changes since 2026-12-09 existed only in `$HOME` and the next `deploy-agents.sh` run would have moved them into a backup. The repo copy now carries them, including the agenttrail `SessionStart` hook. `deploy-agents.sh` warns, with a `diff` command, when a file it backs up has changes not in the repo, and `validate-dotfiles.sh` checks the `~/.claude` and `~/.agents` links.
 - `bootstrap.sh` excludes `.agenttrail/` from its rsync, so a repository's agenttrail state is never copied over agenttrail's global `~/.agenttrail` data.
 
 ### Removed
