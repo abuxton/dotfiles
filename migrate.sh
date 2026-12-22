@@ -321,11 +321,6 @@ step_migrate_secrets() {
     has_credentials=true
   fi
 
-  if [ -f "$HOME_BACKUP_DIR/.aws_profile" ]; then
-    log_warn "Found ~/.aws_profile (backed up)"
-    has_credentials=true
-  fi
-
   if [ "$has_credentials" = false ]; then
     log_info "No scattered credential files found"
     return 0
@@ -344,11 +339,6 @@ step_migrate_secrets() {
       if [ -f "$HOME_BACKUP_DIR/.github_profile" ]; then
         cat "$HOME_BACKUP_DIR/.github_profile" >> "$HOME/.bash_secrets"
         log_info "Added GitHub credentials to ~/.bash_secrets"
-      fi
-
-      if [ -f "$HOME_BACKUP_DIR/.aws_profile" ]; then
-        cat "$HOME_BACKUP_DIR/.aws_profile" >> "$HOME/.bash_secrets"
-        log_info "Added AWS credentials to ~/.bash_secrets"
       fi
 
       log_warn "Verify credentials in ~/.bash_secrets and remove duplicates if any"

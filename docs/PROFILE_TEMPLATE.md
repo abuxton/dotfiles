@@ -51,15 +51,10 @@ gh_repos() {
 # ~/.aws_profile - AWS-specific configuration
 #
 # Dependencies:
-#   - Requires: AWS Credentials in .bash_secrets
-#   - Recommends: aws CLI v2
+#   - Requires: aws CLI v2, profiles in ~/.aws/config
 #   - Conflicts: None known
-#   - Order: Load after .bash_secrets
+#   - Order: Any
 #
-
-# AWS credentials (from .bash_secrets)
-# export AWS_ACCESS_KEY_ID="..."      ← Already set in .bash_secrets
-# export AWS_SECRET_ACCESS_KEY="..."  ← Already set in .bash_secrets
 
 # AWS defaults
 export AWS_REGION="us-west-2"
@@ -135,7 +130,7 @@ git_work_config() {
    ```bash
    # Store sensitive data in .bash_secrets, reference in profile
    # .bash_secrets already sourced, so variables available
-   export AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID"  # From .bash_secrets
+   export MYSERVICE_API_KEY="$MYSERVICE_API_KEY"  # From .bash_secrets
    ```
 
 4. **Lazy Loading for Heavy Operations**
