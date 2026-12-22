@@ -56,6 +56,9 @@ needs: [shell]
   tech: .aws_profile, common/bin/mk_aws, docs/AWS.md (40cbf20, 8a3814b)
 - [x] Build claude shell completion from claude --help {#profiles-claude}
   tech: .claude_profile (9b113f4)
+- [x] Check GitHub/GitLab status and diagnose local SSH {#profiles-git-hosts}
+  tech: .github_profile, tests/test-git-hosts-status.sh, openspec/changes/add-git-hosts-status
+  by: claude
 
 ## Configure everyday apps {#apps}
 tech: XDG configs, vim, git (SSH-signed), tmux, curl/wget
