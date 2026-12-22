@@ -297,6 +297,55 @@ backup_file() {
   fi
 }
 
+# Deploy ~/.ssh as a real local directory whose entries are symlinks into
+# $1, the synced source (e.g. Dropbox). The source stays the single copy.
+#
+# The directory itself must not be a symlink: OpenSSH 10.x's ssh-agent
+# creates its sockets in ~/.ssh/agent, and macOS privacy protection (TCC)
+# stops the launchd agent from opening a ~/.ssh that resolves into
+# ~/Library/CloudStorage. It then exits 255 in a respawn loop and every
+# ssh/git call that uses the agent hangs. agent/ is therefore never linked.
+#
+# Entries added to the source later are picked up by re-running setup.sh.
+# Files created directly in ~/.ssh stay local (not synced).
+link_ssh_dir() {
+  local src="$1"
+  local target="$HOME/.ssh"
+  local entry name was_link=false
+
+  if [ -L "$target" ]; then
+    was_link=true
+    if [ "$DRY_RUN" = false ]; then
+      rm "$target"   # removes only the link; the source is untouched
+    fi
+    log_info "Replacing directory symlink $target with a local directory"
+  elif [ -e "$target" ] && ! [ -d "$target" ]; then
+    backup_file "$src" "$target"
+    if [ "$DRY_RUN" = false ]; then
+      rm "$target"
+    fi
+  fi
+
+  if [ "$DRY_RUN" = false ]; then
+    mkdir -p "$target"
+    chmod 700 "$target"
+  fi
+
+  for entry in "$src"/* "$src"/.[!.]*; do
+    [ -e "$entry" ] || [ -L "$entry" ] || continue
+    name=$(basename "$entry")
+    case "$name" in
+      agent|.DS_Store|.ssh) continue ;;  # sockets, Finder metadata, self-links
+    esac
+    if [ "$DRY_RUN" = true ] && [ "$was_link" = true ]; then
+      # ~/.ssh still resolves to $src, so create_symlink would misreport.
+      log_info "Would link: $target/$name → $entry"
+      continue
+    fi
+    create_symlink "$entry" "$target/$name"
+  done
+}
+
 # Create symlink, handling existing files
 create_symlink() {
   local src="$1"
@@ -306,7 +355,7 @@ create_symlink() {
   # Check if file exists
   if [ -L "$target" ]; then
     # It's a symlink, update if pointing to wrong location
-    if [ "$(readlink $target)" != "$src" ]; then
+    if [ "$(readlink "$target")" != "$src" ]; then
       if [ "$DRY_RUN" = false ]; then
         rm "$target"
         ln -s "$src" "$target"
@@ -414,12 +463,13 @@ main() {
   # Symlink to dotfiles project directory
   # create_symlink "$DOTFILES_DIR" "$HOME/.dotfiles"
 
-  # Symlink to SSH configuration (if .ssh exists in dotfiles)
+  # SSH configuration: ~/.ssh is a local directory of links into the source
+  # (see link_ssh_dir for why the directory itself is never a symlink)
   if [ -d "$DOTFILES_DIR/.ssh"  ]; then
-    create_symlink "$DOTFILES_DIR/.ssh" "$HOME/.ssh"
+    link_ssh_dir "$DOTFILES_DIR/.ssh"
   elif [ -d "/Users/$(whoami)/Dropbox/profile/dotfiles/ssh" ]; then
-    create_symlink "/Users/$(whoami)/Dropbox/profile/dotfiles/ssh" "$HOME/.ssh"
-		log_info "Symlinked .ssh from Dropbox profile (fallback)"
+    link_ssh_dir "/Users/$(whoami)/Dropbox/profile/dotfiles/ssh"
+		log_info "Linked ~/.ssh entries from Dropbox profile (fallback)"
   else
     log_warn ".ssh directory not found in dotfiles - skipping symlink"
   fi
@@ -603,8 +653,11 @@ main() {
   echo ""
 }
 
-# Run main setup
-main "$@"
+# Run main setup (SETUP_SH_NO_MAIN=1 loads the functions only, for tests;
+# a plain `source setup.sh` still runs setup)
+if [ "${SETUP_SH_NO_MAIN:-}" != 1 ]; then
+  main "$@"
+fi
 # Setup prerequisites for dotfiles installation
 
 set -e
