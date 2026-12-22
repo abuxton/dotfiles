@@ -164,6 +164,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Package manager future strategy outlined
 
 ### Fixed
+- `setup.sh` deploys `~/.ssh` as a local directory (mode 700) of symlinks into the Dropbox SSH source instead of a symlink to the whole directory. Since OpenSSH 10.6 the macOS launchd `ssh-agent` creates its sockets in `~/.ssh/agent`, and macOS privacy protection blocked it from `~/Library/CloudStorage`, so it exited 255 in a loop and `ssh`/`git` hung. `agent/` is never linked; Dropbox stays the only copy. Also quotes `readlink` in `create_symlink`, and `SETUP_SH_NO_MAIN=1` loads setup.sh's functions for tests. Tested by `tests/test-setup-ssh-links.sh`.
 
 - **`.ruby_profile`** - Bash compatibility
   - Fixed global alias syntax for bash (removed `-g` flag in bash section)
