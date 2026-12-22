@@ -1,0 +1,107 @@
+# .dotfiles
+
+## Prepare a new Mac {#bootstrap}
+tech: bootstrap.sh + Strap hooks (script/**), Homebrew bundle, macOS defaults
+files: [bootstrap.sh, script/**, macos-setup.sh, brewfile-setup.sh, .macos, .osx, init/**]
+links: [setup]
+- [x] Install Homebrew packages from the brew dump {#bootstrap-brew}
+  tech: brewfile-setup.sh
+- [x] Install Rosetta 2 on Apple Silicon {#bootstrap-rosetta}
+  tech: bootstrap.sh (38b7947)
+- [x] Run setup after Strap finishes {#bootstrap-strap}
+  tech: script/strap-after-setup, tests/test-strap-integration.sh
+- [x] Apply macOS defaults {#bootstrap-macos}
+  tech: macos-setup.sh, .macos
+
+## Link dotfiles into the home folder {#setup}
+tech: setup.sh symlinks with dry-run, backups and idempotent re-runs
+files: [setup.sh, migrate.sh]
+needs: [bootstrap]
+links: [validate]
+- [x] Symlink dotfiles into $HOME with timestamped backups {#setup-link}
+  tech: setup.sh
+- [x] Deploy ~/.ssh as a local folder of links into Dropbox {#setup-ssh}
+  tech: setup.sh:300, tests/test-setup-ssh-links.sh
+- [ ] Confirm the ssh launchd agent answers after a fresh login {#setup-ssh-verify}
+  from: roadmap
+- [x] Migrate an existing home folder to the new layout {#setup-migrate}
+  tech: migrate.sh
+
+## Load the shell quickly and predictably {#shell}
+tech: zsh + p10k, bash fallback, aliases/exports/functions, completions
+files: [.zshrc, .bashrc, .bash_profile, .bash_prompt, .p10k.zsh, .aliases, .exports, .functions, .functions.d/**, .zsh.d/**, .extras, .inputrc, .fzf.*, .kubectl_completion, .hushlogin, .bash_secrets.template]
+needs: [setup]
+links: [profiles]
+- [x] Source ~/.extras from bash the same way as zsh {#shell-extras}
+  tech: .bash_profile (bc430ea)
+- [x] Split functions into topic files {#shell-functions}
+  tech: .functions.d/git.sh, system.sh, productivity.sh
+- [x] Add completions for untl and cht {#shell-completions}
+  tech: .zsh.d/_untl, .zsh.d/_cht, tests/test-untl-completion.sh
+- [ ] Detect the running shell and fall back cleanly {#shell-detect}
+  from: roadmap
+- [ ] Consolidate startup logic shared by .bashrc and .zshrc {#shell-consolidate}
+  from: roadmap
+
+## Configure language and cloud tools {#profiles}
+tech: one *_profile per ecosystem, sourced conditionally
+files: [.*_profile, .pip_requirements, .ansible.cfg, common/**]
+needs: [shell]
+- [x] Profiles for Python, Ruby, Node, Go, Rust, uv {#profiles-lang}
+  tech: .python_profile, .ruby_profile, .node_profile, .go_profile, .rust_profile, .uv_profile
+- [x] AWS role, session and SSM helpers without static keys {#profiles-aws}
+  tech: .aws_profile, common/bin/mk_aws, docs/AWS.md (40cbf20, 8a3814b)
+- [x] Build claude shell completion from claude --help {#profiles-claude}
+  tech: .claude_profile (9b113f4)
+
+## Configure everyday apps {#apps}
+tech: XDG configs, vim, git (SSH-signed), tmux, curl/wget
+files: [.config/**, .vim/**, .vimrc, .gvimrc, .gitconfig, .gitattributes, .tmux.conf, .screenrc, .curlrc, .wgetrc, .editorconfig, .gdbinit, .cht.sh.conf, bin/**]
+needs: [setup]
+- [x] Sign commits and tags with the SSH ed25519 key {#apps-git-sign}
+  tech: .gitconfig (9ddc29f)
+- [x] Ship app configs for htop, colorls, lla, archey4 and others {#apps-config}
+  tech: .config/**
+
+## Deploy agent config and skills {#agents}
+tech: deploy-agents.sh, skills-lock.json, OpenSpec, llms.txt
+files: [agents/**, deploy-agents.sh, llms.txt, .opencode/**, .github/prompts/**, .github/skills/**, .skillshub/**, openspec/**, AGENTS.md, CLAUDE.md, PLAN.md, copilot-instructions.md]
+needs: [setup]
+- [x] Install global skills from the skills lock {#agents-skills}
+  tech: deploy-agents.sh, agents/skills-lock.json (c47b613)
+- [x] Publish an llms.txt run index for agents {#agents-llms}
+  tech: llms.txt (af6cfd4)
+- [x] Map the repo for agenttrail {#agents-agenttrail}
+  tech: PLAN.md, CLAUDE.md
+  by: claude
+- [ ] Keep agents/.claude/settings.json in step with the live ~/.claude/settings.json {#agents-settings-sync}
+  from: agent
+
+## Check the install {#validate}
+tech: validate-dotfiles.sh, shell tests, pre-commit, GitHub Actions
+files: [validate-dotfiles.sh, tests/**, .github/workflows/**, .pre-commit-config.yaml, Makefile]
+needs: [setup]
+- [x] Validate the deployed dotfiles {#validate-script}
+  tech: validate-dotfiles.sh
+- [x] Run validation at the end of setup {#validate-setup}
+  tech: setup.sh:590
+- [x] Run validation in CI {#validate-ci}
+  tech: .github/workflows/validate-dotfiles.yml
+- [x] Test zsh startup and DNS helpers {#validate-tests}
+  tech: tests/test-zsh-startup.sh, tests/test-osx-dns.sh
+
+## Explain how it all fits together {#docs}
+kind: knowledge
+tech: README, docs/**, diagrams
+files: [README.md, CONTRIBUTING.md, CHANGELOG.md, docs/**, assets/**]
+links: [bootstrap, setup, shell, profiles]
+- [x] Document deployment, profiles and shell load order {#docs-guides}
+  tech: docs/DEPLOYMENT.md, docs/PROFILE_GUIDE.md, docs/SHELL_CONFIGURATION.md
+- [x] Draw the bootstrap order diagram {#docs-diagram}
+  tech: docs/diagrams/bootstrap-order.svg (2e3d0b7)
+- [ ] Tag a release for the refactored dotfiles {#docs-release}
+  from: roadmap
+
+## decisions
+- 2026-12-22: backfilled PLAN.md from code and git log (agenttrail init). Statuses cite files or commits. openspec refactor-macos-deployment-design lists CI and setup validation as open, but both exist in code (.github/workflows/validate-dotfiles.yml, setup.sh:590), so they are marked [x] here; that change's tasks.md is stale.
+- 2026-12-22: .claude/settings.local.json hooks from init stay local (globally gitignored); the global SessionStart hook in ~/.claude/settings.json launches the board.

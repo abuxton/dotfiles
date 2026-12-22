@@ -48,3 +48,4 @@ agents/.agents/.skill-lock.json
 docs/diagrams/*.delivery.json
 docs/diagrams/*.finalize*.json
 docs/diagrams/*.browser-check.json
+.agenttrail/
