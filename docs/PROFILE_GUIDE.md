@@ -39,7 +39,7 @@ Configure CLI authentication and environment for cloud deployments
 
 | Profile | Service | Purpose | Status |
 |---------|---------|---------|--------|
-| `.aws_profile` | AWS | AWS CLI configuration, credentials, regions | ✅ Active |
+| `.aws_profile` | AWS | AWS CLI configuration, regions | ✅ Active |
 | `.azure_profile` | Azure | Azure CLI login, subscriptions | ✅ Active |
 | `.gcloud_profile` | GCP | Google Cloud SDK initialization | ✅ Active |
 
@@ -309,23 +309,21 @@ Secrets should NOT be in version control:
 
 ```bash
 # BAD - don't do this!
-export API_KEY="super-secret-12345"  # In .gitignored .aws_profile
+export API_KEY="super-secret-12345"  # In .gitignored .myservice_profile
 
 # GOOD - use ~/.bash_secrets instead
-# .aws_profile sources ~/.bash_secrets at end
+# .myservice_profile sources ~/.bash_secrets at end
 [ -f "$HOME/.bash_secrets" ] && source "$HOME/.bash_secrets"
 ```
 
 ### Secrets Management Pattern
 
 ```bash
-# .aws_profile - PUBLIC (in dotfiles)
-export AWS_REGION="us-west-2"
-export AWS_OUTPUT_FORMAT="json"
+# .myservice_profile - PUBLIC (in dotfiles)
+export MYSERVICE_REGION="us-west-2"
 
 # .bash_secrets - PRIVATE (in .gitignore)
-export AWS_ACCESS_KEY_ID="AKIAIOSFODNN7EXAMPLE"
-export AWS_SECRET_ACCESS_KEY="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+export MYSERVICE_API_KEY="your_api_key_here"
 
 # Setup for accessing secrets
 if [ -f "$HOME/.bash_secrets" ]; then
