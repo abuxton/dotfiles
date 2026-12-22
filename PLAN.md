@@ -12,6 +12,9 @@ links: [setup]
   tech: script/strap-after-setup, tests/test-strap-integration.sh
 - [x] Apply macOS defaults {#bootstrap-macos}
   tech: macos-setup.sh, .macos
+- [x] Keep agenttrail state out of the rsync into $HOME {#bootstrap-agenttrail-exclude}
+  tech: bootstrap.sh (--exclude ".agenttrail/")
+  by: claude
 
 ## Link dotfiles into the home folder {#setup}
 tech: setup.sh symlinks with dry-run, backups and idempotent re-runs
@@ -65,14 +68,14 @@ needs: [setup]
 
 ## Deploy agent config and skills {#agents}
 tech: deploy-agents.sh, skills-lock.json, OpenSpec, llms.txt
-files: [agents/**, deploy-agents.sh, llms.txt, .opencode/**, .github/prompts/**, .github/skills/**, .skillshub/**, openspec/**, AGENTS.md, CLAUDE.md, PLAN.md, copilot-instructions.md]
+files: [agents/**, deploy-agents.sh, llms.txt, .opencode/**, .github/prompts/**, .skillshub/**, openspec/**, AGENTS.md, CLAUDE.md, PLAN.md, copilot-instructions.md]
 needs: [setup]
 - [x] Install global skills from the skills lock {#agents-skills}
   tech: deploy-agents.sh, agents/skills-lock.json (c47b613)
 - [x] Publish an llms.txt run index for agents {#agents-llms}
   tech: llms.txt (af6cfd4)
 - [x] Map the repo for agenttrail {#agents-agenttrail}
-  tech: PLAN.md, CLAUDE.md
+  tech: PLAN.md, CLAUDE.md (imports AGENTS.md), AGENTS.md "PLAN.md and OpenSpec"
   by: claude
 - [ ] Keep agents/.claude/settings.json in step with the live ~/.claude/settings.json {#agents-settings-sync}
   from: agent
@@ -105,3 +108,4 @@ links: [bootstrap, setup, shell, profiles]
 ## decisions
 - 2026-12-22: backfilled PLAN.md from code and git log (agenttrail init). Statuses cite files or commits. openspec refactor-macos-deployment-design lists CI and setup validation as open, but both exist in code (.github/workflows/validate-dotfiles.yml, setup.sh:590), so they are marked [x] here; that change's tasks.md is stale.
 - 2026-12-22: .claude/settings.local.json hooks from init stay local (globally gitignored); the global SessionStart hook in ~/.claude/settings.json launches the board.
+- 2026-12-22: CLAUDE.md imports AGENTS.md (@AGENTS.md) instead of carrying its own copy of the convention, so Claude Code also gets the OpenSpec guide. OpenSpec changes stay the unit of work; PLAN.md tasks point at them via tech: lines (see AGENTS.md "PLAN.md and OpenSpec").

@@ -45,6 +45,7 @@ Rules for agents:
 
 - [AGENTS.md](https://github.com/abuxton/dotfiles/blob/main/AGENTS.md): OpenSpec workflow for features, fixes and refactors
 - [CONTRIBUTING.md](https://github.com/abuxton/dotfiles/blob/main/CONTRIBUTING.md): Contribution guidelines and POSIX-compatible shell patterns
+- [PLAN.md](https://github.com/abuxton/dotfiles/blob/main/PLAN.md): Component map with task status and decisions, shown live by agenttrail (`npx agenttrail`)
 
 ## Optional
 

@@ -66,6 +66,8 @@ An agent that only has the repository URL can fetch
 |------|---------|---------|
 | `llms.txt` | Any agent you point at it | How do I **run** these dotfiles? |
 | [`AGENTS.md`](./AGENTS.md) | Agents working in the repository | How do I **change** these dotfiles (OpenSpec)? |
+| [`CLAUDE.md`](./CLAUDE.md) | Claude Code in the repository | Imports `AGENTS.md` |
+| [`PLAN.md`](./PLAN.md) | You, and agents keeping it current | What are the **parts** of these dotfiles, and what is done? |
 
 The agent runs `--dry-run` previews, `./validate-dotfiles.sh`, the `tests/`
 scripts and, once you approve, `deploy-agents.sh --force`. It hands you the
@@ -74,8 +76,13 @@ steps that need sudo, Touch ID or a typed confirmation: `bootstrap.sh`,
 In Claude Code, run one of these in the session by typing `! <command>`.
 Restart the agent after `deploy-agents.sh`, which replaces its configuration.
 
-`bootstrap.sh` excludes `llms.txt` from its rsync, so it is never copied into
-`$HOME`.
+`bootstrap.sh` excludes `llms.txt`, `*.md` and `.agenttrail/` from its rsync,
+so none of them is copied into `$HOME`.
+
+To watch agents work on the repository, run `npx agenttrail` in `~/.dotfiles`.
+It draws `PLAN.md` as a live map in your browser and shows Claude Code and
+Codex sessions from their local logs. It only reads; see the PLAN.md section
+of [`AGENTS.md`](./AGENTS.md).
 
 ## The setup scripts
 

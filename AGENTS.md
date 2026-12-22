@@ -433,3 +433,26 @@ Maintain PLAN.md as the living plan. It is read by the project OWNER, not by you
 - new work NEVER creates a component by default: it lands as your session todos plus tasks under the component whose files it touches. Add a NEW component only when the system grows a durable new part. Durable is not a prediction — test it NOW: something else already depends on it (load-bearing), deleting it would change what the product does, you can name a plausible second task for it, and it owns files no component claims. Record the addition under `## decisions`. Time corrects mistakes cheaply: merge a card back into its neighbor if no second change ever comes; promote a task to a card when work keeps clustering in files its siblings never touch. Remove a component only when that part is deleted from the product
 - before ending a session, graduate your plan-worthy completed todos into PLAN.md as `[x]` tasks (with `by:`) — housekeeping todos stay out of the plan
 - record any plan-affecting decision under `## decisions` BEFORE implementing it
+
+## PLAN.md and OpenSpec
+
+`PLAN.md` is the owner's map of this repository for
+[agenttrail](https://github.com/sodiumsun/agenttrail). OpenSpec changes are the
+units of work. They work together like this:
+
+- A component in `PLAN.md` is a durable part of the dotfiles (bootstrap, setup,
+  shell, profiles, apps, agents, validate, docs). An OpenSpec change is one
+  piece of work inside one or more components.
+- When you start `openspec-apply-change`, mark the matching `PLAN.md` task
+  `[~]` (add a task under the component that owns the files if none exists),
+  with `by:` and a `tech:` line naming the change, e.g.
+  `tech: openspec/changes/add-llms-txt`.
+- When the change is verified, flip the task to `[x]` and cite the
+  implementing file or commit on its `tech:` line. Archiving the change does
+  not remove the task.
+- Record decisions that change the plan under `## decisions` in `PLAN.md`, and
+  design detail in the change's `design.md`.
+- `PLAN.md`, `CLAUDE.md` and `.agenttrail/` stay in the repository:
+  `bootstrap.sh` excludes `*.md` and `.agenttrail/` from its rsync into
+  `$HOME`. The agenttrail Claude Code hooks live in the untracked
+  `.claude/settings.local.json`.
