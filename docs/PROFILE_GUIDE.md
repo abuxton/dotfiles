@@ -39,7 +39,7 @@ Configure CLI authentication and environment for cloud deployments
 
 | Profile | Service | Purpose | Status |
 |---------|---------|---------|--------|
-| `.aws_profile` | AWS | AWS CLI configuration, regions | ✅ Active |
+| `.aws_profile` | AWS | AWS CLI region, role profile, SSM helpers ([AWS.md](AWS.md)) | ✅ Active |
 | `.azure_profile` | Azure | Azure CLI login, subscriptions | ✅ Active |
 | `.gcloud_profile` | GCP | Google Cloud SDK initialization | ✅ Active |
 

@@ -1,6 +1,117 @@
-# AWS CLI defaults. Credentials come from the AWS CLI's own profiles
-# (~/.aws/config), not from static access keys in the environment.
+# AWS CLI defaults and helpers.
+#
+# Access model (see docs/AWS.md):
+#   - Root user: AWS console only. Never used for the CLI, IaC or SSM.
+#   - CLI, Terraform and SSM: an IAM role assumed with MFA, defined as a
+#     profile in ~/.aws/config (role_arn + source_profile + mfa_serial).
+#   - No access keys are exported from this file. The CLI reads its own
+#     profiles and caches the temporary role session in ~/.aws/cli/cache.
+#
+# Override the working profile in ~/.extras or ~/.bash_secrets:
+#   export AWS_WORK_PROFILE=my-role-profile
 
 export AWS_DEFAULT_REGION=eu-west-2
+: "${AWS_WORK_PROFILE:=lv426}"
+export AWS_WORK_PROFILE
+
+# Default every shell to the assumed role, so a bare `aws` call never falls
+# through to the [default] profile.
+export AWS_PROFILE="${AWS_PROFILE:-$AWS_WORK_PROFILE}"
+
+# Show who the current credentials belong to. Warns when they are root.
+aws_whoami() {
+	local arn
+	arn=$(aws sts get-caller-identity --query Arn --output text) || return 1
+	echo "AWS_PROFILE=${AWS_PROFILE:-<unset>}  region=${AWS_REGION:-$AWS_DEFAULT_REGION}"
+	echo "$arn"
+	case "$arn" in
+		*:root) echo "⚠ These are ROOT credentials. Use the console only; switch with: aws_use ${AWS_WORK_PROFILE}" >&2 ;;
+	esac
+}
+
+# List profiles, or switch to one: aws_use [profile]
+aws_use() {
+	if [ -z "$1" ]; then
+		echo "Current: ${AWS_PROFILE:-<unset>}"
+		aws configure list-profiles
+		return 0
+	fi
+	if ! aws configure list-profiles | grep -qx -- "$1"; then
+		echo "✗ No such profile: $1" >&2
+		return 1
+	fi
+	export AWS_PROFILE="$1"
+	echo "✓ AWS_PROFILE=$AWS_PROFILE"
+}
+
+# Open the AWS console sign-in page (the only place root should be used).
+aws_console() {
+	open "https://signin.aws.amazon.com/console"
+}
+
+# Export temporary role credentials into this shell, for tools that cannot
+# prompt for MFA themselves (e.g. Terraform). Prompts for MFA if needed.
+# These are short-lived STS credentials; clear them with aws_session_clear.
+aws_session_export() {
+	local profile="${1:-$AWS_PROFILE}"
+	local creds
+	creds=$(aws configure export-credentials --profile "$profile" --format env) || return 1
+	eval "$creds"
+	echo "✓ Exported session for $profile (expires ${AWS_CREDENTIAL_EXPIRATION:-unknown})"
+}
+
+aws_session_clear() {
+	unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION
+	echo "✓ Cleared exported session credentials"
+}
+
+# --- SSM Session Manager ------------------------------------------------------
+# Requires the session-manager-plugin (brew install --cask session-manager-plugin).
+
+_aws_ssm_check() {
+	command -v session-manager-plugin >/dev/null 2>&1 && return 0
+	echo "✗ session-manager-plugin not installed: brew install --cask session-manager-plugin" >&2
+	return 1
+}
+
+# Resolve an instance ID from an ID or a Name tag (first running match).
+_aws_ssm_target() {
+	case "$1" in
+		i-*|mi-*) echo "$1" ;;
+		*) aws ec2 describe-instances \
+				--filters "Name=tag:Name,Values=$1" "Name=instance-state-name,Values=running" \
+				--query 'Reservations[].Instances[0].InstanceId' --output text | awk '{print $1}' ;;
+	esac
+}
+
+# List instances registered with SSM.
+aws_ssm_ls() {
+	aws ssm describe-instance-information \
+		--query 'InstanceInformationList[].[InstanceId,ComputerName,IPAddress,PlatformName,PingStatus]' \
+		--output table
+}
+
+# Open a shell on an instance: aws_ssm <instance-id|Name tag>
+aws_ssm() {
+	[ -n "$1" ] || { echo "usage: aws_ssm <instance-id|Name tag>" >&2; return 1; }
+	_aws_ssm_check || return 1
+	local target
+	target=$(_aws_ssm_target "$1")
+	[ -n "$target" ] && [ "$target" != "None" ] || { echo "✗ No running instance for: $1" >&2; return 1; }
+	aws ssm start-session --target "$target"
+}
+
+# Forward a port from an instance to localhost:
+#   aws_ssm_forward <instance-id|Name tag> <remote-port> [local-port]
+aws_ssm_forward() {
+	[ -n "$2" ] || { echo "usage: aws_ssm_forward <instance-id|Name tag> <remote-port> [local-port]" >&2; return 1; }
+	_aws_ssm_check || return 1
+	local target
+	target=$(_aws_ssm_target "$1")
+	[ -n "$target" ] && [ "$target" != "None" ] || { echo "✗ No running instance for: $1" >&2; return 1; }
+	aws ssm start-session --target "$target" \
+		--document-name AWS-StartPortForwardingSession \
+		--parameters "portNumber=$2,localPortNumber=${3:-$2}"
+}
 
 alias aws_metadata='echo "# curl http://169.254.169.254/latest/meta-data/" '
