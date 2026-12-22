@@ -316,6 +316,7 @@ function doIt() {
 	    --exclude "scripts/" \
 		  --exclude "common/" \
 		  --exclude ".claude/" \
+		  --exclude ".agenttrail/" \
 		  --exclude ".openai/" \
 		  --exclude ".opencode/" \
 		  --exclude "openspec/" \

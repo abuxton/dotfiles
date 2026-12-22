@@ -145,6 +145,9 @@ All .*_profile files (e.g., .python_profile, .ruby_profile) are:
 | CHANGELOG.md | markdown | ❌ | 📂 REPO_ONLY | Version history |
 | CONTRIBUTING.md | markdown | ❌ | 📂 REPO_ONLY | Contribution guidelines |
 | AGENTS.md | markdown | ❌ | 📂 REPO_ONLY | Agent collaboration guide |
+| CLAUDE.md | markdown | ❌ | 📂 REPO_ONLY | Claude Code entry point; imports AGENTS.md |
+| PLAN.md | markdown | ❌ | 📂 REPO_ONLY | agenttrail component map and task status |
+| .agenttrail/ | directory | ❌ | 🚫 GITIGNORED | agenttrail board state; excluded from bootstrap rsync |
 | docs/ | directory | ❌ (except setup guide) | 📂 REPO_ONLY | Documentation collection |
 
 ### Scripts & Build Tools (Repository-Only or Deployed as Needed)
