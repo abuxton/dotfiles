@@ -83,6 +83,9 @@ needs: [setup]
 - [x] Keep agents/.claude/settings.json in step with the live ~/.claude/settings.json {#agents-settings-sync}
   tech: ~/.claude/settings.json symlink, deploy-agents.sh drift warning, validate-dotfiles.sh Check 3b
   by: claude
+- [x] Give every agent the same working practice as CLAUDE.md {#agents-shared-practice}
+  tech: agents/AGENTS.md, agents/.github/copilot-instructions.md, agents/.claude/CLAUDE.md
+  by: claude
 
 ## Check the install {#validate}
 tech: validate-dotfiles.sh, shell tests, pre-commit, GitHub Actions
@@ -116,3 +119,4 @@ links: [bootstrap, setup, shell, profiles]
 - 2026-12-22: backfilled PLAN.md from code and git log (agenttrail init). Statuses cite files or commits. openspec refactor-macos-deployment-design lists CI and setup validation as open, but both exist in code (.github/workflows/validate-dotfiles.yml, setup.sh:590), so they are marked [x] here; that change's tasks.md is stale.
 - 2026-12-22: .claude/settings.local.json hooks from init stay local (globally gitignored); the global SessionStart hook launches the board. It lives in agents/.claude/settings.json, which ~/.claude/settings.json links to again: the link had been replaced by a regular file, so the repo copy was brought up to the live superset before re-linking.
 - 2026-12-22: CLAUDE.md imports AGENTS.md (@AGENTS.md) instead of carrying its own copy of the convention, so Claude Code also gets the OpenSpec guide. OpenSpec changes stay the unit of work; PLAN.md tasks point at them via tech: lines (see AGENTS.md "PLAN.md and OpenSpec").
+- 2026-12-23: agents/.claude/CLAUDE.md, agents/AGENTS.md and agents/.github/copilot-instructions.md carry the same working practice (Claude, agent-neutral and Copilot wording). A change to one is made to the other two in the same commit. The Copilot file writes the rules out in full rather than pointing at ~/AGENTS.md.

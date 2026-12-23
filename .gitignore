@@ -49,3 +49,6 @@ docs/diagrams/*.delivery.json
 docs/diagrams/*.finalize*.json
 docs/diagrams/*.browser-check.json
 .agenttrail/
+
+# Agent working files (see AGENTS.md section 3)
+tmp/
