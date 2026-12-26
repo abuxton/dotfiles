@@ -1,8 +1,11 @@
-GITHUB_TOKEN="$(cat ~/Dropbox/profile/github/github-pat)"
+# Don't export GITHUB_TOKEN or GH_TOKEN here. gh uses them ahead of its own keyring
+# login, so an expired token breaks every gh command and blocks `gh auth login`.
+# If a tool needs a token, give it one for that command only:
+#   GITHUB_TOKEN="$(gh auth token)" some-tool
 GH_ENTERPRISE_TOKEN="$(cat ~/Dropbox/profile/github/github-enterprise-pat)"
 GITHUB_USER=$(whoami)
 
-export GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_USER
+export GH_ENTERPRISE_TOKEN GITHUB_USER
 
 alias gg="env GIT_SSL_NO_VERIFY=true"
 alias gp="env PAGER=hub"
