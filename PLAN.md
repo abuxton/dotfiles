@@ -60,7 +60,7 @@ needs: [shell]
   tech: .github_profile, tests/test-git-hosts-status.sh, openspec/changes/add-git-hosts-status
   by: claude
 - [x] Let gh use its own login instead of a stale token {#profiles-gh-login}
-  tech: .github_profile (GITHUB_TOKEN no longer exported)
+  tech: .github_profile (GITHUB_TOKEN no longer exported; hub() lends hub the gh token per call)
   by: claude
 
 ## Configure everyday apps {#apps}
