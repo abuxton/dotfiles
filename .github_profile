@@ -1,14 +1,28 @@
-GITHUB_TOKEN="$(cat ~/Dropbox/profile/github/github-pat)"
+# Don't export GITHUB_TOKEN or GH_TOKEN here. gh uses them ahead of its own keyring
+# login, so an expired token breaks every gh command and blocks `gh auth login`.
+# If a tool needs a token, give it one for that command only:
+#   GITHUB_TOKEN="$(gh auth token)" some-tool
 GH_ENTERPRISE_TOKEN="$(cat ~/Dropbox/profile/github/github-enterprise-pat)"
 GITHUB_USER=$(whoami)
 
-export GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_USER
+export GH_ENTERPRISE_TOKEN GITHUB_USER
+
+# hub has no login of its own (~/.config/hub has an empty token) and GitHub no
+# longer accepts passwords, so lend hub gh's keyring token for each call only.
+hub() {
+	local token
+	token="$(gh auth token --hostname github.com 2>/dev/null)"
+	if [ -n "$token" ]; then
+		GITHUB_TOKEN="$token" command hub "$@"
+	else
+		command hub "$@"
+	fi
+}
 
 alias gg="env GIT_SSL_NO_VERIFY=true"
 alias gp="env PAGER=hub"
-#alias g="git" #cos I is lazy!
 alias gb='export BRANCH=$(git rev-parse --abbrev-ref HEAD)'
-alias g="hub" #cos I is lazy!
+alias g="hub" # overrides g=git from .aliases; hub passes plain git commands through
 alias git-delete='echo "#delete local git branch -d localBranchName  #delete remote git push origin --delete remoteBranchName" '
 
 # install and configure awslabs/git-secrets for global git hook templates
