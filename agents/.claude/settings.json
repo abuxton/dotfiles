@@ -129,21 +129,21 @@
         ]
       },
       {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
             "command": "nohup npx -y agenttrail \"${CLAUDE_PROJECT_DIR:-$PWD}\" --open >/dev/null 2>&1 </dev/null &",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-hook.js\"",
             "timeout": 5
           }
         ]
@@ -263,7 +263,7 @@
     "command": "node \"/Users/abuxton/.pixel-agents/hooks/claude-statusline.js\""
   },
   "enabledPlugins": {
-    "swift-lsp@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": false,
     "railway@anthropic-plugin-directory": true,
     "claude-context-optimizer@anthropic-plugin-directory": true,
     "agent-orchestration@claude-code-workflows": true,

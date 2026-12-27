@@ -735,9 +735,12 @@ if [[ "$DRY_RUN" != true ]]; then
 
     validate_symlink "${HOME}/${SKILLS_LOCK_FILE}" "$SKILLS_LOCK_FILE" || true
     for dir in ${PRESENT_MERGE_DIRS[@]+"${PRESENT_MERGE_DIRS[@]}"}; do
-        while IFS= read -r rel; do
-            validate_symlink "${HOME}/${rel}" "$rel" || true
-        done < <(merge_link_targets "$dir")
+        while IFS=$'\t' read -r name src; do
+            validate_symlink "${HOME}/${dir}/${name}" "${dir}/${name}" || continue
+            if [[ "$(readlink "${HOME}/${dir}/${name}")" != "$src" ]]; then
+                error "Links elsewhere: ~/${dir}/${name} → $(readlink "${HOME}/${dir}/${name}") (expected ${src})"
+            fi
+        done < <(merge_items "$dir")
     done
     for dir in ${PRESENT_LINK_DIRS[@]+"${PRESENT_LINK_DIRS[@]}"}; do
         validate_symlink "${HOME}/${dir}" "$dir" || true
