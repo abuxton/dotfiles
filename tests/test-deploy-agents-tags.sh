@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # deploy-agents.sh deploys only the agents a machine's tags turn on, and lays
 # agents/claude-profiles/<profile>/ over agents/.claude. Dry runs only.
-set -eu
+set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 test_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-deploy-agents.XXXXXX")
