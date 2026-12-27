@@ -21,7 +21,7 @@ export HOME
 mkdir -p "$HOME/.config/dotfiles"
 DOTFILES_DIR="$repo"
 export DOTFILES_DIR
-unset DOTFILES_MACHINE CONSULVERSION HASHIPATH OPENAI_API_KEY GH_ENTERPRISE_TOKEN GITHUB_USER DEPENDABOT_NATIVE_HELPERS_PATH AWS_PROFILE DOTFILES_TAGS DOTFILES_SKIP
+unset DOTFILES_MACHINE CONSULVERSION HASHIPATH OPENAI_API_KEY GH_ENTERPRISE_TOKEN GITHUB_USER DEPENDABOT_NATIVE_HELPERS_PATH AWS_PROFILE DOTFILES_TAGS DOTFILES_SKIP DOTFILES_CLAUDE_PROFILE GEMINI_API_KEY NANOBANANA_API_KEY OLLAMA_HOST
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 HOST=unknown-mac HOSTNAME=unknown-mac
 out="$test_dir/out"
@@ -31,8 +31,8 @@ load() { . "$repo/machines/load.sh"; }
 
 # Every profile name in the load order, as empty files
 for name in brew python ruby go rust node perl aws azure gcloud docker kubernetes \
-  vault terraform openai claude instruqt bob vscode atlasssian hashicorp rancher \
-  vagrant github untl; do
+  vault terraform openai claude codex copilot gemini opencode ollama apple-fm \
+  instruqt bob vscode atlasssian hashicorp rancher vagrant github untl; do
   : > "$HOME/.${name}_profile"
 done
 
@@ -76,7 +76,21 @@ for m in "$home" "$work" "$work2" "$default"; do
   for p in perl rust; do ! has "$m" "$p" || fail "a machine loads opt-in $p: $m"; done
   for p in aws azure gcloud docker rancher vagrant hashicorp github; do has "$m" "$p" || fail "everyday $p missing: $m"; done
 done
-[ "$work2" = "$default" ] || fail "work2 profiles differ from default: $work2"
+# Agents and local models: opt-in per machine
+for p in claude codex copilot gemini opencode ollama apple-fm; do
+  has "$home" "$p" || fail "home should load $p"
+  ! has "$default" "$p" || fail "default loads agent $p"
+done
+for m in "$work" "$work2"; do
+  for p in claude copilot; do has "$m" "$p" || fail "work Mac should load $p: $m"; done
+  for p in codex gemini opencode ollama apple-fm; do ! has "$m" "$p" || fail "work Mac loads $p: $m"; done
+done
+case "$home" in *"openai claude codex copilot gemini opencode ollama apple-fm "*) ;; *) fail "agent order: $home" ;; esac
+claude_profile_of() { ( DOTFILES_MACHINE=$1; load; printf '%s' "${DOTFILES_CLAUDE_PROFILE:-none}" ); }
+[ "$(claude_profile_of home)" = home ] || fail "home Claude profile: $(claude_profile_of home)"
+[ "$(claude_profile_of work)" = work ] && [ "$(claude_profile_of work2)" = work ] || fail 'work Macs should use the work Claude profile'
+[ "$(claude_profile_of default)" = none ] || fail 'default has a Claude profile'
+for p in work home; do [ -d "$repo/agents/claude-profiles/$p" ] || fail "missing agents/claude-profiles/$p"; done
 ( DOTFILES_MACHINE=default; load; DOTFILES_TAGS="rust"; has "$(dotfiles_profiles | tr '\n' ' ')" "$HOME/.rust_profile" || fail 'rust tag did not load rust' )
 ( DOTFILES_MACHINE=default; load; DOTFILES_SKIP="vagrant"; ! has "$(dotfiles_profiles | tr '\n' ' ')" "$HOME/.vagrant_profile" || fail 'skip did not drop vagrant' )
 
@@ -91,9 +105,9 @@ case " $(profiles default) " in *" untl "*) fail 'listed a missing profile' ;; e
 
 # --- tags ---------------------------------------------------------------------
 tags_of() { ( DOTFILES_MACHINE=$1; load; printf '%s' "$DOTFILES_TAGS" ) | tr -s ' ' | sed 's/^ //'; }
-[ "$(tags_of home)" = 'openai octoprint' ] || fail "home tags: $(tags_of home)"
-[ "$(tags_of work)" = 'bob instruqt atlasssian consul nomad vault-ent ghe hashicorp-work' ] || fail "work tags: $(tags_of work)"
-[ "$(tags_of work2)" = 'mongodb' ] || fail "work2 tags: $(tags_of work2)"
+[ "$(tags_of home)" = 'openai octoprint claude codex copilot gemini opencode apple-fm ollama' ] || fail "home tags: $(tags_of home)"
+[ "$(tags_of work)" = 'bob instruqt atlasssian consul nomad vault-ent ghe hashicorp-work claude copilot' ] || fail "work tags: $(tags_of work)"
+[ "$(tags_of work2)" = 'mongodb claude copilot' ] || fail "work2 tags: $(tags_of work2)"
 ( DOTFILES_MACHINE=work; load; ! dotfiles_has cons || fail 'partial tag matched' )
 # Every tag a machine uses is listed in machines/tags, and a typo is reported
 for m in "$repo"/machines/*.sh; do
@@ -130,7 +144,10 @@ mkdir -p "$HOME/Dropbox/profile/github" && printf 'ghe-token\n' > "$HOME/Dropbox
 ghe() { ( set +eu; unset GH_ENTERPRISE_TOKEN; DOTFILES_MACHINE=$1; load; . "$repo/.github_profile" > /dev/null 2>&1; printf '%s' "${GH_ENTERPRISE_TOKEN:-unset}" ); }
 [ "$(ghe work)" = ghe-token ] || fail "work GH_ENTERPRISE_TOKEN: $(ghe work)"
 [ "$(ghe home)" = unset ] || fail 'home got GH_ENTERPRISE_TOKEN'
+mkdir -p "$HOME/Dropbox/profile/google" && printf '# HF_TOKEN=x\nGOOGLE_API_KEY="g-key"\nGOOGLE_PROJECT_ID=p\n' > "$HOME/Dropbox/profile/google/.env"
+( unset GEMINI_API_KEY NANOBANANA_API_KEY; . "$repo/.gemini_profile"; [ "$GEMINI_API_KEY" = g-key ] && [ "$NANOBANANA_API_KEY" = g-key ] || fail "gemini key: ${GEMINI_API_KEY:-unset}" )
 rm -r "$HOME/Dropbox"
+( unset GEMINI_API_KEY NANOBANANA_API_KEY; . "$repo/.gemini_profile"; [ -z "${GEMINI_API_KEY+set}" ] || fail 'GEMINI_API_KEY set without its file' )
 
 # --- another account, no Dropbox ---------------------------------------------
 printf '[github]\n\tuser = work-login\n' > "$HOME/.gitconfig"

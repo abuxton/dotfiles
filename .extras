@@ -22,7 +22,3 @@ if [[ -f ~/.kubectl_completion ]]; then
     #   echo "kubectl!"
     source ~/.kubectl_completion
 fi
-if [ -f ~/.osx_apfel_profile ]; then
-    # 	  echo "apfel!"
-    source ~/.osx_apfel_profile
-fi

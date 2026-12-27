@@ -1,0 +1,11 @@
+# ~/.ollama_profile - Ollama local models. Loads with the ollama tag.
+#
+#   ollama_start / ollama_stop   run the server now and at login (brew services)
+#
+# Requires: ollama (brew install ollama)
+command -v ollama >/dev/null 2>&1 || return 0
+export OLLAMA_HOST="${OLLAMA_HOST:-127.0.0.1:11434}"
+alias ollama-ls='ollama list'
+alias ollama-ps='ollama ps'
+ollama_start() { brew services start ollama; }
+ollama_stop() { brew services stop ollama; }

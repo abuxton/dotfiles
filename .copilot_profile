@@ -1,0 +1,8 @@
+# ~/.copilot_profile - GitHub Copilot CLI. Loads with the copilot tag, which
+# also lets deploy-agents.sh link ~/.github (copilot-instructions.md).
+#
+# Requires: copilot (brew install copilot-cli)
+command -v copilot >/dev/null 2>&1 || return 0
+alias cop='copilot'
+alias cop-continue='copilot --continue'
+alias cop-resume='copilot --resume'

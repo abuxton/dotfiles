@@ -1,0 +1,14 @@
+# ~/.opencode_profile - OpenCode CLI. Loads with the opencode tag, which also
+# shellcheck disable=SC1090,SC2154 # zsh-only branch uses $functions and compdef
+# lets deploy-agents.sh link ~/.opencode.
+#
+# Requires: opencode (brew install opencode)
+command -v opencode >/dev/null 2>&1 || return 0
+if [ -n "${ZSH_VERSION:-}" ]; then
+	_oc_comp="${XDG_CACHE_HOME:-$HOME/.cache}/opencode-completion.zsh"
+	if [ ! -s "$_oc_comp" ] || [ "$(command -v opencode)" -nt "$_oc_comp" ]; then
+		mkdir -p "${_oc_comp%/*}" && opencode completion > "$_oc_comp" 2>/dev/null
+	fi
+	[ -s "$_oc_comp" ] && (( $+functions[compdef] )) && source "$_oc_comp"
+	unset _oc_comp
+fi
