@@ -15,6 +15,10 @@ links: [setup]
 - [x] Keep agenttrail state out of the rsync into $HOME {#bootstrap-agenttrail-exclude}
   tech: bootstrap.sh (--exclude ".agenttrail/")
   by: claude
+- [~] Check and switch the macOS firewall from the shell {#bootstrap-firewall}
+  tech: .osx firewall(), tests/test-osx-firewall.sh, openspec/changes/add-macos-firewall
+  by: claude
+  from: agent
 
 ## Link dotfiles into the home folder {#setup}
 tech: setup.sh symlinks with dry-run, backups and idempotent re-runs

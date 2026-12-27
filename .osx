@@ -48,6 +48,90 @@ wifi() {
 	echo "IP: $(ipconfig getifaddr "$dev")"
 }
 
+# macOS Application Firewall (System Settings > Network > Firewall).
+#   firewall [status]           show state; returns 0 on, 1 off, 2 check failed
+#   firewall on|off             switch it (sudo), then read it back
+#   firewall stealth on|off     ignore pings and probes to closed ports
+#   firewall blockall on|off    block all incoming connections
+#   firewall apps               list per-app rules
+# Override the tool path with SOCKETFILTERFW (used by the tests).
+_firewall_onoff() { # socketfilterfw output -> on|off
+	case "$1" in
+		*"State = 1"*|*"State = 2"*|*enabled*|*ENABLED*|*" is on"*) echo on ;;
+		*) echo off ;;
+	esac
+}
+
+firewall() {
+	local fw="${SOCKETFILTERFW:-/usr/libexec/ApplicationFirewall/socketfilterfw}"
+	local cmd="${1:-status}" what="" want="" setflag="" getflag="" out state blockall stealth signed
+	case "$cmd" in
+		help|-h|--help)
+			printf '%s\n' \
+				'Usage: firewall [status | on | off | stealth on|off | blockall on|off | apps | help]' \
+				'' \
+				'  status           Show the firewall settings (default); returns 0 on, 1 off' \
+				'  on, off          Turn the firewall on or off (needs sudo)' \
+				'  stealth on|off   Stealth mode: ignore pings and probes to closed ports' \
+				'  blockall on|off  Block all incoming connections' \
+				'  apps             List per-app rules' \
+				'  help             Show this help'
+			return 0 ;;
+		status|apps|on|off) [ "$#" -le 1 ] || { printf 'firewall: %s takes no arguments\n' "$cmd" >&2; return 2; } ;;
+		stealth|blockall)
+			case "${2:-}" in
+				on|off) [ "$#" -eq 2 ] || { printf 'firewall: too many arguments\n' >&2; return 2; } ;;
+				*) printf 'firewall: use firewall %s on|off\n' "$cmd" >&2; return 2 ;;
+			esac ;;
+		*) printf 'firewall: unknown command: %s (see firewall help)\n' "$cmd" >&2; return 2 ;;
+	esac
+	if [ ! -x "$fw" ]; then
+		printf 'firewall: %s not found (macOS only)\n' "$fw" >&2
+		return 2
+	fi
+
+	case "$cmd" in
+		status)
+			out="$("$fw" --getglobalstate 2>&1)" || { printf 'firewall: could not read state: %s\n' "$out" >&2; return 2; }
+			case "$out" in
+				*"State = "[012]*) ;;
+				*) printf 'firewall: unexpected output: %s\n' "$out" >&2; return 2 ;;
+			esac
+			state="$(_firewall_onoff "$out")"
+			blockall="$(_firewall_onoff "$("$fw" --getblockall 2>&1)")"
+			case "$out" in *"State = 2"*) blockall=on ;; esac
+			stealth="$(_firewall_onoff "$("$fw" --getstealthmode 2>&1)")"
+			signed="$("$fw" --getallowsigned 2>&1)"
+			if [ "$state" = on ]; then
+				echo "✓ Firewall: on"
+			else
+				echo "✗ Firewall: off (turn on: firewall on)"
+			fi
+			echo "    Block all incoming: $blockall"
+			echo "    Stealth mode: $stealth"
+			echo "    Allow built-in signed software: $(_firewall_onoff "$(printf '%s\n' "$signed" | grep -i 'built-in')")"
+			echo "    Allow downloaded signed software: $(_firewall_onoff "$(printf '%s\n' "$signed" | grep -i 'downloaded')")"
+			[ "$state" = on ]
+			return ;;
+		apps) "$fw" --listapps; return ;;
+		on|off) what=firewall want=$cmd setflag=--setglobalstate getflag=--getglobalstate ;;
+		stealth) what="stealth mode" want=$2 setflag=--setstealthmode getflag=--getstealthmode ;;
+		blockall) what="block all" want=$2 setflag=--setblockall getflag=--getblockall ;;
+	esac
+
+	if ! \sudo "$fw" "$setflag" "$want" >/dev/null; then
+		printf 'firewall: failed to turn %s %s\n' "$what" "$want" >&2
+		return 1
+	fi
+	state="$(_firewall_onoff "$("$fw" "$getflag" 2>&1)")"
+	if [ "$state" != "$want" ]; then
+		printf 'firewall: %s is still %s (is it managed by a profile or MDM?)\n' "$what" "$state" >&2
+		return 1
+	fi
+	firewall status
+	return 0
+}
+
 # Configure DNS on one macOS network service.
 dns() {
 	local service="Wi-Fi" action="" filter="" backup_dir backup hash snapshot temp line answer has_backup=0
