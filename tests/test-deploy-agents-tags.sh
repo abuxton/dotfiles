@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # deploy-agents.sh deploys only the agents a machine's tags turn on, and lays
 # agents/claude-profiles/<profile>/ over agents/.claude. Dry runs only.
-set -eu
+set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 test_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-deploy-agents.XXXXXX")
@@ -44,5 +44,12 @@ has "$work" '~/.claude/CLAUDE.md ← REPO/agents/claude-profiles/work/CLAUDE.md'
 if has "$work" '~/.claude/CLAUDE.md ← REPO/agents/.claude/CLAUDE.md'; then fail 'work links both CLAUDE.md copies'; fi
 has "$home" '~/.claude/CLAUDE.md ← REPO/agents/.claude/CLAUDE.md' || fail 'home picked up the work overlay'
 if has "$work" 'README.md'; then fail 'overlay README.md linked'; fi
+
+# A real run (no oh-my-zsh, no skills) links what the plan said and validates cleanly
+real=$(env -i HOME="$test_dir/home" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" \
+  DOTFILES_MACHINE=home bash "$repo/deploy-agents.sh" --force --skip-skills < /dev/null 2>&1 | sed 's/\x1b\[[0-9;]*m//g') || fail "real run failed: $real"
+if printf '%s\n' "$real" | grep -q '✗'; then fail "real run reported errors: $(printf '%s\n' "$real" | grep '✗' | head -3)"; fi
+[ "$(readlink "$test_dir/home/.claude/CLAUDE.md")" = "$repo/agents/.claude/CLAUDE.md" ] || fail 'real run: ~/.claude/CLAUDE.md'
+[ "$(readlink "$test_dir/home/.github")" = "$repo/agents/.github" ] || fail 'real run: ~/.github'
 
 echo 'deploy-agents tag tests passed'
