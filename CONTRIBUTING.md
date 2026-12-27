@@ -506,7 +506,7 @@ Profiles are tool-specific configuration files that extend the shell environment
 
 1. **Create the profile file** in the dotfiles repo:
    ```bash
-   touch ~/dotfiles/.{toolname}_profile
+   touch ~/.dotfiles/.{toolname}_profile
    ```
 
 2. **Add a descriptive header**:
@@ -555,9 +555,9 @@ Profiles are tool-specific configuration files that extend the shell environment
 
 8. **Test both shells**:
    ```bash
-   bash -n ~/dotfiles/.{toolname}_profile    # Check syntax
-   bash -c 'source ~/dotfiles/.{toolname}_profile && echo OK'
-   zsh -c 'source ~/dotfiles/.{toolname}_profile && echo OK'
+   bash -n ~/.dotfiles/.{toolname}_profile    # Check syntax
+   bash -c 'source ~/.dotfiles/.{toolname}_profile && echo OK'
+   zsh -c 'source ~/.dotfiles/.{toolname}_profile && echo OK'
    ```
 
 ### Profile Naming Convention
@@ -598,11 +598,11 @@ Before submitting:
 
 ```bash
 # 1. Syntax check
-bash -n ~/dotfiles/.{toolname}_profile
-zsh -n ~/dotfiles/.{toolname}_profile
+bash -n ~/.dotfiles/.{toolname}_profile
+zsh -n ~/.dotfiles/.{toolname}_profile
 
 # 2. Functionality test
-source ~/dotfiles/.{toolname}_profile
+source ~/.dotfiles/.{toolname}_profile
 # Verify expected environment variables/aliases
 
 # 3. Run validation

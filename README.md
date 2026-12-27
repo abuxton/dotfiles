@@ -35,13 +35,19 @@ helpers, optional macOS preferences, and AI agent (OpenSpec) configuration.
 ## Quick Start
 
 ```bash
-git clone https://github.com/abuxton/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone https://github.com/abuxton/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 bash bootstrap.sh       # 1. git pull, oh-my-zsh, rsync dotfiles into $HOME
 bash setup.sh           # 2. symlinks, profiles, directories, secrets template
+                        #    on a second Mac: bash setup.sh --machine work
 bash deploy-agents.sh   # 3. AI agent configs, global skills, oh-my-zsh AI CLI plugins
 ./validate-dotfiles.sh  # verify
 ```
+
+The repository always lives at `~/.dotfiles`: the shell loads `machines/` from
+there (`DOTFILES_DIR` overrides it). A symlink to it elsewhere, such as
+`~/src/dotfiles` for editing, is fine; `setup.sh` resolves it so the links in
+`$HOME` point at `~/.dotfiles`.
 
 Every script accepts `--dry-run` to preview changes. To update an existing
 machine, re-run `setup.sh` and `deploy-agents.sh`; re-run `bootstrap.sh` only
@@ -89,7 +95,7 @@ of [`AGENTS.md`](./AGENTS.md).
 | Script | When to run | Re-runnable | Options |
 |--------|-------------|-------------|---------|
 | `bootstrap.sh` | New machine, or to force-refresh deployed copies | Yes, but rsync **overwrites** files in `$HOME` | `--dry-run`, `--force`/`-f`, `--skip-npm` |
-| `setup.sh` | After bootstrap, and any time to reconfigure | Yes (idempotent) | `--dry-run`, `--skip-brew` |
+| `setup.sh` | After bootstrap, and any time to reconfigure | Yes (idempotent) | `--dry-run`, `--skip-brew`, `--machine NAME` |
 | `deploy-agents.sh` | After setup, and any time to update agent configs | Yes (idempotent) | `--dry-run`, `--force`/`-f`, `--skip-skills`, `--skills-agent`, `--enable-zsh-plugins`, `--verbose` |
 | `migrate.sh` | Moving an old bootstrap-only install to the current workflow | Yes | `--dry-run`, `--auto` |
 
@@ -189,7 +195,8 @@ brew_remove_from_brewfile <pkg>    # remove a package
 ```
 
 `.brew_profile` also defines `brew-dump`, which writes the current machine's
-packages to `Brewfile.<hostname>`. Under Strap, `~/.Brewfile` is linked and
+packages to `Brewfile.<machine>`, and `brewfile-setup.sh` uses
+`$BREW_HOME/Brewfile.<machine>` instead of `Brewfile` when it exists. Under Strap, `~/.Brewfile` is linked and
 installed by `brew bundle --global` instead. See
 [docs/PACKAGE_MANAGER_GUIDE.md](./docs/PACKAGE_MANAGER_GUIDE.md).
 
@@ -338,16 +345,41 @@ skipped, and later files win when they set the same variable.
    uncommitted `~/.extra`)
 3. **Function modules:** `~/.functions.d/*.sh`, alphabetically
 4. **Secrets:** `~/.bash_secrets`
-5. **Language and cloud profiles:** `brew`, `python`, `ruby`, `go`, `rust`,
-   `node`, `perl`, `aws`, `azure`, `gcloud`, `docker`, `kubernetes`, `vault`,
-   `terraform`
-6. **Tool profiles:** `openai`, `claude`, `instruqt`, `bob`, `vscode`,
-   `atlasssian`, `hashicorp`, `rancher`, `vagrant`, `github`
+5. **Profiles**, in the order set by `dotfiles_profiles` in
+   [machines/load.sh](./machines/load.sh): `brew`, `python`, `ruby`, `go`,
+   `rust`, `node`, `perl`, `aws`, `azure`, `gcloud`, `docker`, `kubernetes`,
+   `vault`, `terraform`, `openai`, `claude`, `instruqt`, `bob`, `vscode`,
+   `atlasssian`, `hashicorp`, `rancher`, `vagrant`, `github`, `untl`
 
-Profiles are files named `~/.<name>_profile`. A per-host skip list near the top
-of the profile loop excludes profiles on specific machines (for example, `bob`
-on the primary Mac). Bash skips zsh-specific profiles such as `.uv_profile`,
-and loads `.node_profile`/`.perl_profile` only from `.zshrc`.
+Profiles are files named `~/.<name>_profile`. Bash leaves out the zsh-only
+`python`, `node` and `perl` profiles.
+
+### Machines
+
+Each Mac has a name, and [machines/](./machines/README.md) holds its settings:
+which profiles it skips (`DOTFILES_SKIP`), which parts of profiles it turns on
+(`DOTFILES_TAGS`, tested with `dotfiles_has`), and its own git settings and
+identity (`machines/<name>.gitconfig`, included last by `.gitconfig`).
+
+Everyday profiles (clouds, containers, Vagrant, Terraform, languages, editors)
+load everywhere. A machine opts in to the rest with tags, all listed in
+[machines/tags](./machines/tags): a tag named after a profile (`bob`,
+`instruqt`, `openai`, `atlasssian`, `perl`, `rust`) loads it, and other tags
+turn on parts of profiles.
+
+| Machine | Opts in to |
+|---|---|
+| `home` (`abuxton-Home-Macbook-Pro`) | `openai`, `octoprint`; AWS default `lv426` |
+| `work` (`abuxton-VC9K654WF7`) | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; Vault Radar git hooks |
+| `work2` (new work Mac) | `mongodb` |
+| `default` (not named) | nothing |
+
+Name a Mac once with `bash setup.sh --machine work`. Until then
+`machines/hosts` matches the hostname, and anything else is `default`. Run
+`dotfiles_machine` to see what applies, or `DOTFILES_MACHINE=work zsh` to try
+another machine's settings in one shell. `dotfiles_machine` also warns about
+tags missing from `machines/tags`. Paths use `$HOME`, so the account
+name can differ between Macs.
 
 See [docs/SHELL_CONFIGURATION.md](./docs/SHELL_CONFIGURATION.md) for detail and
 [docs/PROFILE_GUIDE.md](./docs/PROFILE_GUIDE.md) /
@@ -371,7 +403,7 @@ does hold a token, `chmod 600` it.
 - **Variable not set:** check the file exists and is readable, then `exec zsh`
 - **Unexpected value:** a later file in the load order overrides it. Find it with
   `grep -l "VARIABLE=" ~/.*_profile ~/.exports ~/.extras ~/.bash_secrets`
-- **Profile ignored on one machine:** check the host skip list in `.zshrc` / `.bash_profile`
+- **Profile ignored on one machine:** run `dotfiles_machine` and check `DOTFILES_SKIP` and `DOTFILES_TAGS` in `machines/<name>.sh`
 
 ## Utilities
 

@@ -217,19 +217,11 @@ ui = auto
 [user]
 name = Adam Buxton
 email = buxton.adam@gmail.com
-	signingkey = /Users/abuxton/.ssh/id_ed25519_github.pub
+	signingkey = ~/.ssh/id_ed25519_github.pub
 
 [github]
 user = abuxton
 
-[credential]
-
-[core]
-	hooksPath = /opt/vault-radar/hooks
-[credential]
-	helper = osxkeychain
-	helper = 
-	helper = /usr/local/share/gcm-core/git-credential-manager
 [merge "theirs"]
 	driver = false
 [merge "ours"]
@@ -242,12 +234,18 @@ user = abuxton
 	allowed = AKIAIOSFODNN7EXAMPLE
 	allowed = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 [init]
-	templateDir = /Users/abuxton/.git-templates/git-secrets
+	templateDir = ~/.git-templates/git-secrets
 [credential "https://dev.azure.com"]
 	useHttpPath = true
 [gpg]
 	format = ssh
 [gpg "ssh"]
-	allowedSignersFile = /Users/abuxton/.ssh/allowed_signers
+	allowedSignersFile = ~/.ssh/allowed_signers
 [tag]
 	gpgsign = true
+
+# Machine-only settings and identity (machines/<name>.gitconfig, linked here
+# by setup.sh --machine). Last, so it can override user.* and github.user.
+# Git ignores the include when the file is missing.
+[include]
+	path = ~/.config/dotfiles/machine.gitconfig

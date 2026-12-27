@@ -36,7 +36,7 @@ links: [validate]
 
 ## Load the shell quickly and predictably {#shell}
 tech: zsh + p10k, bash fallback, aliases/exports/functions, completions
-files: [.zshrc, .bashrc, .bash_profile, .bash_prompt, .p10k.zsh, .aliases, .exports, .functions, .functions.d/**, .zsh.d/**, .extras, .inputrc, .fzf.*, .kubectl_completion, .hushlogin, .bash_secrets.template]
+files: [.zshrc, .bashrc, .bash_profile, .bash_prompt, .p10k.zsh, .aliases, .exports, .functions, .functions.d/**, .zsh.d/**, .extras, .inputrc, .fzf.*, .kubectl_completion, .hushlogin, .bash_secrets.template, machines/**]
 needs: [setup]
 links: [profiles]
 - [x] Source ~/.extras from bash the same way as zsh {#shell-extras}
@@ -48,6 +48,15 @@ links: [profiles]
 - [ ] Detect the running shell and fall back cleanly {#shell-detect}
   from: roadmap
 - [ ] Consolidate startup logic shared by .bashrc and .zshrc {#shell-consolidate}
+  from: roadmap
+- [x] Choose per machine which profiles and profile parts load {#shell-machines}
+  tech: machines/load.sh, machines/<name>.sh, tests/test-machine-profiles.sh, openspec/changes/add-machine-profiles
+  by: claude
+- [ ] Name the current work Mac: setup.sh --machine work, remove /etc/resolver/consul {#shell-work-mac}
+  tech: machines/work.sh, machines/work.gitconfig
+  from: roadmap
+- [ ] Set up the new work Mac: setup.sh --machine work2, add its hostname to machines/hosts {#shell-work2-mac}
+  tech: machines/work2.sh
   from: roadmap
 
 ## Configure language and cloud tools {#profiles}
@@ -127,3 +136,5 @@ links: [bootstrap, setup, shell, profiles]
 - 2026-12-22: .claude/settings.local.json hooks from init stay local (globally gitignored); the global SessionStart hook launches the board. It lives in agents/.claude/settings.json, which ~/.claude/settings.json links to again: the link had been replaced by a regular file, so the repo copy was brought up to the live superset before re-linking.
 - 2026-12-22: CLAUDE.md imports AGENTS.md (@AGENTS.md) instead of carrying its own copy of the convention, so Claude Code also gets the OpenSpec guide. OpenSpec changes stay the unit of work; PLAN.md tasks point at them via tech: lines (see AGENTS.md "PLAN.md and OpenSpec").
 - 2026-12-23: agents/.claude/CLAUDE.md, agents/AGENTS.md and agents/.github/copilot-instructions.md carry the same working practice (Claude, agent-neutral and Copilot wording). A change to one is made to the other two in the same commit. The Copilot file writes the rules out in full rather than pointing at ~/AGENTS.md.
+- 2026-12-27: per-machine config lives in machines/ (a task under shell, not a new component: it is the shell's loading rules). A machine is named once in ~/.config/dotfiles/machine (or $DOTFILES_MACHINE, else a machines/hosts hostname pattern, else default) instead of matching the hostname in .zshrc and .bash_profile. machines/<name>.sh sets DOTFILES_SKIP (whole profiles) and DOTFILES_TAGS (parts of profiles, via dotfiles_has). machines/<name>.gitconfig is included by .gitconfig for machine-only git settings and identity. Machines: home (this Mac) and work (new work Mac: no bob, instruqt, openai, consul, nomad or Vault Radar). Paths use $HOME so the username can differ.
+- 2026-12-27 (grilling session): three machines. home (this Mac) and work2 (new work Mac) get no Bob, Instruqt, Vault Radar, Nomad or Consul; work (abuxton-VC9K654WF7) gets them. default is minimal and machines opt in by tag: a tag named after a profile loads it (bob, instruqt, openai, atlasssian, perl, rust); other tags switch parts of profiles. Tags are listed in machines/tags. lv426 is the home AWS default (DOTFILES_AWS_PROFILE). hashiqube, tfx install and hashicorp_ipv6_disable removed; ipv6 is a general .osx command.

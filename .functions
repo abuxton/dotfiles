@@ -179,7 +179,7 @@ echo 'DevOps tools provide interfaces that communicate the capabilities the tool
 
 }
 function bootstrap() {
-	~/dotfiles/bootstrap.sh --force
+	~/.dotfiles/bootstrap.sh --force
 	omz reload
 }
 

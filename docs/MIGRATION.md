@@ -27,12 +27,12 @@ cp -r ~/.{bashrc,bash_profile,zshrc,aliases,exports,bash_secrets} ~/dotfiles-bac
 
 ```bash
 # If you have a local clone, update it
-cd ~/dotfiles
+cd ~/.dotfiles
 git pull origin main
 
 # OR if you haven't cloned yet
-git clone https://github.com/abuxton/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone https://github.com/abuxton/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 ```
 
 ### 3. Run the New setup.sh
@@ -149,7 +149,7 @@ Or delete the repository and restore from your manual backup:
 
 ```bash
 cd ~
-rm -rf ~/dotfiles
+rm -rf ~/.dotfiles
 cp -r ~/dotfiles-backup/.{bashrc,bash_profile,zshrc,aliases,exports,bash_secrets} .
 ```
 

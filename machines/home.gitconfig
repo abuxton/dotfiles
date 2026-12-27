@@ -1,0 +1,12 @@
+# Git settings only for the home Mac. Linked from
+# ~/.config/dotfiles/machine.gitconfig by setup.sh and included last by
+# ~/.gitconfig, so anything here overrides the shared settings.
+# No Vault Radar: without core.hooksPath each repo's own hooks run,
+# including the git-secrets hooks from init.templateDir.
+
+[credential]
+	helper = osxkeychain
+	# An empty helper clears the list above (and the system osxkeychain),
+	# so Git Credential Manager is the only helper.
+	helper =
+	helper = /usr/local/share/gcm-core/git-credential-manager

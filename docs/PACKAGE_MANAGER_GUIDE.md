@@ -46,7 +46,7 @@ cargo install ...                → Cargo.toml w/ [bin] section
 
 ### Python: pyproject.toml & requirements.txt
 
-**Location**: `~/dotfiles/pyproject.toml` (optional, for future use)
+**Location**: `~/.dotfiles/pyproject.toml` (optional, for future use)
 
 **Purpose**: Declarative Python global packages and tool configuration
 
@@ -122,7 +122,7 @@ pip install -r requirements-global.txt
 
 ### Ruby: Gemfile & .ruby-version
 
-**Location**: `~/dotfiles/Gemfile` (optional, for future use)
+**Location**: `~/.dotfiles/Gemfile` (optional, for future use)
 
 **Purpose**: Declarative Ruby global gems and version management
 
@@ -162,12 +162,12 @@ gem install rspec bundler rake rubocop
 
 # Via rbenv with .ruby-version
 rbenv install 3.3.0
-bundle install --gemfile ~/dotfiles/Gemfile
+bundle install --gemfile ~/.dotfiles/Gemfile
 ```
 
 ### Go: go-tools.manifest
 
-**Location**: `~/dotfiles/go-tools.manifest` (optional, for future use)
+**Location**: `~/.dotfiles/go-tools.manifest` (optional, for future use)
 
 **Purpose**: Declarative Go tools and versions
 
@@ -206,7 +206,7 @@ done < go-tools.manifest
 
 ### Node.js/npm: package.json
 
-**Location**: `~/dotfiles/package.json` (optional, for future use)
+**Location**: `~/.dotfiles/package.json` (optional, for future use)
 
 **Purpose**: Declarative npm global packages
 
@@ -262,7 +262,7 @@ npm install -g @angular/cli create-react-app typescript
 
 ### Rust: Cargo.toml with [bin]
 
-**Location**: `~/dotfiles/Cargo.toml` (optional, for future use)
+**Location**: `~/.dotfiles/Cargo.toml` (optional, for future use)
 
 **Purpose**: Declarative Rust tools and utilities
 

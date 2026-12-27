@@ -29,7 +29,7 @@ set -euo pipefail
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HOME_BACKUP_DIR="$HOME/dotfiles-backup.$(date +%Y%m%d_%H%M%S)"
 readonly DOTFILES_REPO_URL="${DOTFILES_REPO_URL:-https://github.com/abuxton/dotfiles.git}"
-readonly DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+readonly DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 # Operational flags
 AUTO_MODE=false
@@ -398,7 +398,7 @@ OPTIONS:
   --help                          Display this help message
 
 ENVIRONMENT VARIABLES:
-  DOTFILES_DIR                    Location of dotfiles repository (default: $HOME/dotfiles)
+  DOTFILES_DIR                    Location of dotfiles repository (default: $HOME/.dotfiles)
   DOTFILES_REPO_URL               Repository URL (default: https://github.com/abuxton/dotfiles.git)
 
 WHAT THE SCRIPT DOES:

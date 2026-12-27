@@ -62,8 +62,9 @@ echo archey >> "$HOME/calls"
 EOF
 chmod +x "$test_home/bin/"*
 
+# Machine "work": it has the atlasssian tag, which loads .atlasssian_profile (jira)
 run_shell() {
-  env HOME="$test_home" ZDOTDIR="$test_home" PATH="$test_home/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+  env HOME="$test_home" ZDOTDIR="$test_home" DOTFILES_DIR="$repo" DOTFILES_MACHINE=work PATH="$test_home/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
     TERM=xterm-256color TERM_PROGRAM="$1" VSCODE_INJECTION="$2" JIRA_FAIL="${3:-}" \
     /bin/zsh -d -i -c "${4:-:}" > "$test_home/output" 2>&1
 }

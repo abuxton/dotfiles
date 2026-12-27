@@ -98,7 +98,7 @@ Miscellaneous development utilities
 
 ```bash
 # List all profiles in dotfiles
-ls -la ~/dotfiles/.*_profile | head -20
+ls -la ~/.dotfiles/.*_profile | head -20
 
 # List all profiles in home directory (symlinked)
 ls -la ~/ | grep "_profile"
@@ -116,10 +116,10 @@ grep -E "^\s*(source|\.)\s+.*_profile" ~/.zshrc ~/.bash_profile
 
 ```bash
 # Create new profile in dotfiles
-vim ~/dotfiles/.{toolname}_profile
+vim ~/.dotfiles/.{toolname}_profile
 
 # Example: AWS-specific configuration
-cat > ~/dotfiles/.myservice_profile << 'EOF'
+cat > ~/.dotfiles/.myservice_profile << 'EOF'
 #!/usr/bin/env bash
 # MyService Configuration
 # Descriptions help others understand the profile
@@ -150,7 +150,7 @@ EOF
 
 ```bash
 # This will automatically symlink all .*_profile files including your new one
-bash ~/dotfiles/setup.sh
+bash ~/.dotfiles/setup.sh
 ```
 
 #### Step 3: Source the profile or restart shell
@@ -172,7 +172,7 @@ Since profiles are symlinked to the dotfiles repo, you can edit them in either l
 
 ```bash
 # Option 1: Edit in dotfiles (recommended for version control)
-vim ~/dotfiles/.python_profile
+vim ~/.dotfiles/.python_profile
 
 # Option 2: Edit in home directory
 vim ~/.python_profile
@@ -337,7 +337,7 @@ When adding a new profile that needs secrets:
 
 ```bash
 # Add template section in profile
-cat >> ~/dotfiles/.myservice_profile << 'EOF'
+cat >> ~/.dotfiles/.myservice_profile << 'EOF'
 
 # SECRETS CONFIGURATION
 # Add these to ~/.bash_secrets (never commit to version control):
@@ -356,7 +356,7 @@ EOF
 ```bash
 # 1. Check if symlinked correctly
 ls -la ~/.myservice_profile
-# Should show: ~/.myservice_profile -> /Users/username/dotfiles/.myservice_profile
+# Should show: ~/.myservice_profile -> /Users/username/.dotfiles/.myservice_profile
 
 # 2. Check if .zshrc sources it
 grep "myservice_profile" ~/.zshrc
@@ -386,7 +386,7 @@ exec zsh
 
 # 4. Fix the profile and re-enable
 # See error details in the profile content
-vim ~/dotfiles/.myservice_profile
+vim ~/.dotfiles/.myservice_profile
 
 # 5. Re-enable
 mv ~/.myservice_profile.disabled ~/.myservice_profile
