@@ -365,13 +365,15 @@ Everyday profiles (clouds, containers, Vagrant, Terraform, languages, editors)
 load everywhere. A machine opts in to the rest with tags, all listed in
 [machines/tags](./machines/tags): a tag named after a profile (`bob`,
 `instruqt`, `openai`, `atlasssian`, `perl`, `rust`) loads it, and other tags
-turn on parts of profiles.
+turn on parts of profiles. Agents (`claude`, `codex`, `copilot`, `gemini`,
+`opencode`) and local models (`ollama`, `apple-fm`) are tags too, and
+`deploy-agents.sh` deploys only the tagged agents' config.
 
 | Machine | Opts in to |
 |---|---|
-| `home` (`abuxton-Home-Macbook-Pro`) | `openai`, `octoprint`; AWS default `lv426` |
-| `work` (`abuxton-VC9K654WF7`) | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; Vault Radar git hooks |
-| `work2` (new work Mac) | `mongodb` |
+| `home` (`abuxton-Home-Macbook-Pro`) | `openai`, `octoprint`; agents `claude` (home), `codex`, `copilot`, `gemini`, `opencode`; local models `apple-fm`, `ollama`; AWS default `lv426` |
+| `work` (`abuxton-VC9K654WF7`) | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; agents `claude` (work), `copilot`; Vault Radar git hooks |
+| `work2` (new work Mac) | `mongodb`; agents `claude` (work), `copilot` |
 | `default` (not named) | nothing |
 
 Name a Mac once with `bash setup.sh --machine work`. Until then

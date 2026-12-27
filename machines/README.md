@@ -21,10 +21,24 @@ lists the tag.
 
 | Machine | Hostname | Opts in to |
 |---|---|---|
-| `home` | `abuxton-Home-Macbook-Pro` | `openai`, `octoprint`; AWS default `lv426` |
-| `work` | `abuxton-VC9K654WF7` | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; Vault Radar git hooks |
-| `work2` | new work Mac, not known yet | `mongodb` |
+| `home` | `abuxton-Home-Macbook-Pro` | `openai`, `octoprint`; agents `claude` (home profile), `codex`, `copilot`, `gemini`, `opencode`; local models `apple-fm`, `ollama`; AWS default `lv426` |
+| `work` | `abuxton-VC9K654WF7` | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; agents `claude` (work profile), `copilot`; Vault Radar git hooks |
+| `work2` | new work Mac, not known yet | `mongodb`; agents `claude` (work profile), `copilot` |
 | `default` | anything else | nothing |
+
+## Agents and local models
+
+The agent tags (`claude`, `codex`, `copilot`, `gemini`, `opencode`) and
+local model tags (`ollama`, `apple-fm`) load `~/.<tag>_profile`, and
+`deploy-agents.sh` links only the tagged agents' config: `claude` gets
+`~/.claude` and its oh-my-zsh plugin, `copilot` gets `~/.github`, `opencode`
+gets `~/.opencode`, and `codex` and `gemini` get their plugins. `~/.agents`
+and `~/AGENTS.md` are shared by every agent and always linked.
+
+`DOTFILES_CLAUDE_PROFILE` (`home` or `work`) picks the Claude Code profile:
+items in `agents/claude-profiles/<profile>/` replace the shared items of the
+same name in `agents/.claude/`. See
+[agents/claude-profiles/README.md](../agents/claude-profiles/README.md).
 
 ## Name a machine
 

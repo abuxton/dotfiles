@@ -46,6 +46,11 @@
 #   3. ~/AGENTS.md → agents/AGENTS.md
 #   4. ~/skills-lock.json → agents/skills-lock.json, then `npx skills install`
 #   5. Oh My Zsh AI CLI plugins (claude, codex, gemini)
+#
+# MACHINE TAGS (machines/tags): only tagged agents are deployed. claude →
+#   ~/.claude and its plugin, copilot → ~/.github, opencode → ~/.opencode,
+#   bob → ~/.bob, codex and gemini → their plugins. DOTFILES_CLAUDE_PROFILE
+#   (home/work) lays agents/claude-profiles/<profile>/ over agents/.claude.
 #   6. Validation and summary
 #
 # ============================================================================
@@ -210,35 +215,47 @@ ensure_real_dir() {
     return 0
 }
 
-# Link every repo-managed item of agents/<dir> into ~/<dir>
-merge_link_dir() {
-    local dir="$1"
-    local src_dir="${AGENTS_DIR}/${dir}"
-    local dst_dir="${HOME}/${dir}"
-    local item name
-
-    ensure_real_dir "$dst_dir"
-    shopt -s dotglob nullglob
-    for item in "$src_dir"/*; do
-        name="$(basename "$item")"
-        if is_excluded "$name"; then
-            log_verbose "Skipping device-local item: ${dir}/${name}"
-            continue
-        fi
-        create_symlink "$item" "${dst_dir}/${name}" "${dir}/${name}" || true
-    done
-    shopt -u dotglob nullglob
-}
-
-# List the targets merge_link_dir manages for <dir>
-merge_link_targets() {
-    local dir="$1" item name
+# Print "<name> <source>" for every repo-managed item of agents/<dir>. For
+# .claude, items in agents/claude-profiles/<DOTFILES_CLAUDE_PROFILE>/ replace
+# the shared item of the same name, and add to it.
+merge_items() {
+    local dir="$1" item name overlay=""
+    if [[ "$dir" == ".claude" && -n "${DOTFILES_CLAUDE_PROFILE:-}" ]]; then
+        overlay="${AGENTS_DIR}/claude-profiles/${DOTFILES_CLAUDE_PROFILE}"
+        [[ -d "$overlay" ]] || overlay=""
+    fi
     shopt -s dotglob nullglob
     for item in "${AGENTS_DIR}/${dir}"/*; do
         name="$(basename "$item")"
-        is_excluded "$name" || echo "${dir}/${name}"
+        is_excluded "$name" && continue
+        [[ -n "$overlay" && -e "${overlay}/${name}" ]] && continue
+        printf '%s\t%s\n' "$name" "$item"
     done
+    if [[ -n "$overlay" ]]; then
+        for item in "$overlay"/*; do
+            name="$(basename "$item")"
+            is_excluded "$name" || [[ "$name" == README.md ]] && continue
+            printf '%s\t%s\n' "$name" "$item"
+        done
+    fi
     shopt -u dotglob nullglob
+}
+
+# Link every repo-managed item of agents/<dir> into ~/<dir>
+merge_link_dir() {
+    local dir="$1" name src
+    ensure_real_dir "${HOME}/${dir}"
+    while IFS=$'\t' read -r name src; do
+        create_symlink "$src" "${HOME}/${dir}/${name}" "${dir}/${name}" || true
+    done < <(merge_items "$dir")
+}
+
+# List "<target> ← <source>" for what merge_link_dir manages in <dir>
+merge_link_targets() {
+    local dir="$1" name src
+    while IFS=$'\t' read -r name src; do
+        echo "${HOME}/${dir}/${name} ← ${src}"
+    done < <(merge_items "$dir")
 }
 
 validate_symlink() {
@@ -264,11 +281,11 @@ prune_stale_links() {
     local candidates=()
 
     shopt -s dotglob nullglob
-    for dir in "${MERGE_AGENT_DIRS[@]}"; do
+    for dir in ${MERGE_AGENT_DIRS[@]+"${MERGE_AGENT_DIRS[@]}"}; do
         [[ -d "${HOME}/${dir}" && ! -L "${HOME}/${dir}" ]] && candidates+=("${HOME}/${dir}"/*)
     done
     shopt -u dotglob nullglob
-    for dir in "${LINK_AGENT_DIRS[@]}"; do
+    for dir in ${LINK_AGENT_DIRS[@]+"${LINK_AGENT_DIRS[@]}"}; do
         candidates+=("${HOME}/${dir}")
     done
 
@@ -363,7 +380,7 @@ deploy_ohmyzsh_ai_plugins() {
 
     if [[ "$DRY_RUN" == true ]]; then
         log_verbose "Would sync plugin repo: ${repo_url} -> ${cache_dir}"
-        for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
+        for plugin in ${AI_ZSH_PLUGIN_NAMES[@]+"${AI_ZSH_PLUGIN_NAMES[@]}"}; do
             log_verbose "Would create symlink: ${plugin_root}/${plugin} -> ${cache_dir}/${plugin}"
         done
         return 0
@@ -386,7 +403,7 @@ deploy_ohmyzsh_ai_plugins() {
 
     mkdir -p "$plugin_root"
 
-    for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
+    for plugin in ${AI_ZSH_PLUGIN_NAMES[@]+"${AI_ZSH_PLUGIN_NAMES[@]}"}; do
         source="${cache_dir}/${plugin}"
         target="${plugin_root}/${plugin}"
 
@@ -430,7 +447,7 @@ enable_ohmyzsh_plugins_in_zshrc() {
         return 0
     fi
 
-    for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
+    for plugin in ${AI_ZSH_PLUGIN_NAMES[@]+"${AI_ZSH_PLUGIN_NAMES[@]}"}; do
         if zshrc_has_plugin "$plugin"; then
             log_verbose "~/.zshrc already contains plugin: ${plugin}"
             ZSH_PLUGINS_ENABLE_SKIPPED=$((ZSH_PLUGINS_ENABLE_SKIPPED + 1))
@@ -547,6 +564,50 @@ done
 [[ ${#SKILLS_AGENTS[@]} -eq 0 ]] && SKILLS_AGENTS=("claude-code")
 
 # ============================================================================
+# Machine tags: deploy only the agents this Mac opts in to (machines/tags)
+# ============================================================================
+
+# Agent config dir or plugin → the tag that turns it on
+agent_tag() {
+    case "$1" in
+        .claude|claude) echo claude ;;
+        .github) echo copilot ;;
+        .opencode) echo opencode ;;
+        .bob) echo bob ;;
+        codex) echo codex ;;
+        gemini) echo gemini ;;
+        *) echo "" ;;
+    esac
+}
+if [[ -r "${DOTFILES_DIR}/machines/load.sh" ]]; then
+    # shellcheck source=machines/load.sh
+    . "${DOTFILES_DIR}/machines/load.sh"
+else
+    error "machines/load.sh not found in ${DOTFILES_DIR}"
+    exit 1
+fi
+agent_wanted() {
+    local tag
+    tag="$(agent_tag "$1")"
+    [[ -z "$tag" ]] || dotfiles_has "$tag"
+}
+filter_agents() { # <name>... → the ones this machine wants
+    local item
+    for item in "$@"; do agent_wanted "$item" && echo "$item"; done
+    return 0
+}
+UNTAGGED_AGENTS=()
+for item in ${MERGE_AGENT_DIRS[@]+"${MERGE_AGENT_DIRS[@]}"} ${LINK_AGENT_DIRS[@]+"${LINK_AGENT_DIRS[@]}"} ${AI_ZSH_PLUGIN_NAMES[@]+"${AI_ZSH_PLUGIN_NAMES[@]}"}; do
+    agent_wanted "$item" || UNTAGGED_AGENTS+=("$item")
+done
+# shellcheck disable=SC2207 # names have no spaces
+MERGE_AGENT_DIRS=($(filter_agents ${MERGE_AGENT_DIRS[@]+"${MERGE_AGENT_DIRS[@]}"}))
+# shellcheck disable=SC2207
+LINK_AGENT_DIRS=($(filter_agents ${LINK_AGENT_DIRS[@]+"${LINK_AGENT_DIRS[@]}"}))
+# shellcheck disable=SC2207
+AI_ZSH_PLUGIN_NAMES=($(filter_agents ${AI_ZSH_PLUGIN_NAMES[@]+"${AI_ZSH_PLUGIN_NAMES[@]}"}))
+
+# ============================================================================
 # Validation
 # ============================================================================
 
@@ -563,7 +624,7 @@ if command -v jq >/dev/null 2>&1 && ! jq -e '.skills | type == "object"' "$AGENT
 fi
 
 declare -a PRESENT_MERGE_DIRS=()
-for dir in "${MERGE_AGENT_DIRS[@]}"; do
+for dir in ${MERGE_AGENT_DIRS[@]+"${MERGE_AGENT_DIRS[@]}"}; do
     if [[ -d "$AGENTS_DIR/$dir" ]]; then
         PRESENT_MERGE_DIRS+=("$dir")
     else
@@ -572,7 +633,7 @@ for dir in "${MERGE_AGENT_DIRS[@]}"; do
 done
 
 declare -a PRESENT_LINK_DIRS=()
-for dir in "${LINK_AGENT_DIRS[@]}"; do
+for dir in ${LINK_AGENT_DIRS[@]+"${LINK_AGENT_DIRS[@]}"}; do
     if [[ -d "$AGENTS_DIR/$dir" ]]; then
         PRESENT_LINK_DIRS+=("$dir")
     else
@@ -589,8 +650,8 @@ log "Deployment Plan:"
 log "================="
 echo "  - ${HOME}/${SKILLS_LOCK_FILE} ← ${AGENTS_DIR}/${SKILLS_LOCK_FILE}"
 for dir in ${PRESENT_MERGE_DIRS[@]+"${PRESENT_MERGE_DIRS[@]}"}; do
-    while IFS= read -r rel; do
-        echo "  - ${HOME}/${rel} ← ${AGENTS_DIR}/${rel}"
+    while IFS= read -r line; do
+        echo "  - ${line}"
     done < <(merge_link_targets "$dir")
 done
 for dir in ${PRESENT_LINK_DIRS[@]+"${PRESENT_LINK_DIRS[@]}"}; do
@@ -608,7 +669,14 @@ else
     echo "  • cd ~ && npx skills install (agents: ${SKILLS_AGENTS[*]})"
     echo "      → ~/.agents/skills/, linked into ~/.claude/skills/"
 fi
-echo "  • ~/.oh-my-zsh/custom/plugins/{claude,codex,gemini}/ from ${AI_ZSH_PLUGIN_REPO_URL}"
+_tags="$(echo ${DOTFILES_TAGS:-})"  # unquoted: squeeze spaces
+echo "  • machine: ${DOTFILES_MACHINE_NAME} (tags: ${_tags:-none}; Claude profile: ${DOTFILES_CLAUDE_PROFILE:-none})"
+if [[ ${#UNTAGGED_AGENTS[@]} -gt 0 ]]; then
+    echo "  • not deployed (no tag): ${UNTAGGED_AGENTS[*]}"
+fi
+if [[ ${#AI_ZSH_PLUGIN_NAMES[@]} -gt 0 ]]; then
+    echo "  • ~/.oh-my-zsh/custom/plugins/{$(IFS=,; echo "${AI_ZSH_PLUGIN_NAMES[*]}")}/ from ${AI_ZSH_PLUGIN_REPO_URL}"
+fi
 if [[ "$ENABLE_ZSH_PLUGINS" == true ]]; then
     echo "  • ~/.zshrc plugins array updated for: ${AI_ZSH_PLUGIN_NAMES[*]}"
 fi
@@ -690,7 +758,7 @@ if [[ "$DRY_RUN" != true ]]; then
     fi
 
     if [[ -d "${HOME}/.oh-my-zsh" ]]; then
-        for plugin in "${AI_ZSH_PLUGIN_NAMES[@]}"; do
+        for plugin in ${AI_ZSH_PLUGIN_NAMES[@]+"${AI_ZSH_PLUGIN_NAMES[@]}"}; do
             target="${OH_MY_ZSH_CUSTOM_PLUGINS_DIR}/${plugin}"
             if [[ -e "$target" || -L "$target" ]]; then
                 validate_symlink "$target" "oh-my-zsh plugin: ${plugin}" || true

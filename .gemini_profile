@@ -1,0 +1,24 @@
+# ~/.gemini_profile - Gemini CLI and the Nano Banana image extension.
+# Loads with the gemini tag. The key comes from GOOGLE_API_KEY in
+# ~/Dropbox/profile/google/.env when that file exists.
+#
+#   nanobanana_install   install the extension (gemini extensions install …)
+#
+# Requires: gemini (brew install gemini-cli)
+_gemini_env=~/Dropbox/profile/google/.env
+if [ -z "${GEMINI_API_KEY:-}" ] && [ -r "$_gemini_env" ]; then
+	_gemini_key="$(sed -n 's/^GOOGLE_API_KEY=//p' "$_gemini_env" | tail -n 1 | tr -d '"'"'"'\r')"
+	if [ -n "$_gemini_key" ]; then
+		export GEMINI_API_KEY="$_gemini_key"
+	fi
+	unset _gemini_key
+fi
+unset _gemini_env
+# Nano Banana reads NANOBANANA_API_KEY; images go to ./nanobanana-output/
+if [ -n "${GEMINI_API_KEY:-}" ] && [ -z "${NANOBANANA_API_KEY:-}" ]; then
+	export NANOBANANA_API_KEY="$GEMINI_API_KEY"
+fi
+command -v gemini >/dev/null 2>&1 || return 0
+nanobanana_install() {
+	gemini extensions install https://github.com/gemini-cli-extensions/nanobanana
+}

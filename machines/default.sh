@@ -8,3 +8,4 @@
 DOTFILES_TAGS=""
 DOTFILES_SKIP=""
 DOTFILES_AWS_PROFILE=""   # AWS_PROFILE default (.aws_profile); empty: the CLI's [default]
+DOTFILES_CLAUDE_PROFILE="" # home or work: agents/claude-profiles/<name>/ over agents/.claude

@@ -62,14 +62,16 @@ dotfiles_has() {
 }
 
 # Profiles that load only on a machine with a tag of the same name.
-DOTFILES_OPTIN_PROFILES="bob instruqt openai atlasssian perl rust"
+# Agents and local models are opt-in too: a Mac gets only the ones it uses.
+DOTFILES_OPTIN_PROFILES="bob instruqt openai atlasssian perl rust claude codex copilot gemini opencode ollama apple-fm"
 
 # Every profile, in load order (language managers, cloud CLIs, then the rest).
 # "zsh:" marks profiles bash does not load. Profiles that don't exist are left out.
 dotfiles_profiles() {
 	local entry name file
 	for entry in brew zsh:python ruby go rust zsh:node zsh:perl aws azure gcloud \
-		docker kubernetes vault terraform openai claude instruqt bob vscode \
+		docker kubernetes vault terraform openai claude codex copilot gemini \
+		opencode ollama apple-fm instruqt bob vscode \
 		atlasssian hashicorp rancher vagrant github untl; do
 		name=${entry#zsh:}
 		if [ "$name" != "$entry" ] && [ -z "${ZSH_VERSION:-}" ]; then

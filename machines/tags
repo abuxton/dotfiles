@@ -10,6 +10,17 @@ atlasssian      work Jira token and jira helpers (.atlasssian_profile)
 perl            local::lib paths (.perl_profile)
 rust            cargo PATH (.rust_profile)
 #
+# Agents (the tag loads ~/.<tag>_profile; deploy-agents.sh links its config)
+claude          Claude Code completion (.claude_profile), ~/.claude config and plugin
+codex           Codex CLI completion (.codex_profile) and the oh-my-zsh codex plugin
+copilot         Copilot CLI aliases (.copilot_profile) and ~/.github instructions
+gemini          Gemini CLI key and Nano Banana (.gemini_profile), oh-my-zsh gemini plugin
+opencode        OpenCode completion (.opencode_profile) and ~/.opencode config
+#
+# Local models
+ollama          Ollama host and aliases (.ollama_profile)
+apple-fm        Apple Foundation Models through apfel (.apple-fm_profile)
+#
 # Parts of profiles
 consul          Consul Enterprise path, consul-ent alias and completion (.hashicorp_profile)
 nomad           nomad completion (.hashicorp_profile) and the oh-my-zsh nomad plugin

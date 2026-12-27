@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apfel on-device AI configuration
+# Apple Foundation Models (on-device) through apfel. Loads with the apple-fm tag.
 # https://apfel.franzai.com/#oneliners
 #
 # Requires: apfel (brew install apfel)

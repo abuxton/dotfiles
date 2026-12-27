@@ -90,6 +90,12 @@ tech: deploy-agents.sh, skills-lock.json, OpenSpec, llms.txt
 files: [agents/**, deploy-agents.sh, llms.txt, .opencode/**, .github/prompts/**, .skillshub/**, openspec/**, AGENTS.md, CLAUDE.md, PLAN.md, copilot-instructions.md]
 needs: [setup]
 - [x] Install global skills from the skills lock {#agents-skills}
+- [x] Deploy only the agents and local models each Mac uses, with home and work Claude profiles {#agents-tags}
+  tech: machines/tags, deploy-agents.sh, agents/claude-profiles/, tests/test-deploy-agents-tags.sh, openspec/changes/add-agent-tags
+  by: claude
+- [ ] Fill in the work Claude profile (settings.json, plugins, MCP servers) {#agents-claude-work}
+  tech: agents/claude-profiles/work/
+  from: agent
   tech: deploy-agents.sh, agents/skills-lock.json (c47b613)
 - [x] Publish an llms.txt run index for agents {#agents-llms}
   tech: llms.txt (af6cfd4)
@@ -138,3 +144,4 @@ links: [bootstrap, setup, shell, profiles]
 - 2026-12-23: agents/.claude/CLAUDE.md, agents/AGENTS.md and agents/.github/copilot-instructions.md carry the same working practice (Claude, agent-neutral and Copilot wording). A change to one is made to the other two in the same commit. The Copilot file writes the rules out in full rather than pointing at ~/AGENTS.md.
 - 2026-12-27: per-machine config lives in machines/ (a task under shell, not a new component: it is the shell's loading rules). A machine is named once in ~/.config/dotfiles/machine (or $DOTFILES_MACHINE, else a machines/hosts hostname pattern, else default) instead of matching the hostname in .zshrc and .bash_profile. machines/<name>.sh sets DOTFILES_SKIP (whole profiles) and DOTFILES_TAGS (parts of profiles, via dotfiles_has). machines/<name>.gitconfig is included by .gitconfig for machine-only git settings and identity. Machines: home (this Mac) and work (new work Mac: no bob, instruqt, openai, consul, nomad or Vault Radar). Paths use $HOME so the username can differ.
 - 2026-12-27 (grilling session): three machines. home (this Mac) and work2 (new work Mac) get no Bob, Instruqt, Vault Radar, Nomad or Consul; work (abuxton-VC9K654WF7) gets them. default is minimal and machines opt in by tag: a tag named after a profile loads it (bob, instruqt, openai, atlasssian, perl, rust); other tags switch parts of profiles. Tags are listed in machines/tags. lv426 is the home AWS default (DOTFILES_AWS_PROFILE). hashiqube, tfx install and hashicorp_ipv6_disable removed; ipv6 is a general .osx command.
+- 2026-12-27 (agent tags): agents and local models are opt-in tags (claude, codex, copilot, gemini, opencode, ollama, apple-fm); deploy-agents.sh deploys only tagged agents. Claude has home and work profiles as overlays in agents/claude-profiles/<profile>/ on top of agents/.claude, chosen by DOTFILES_CLAUDE_PROFILE. One profile per Mac, so ~/.claude stays the config dir (no CLAUDE_CONFIG_DIR). codex is separate from the openai (personal key) tag.

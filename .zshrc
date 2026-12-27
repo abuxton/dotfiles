@@ -136,12 +136,13 @@ plugins=(
     vscode
     z
     #claude  # completion now comes from ~/.claude_profile (built from `claude --help`)
-    #codex
-    gemini  # no oh-my-zsh plugin exists yet; re-enable when one is added under custom/plugins
+    #codex   # completion now comes from ~/.codex_profile (`codex completion zsh`)
+    gemini   # custom plugin, linked by deploy-agents.sh
 )
 # Plugins for tagged tools only (machines/tags)
 dotfiles_has nomad || plugins=(${plugins:#nomad})
 dotfiles_has mongodb || plugins=(${plugins:#(mongo-atlas|mongocli)})
+{ dotfiles_has gemini && [ -d "$ZSH/custom/plugins/gemini" ]; } || plugins=(${plugins:#gemini})
 export ZSH_PLUGINS=$plugins
 fpath=(~/.zsh.d/ $fpath)
 source $ZSH/oh-my-zsh.sh
