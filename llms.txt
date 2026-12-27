@@ -7,7 +7,7 @@ The checkout lives at `~/.dotfiles`. Run every command from there.
 Run order:
 
 1. `bash bootstrap.sh`: installs Xcode Command Line Tools if missing, runs `git pull`, installs Oh My Zsh, and rsyncs repository files into `$HOME`. It overwrites home-directory copies.
-2. `bash setup.sh`: creates backup-safe symlinks, function modules and `~/.bash_secrets`, offers Homebrew, configures Touch ID for sudo, then validates.
+2. `bash setup.sh`: names the machine (`--machine NAME`, see machines/README.md), creates backup-safe symlinks, function modules and `~/.bash_secrets`, offers Homebrew, configures Touch ID for sudo, then validates.
 3. `bash deploy-agents.sh`: links agent configuration into `~/.claude`, `~/.agents` and `~/.github`, and restores global skills from `agents/skills-lock.json`. Needs Node.js 22.20+.
 4. `./validate-dotfiles.sh`: checks symlinks, profiles and permissions.
 
@@ -27,7 +27,7 @@ Rules for agents:
 
 - [README](https://github.com/abuxton/dotfiles/blob/main/README.md): Quick Start, every script's options, Strap integration, troubleshooting
 - [bootstrap.sh](https://github.com/abuxton/dotfiles/blob/main/bootstrap.sh): Step 1. `--dry-run`, `--force`/`-f`, `--skip-npm`
-- [setup.sh](https://github.com/abuxton/dotfiles/blob/main/setup.sh): Step 2. `--dry-run`, `--skip-brew`
+- [setup.sh](https://github.com/abuxton/dotfiles/blob/main/setup.sh): Step 2. `--dry-run`, `--skip-brew`, `--machine NAME`
 - [deploy-agents.sh](https://github.com/abuxton/dotfiles/blob/main/deploy-agents.sh): Step 3. `--dry-run`, `--force`/`-f`, `--skip-skills`, `--skills-agent NAME`, `--enable-zsh-plugins`, `--verbose`
 - [validate-dotfiles.sh](https://github.com/abuxton/dotfiles/blob/main/validate-dotfiles.sh): Validation. Safe to run at any time
 - [script/setup](https://github.com/abuxton/dotfiles/blob/main/script/setup): Strap adapter that runs steps 1 to 3. `--dry-run`, `--do-nothing`

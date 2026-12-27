@@ -7,16 +7,17 @@
 #   - No access keys are exported from this file. The CLI reads its own
 #     profiles and caches the temporary role session in ~/.aws/cli/cache.
 #
-# Override the working profile in ~/.extras or ~/.bash_secrets:
-#   export AWS_WORK_PROFILE=my-role-profile
+# The default profile is per machine: DOTFILES_AWS_PROFILE in
+# machines/<name>.sh (lv426 on home; unset elsewhere, so the CLI uses
+# [default]). An AWS_PROFILE already set, e.g. in ~/.bash_secrets, wins.
 
 export AWS_DEFAULT_REGION=eu-west-2
-: "${AWS_WORK_PROFILE:=lv426}"
-export AWS_WORK_PROFILE
 
-# Default every shell to the assumed role, so a bare `aws` call never falls
-# through to the [default] profile.
-export AWS_PROFILE="${AWS_PROFILE:-$AWS_WORK_PROFILE}"
+# Default every shell to this machine's assumed role, so a bare `aws` call
+# doesn't fall through to the [default] profile where a role is configured.
+if [ -n "${DOTFILES_AWS_PROFILE:-}" ]; then
+	export AWS_PROFILE="${AWS_PROFILE:-$DOTFILES_AWS_PROFILE}"
+fi
 
 # Show who the current credentials belong to. Warns when they are root.
 aws_whoami() {
@@ -25,7 +26,7 @@ aws_whoami() {
 	echo "AWS_PROFILE=${AWS_PROFILE:-<unset>}  region=${AWS_REGION:-$AWS_DEFAULT_REGION}"
 	echo "$arn"
 	case "$arn" in
-		*:root) echo "⚠ These are ROOT credentials. Use the console only; switch with: aws_use ${AWS_WORK_PROFILE}" >&2 ;;
+		*:root) echo "⚠ These are ROOT credentials. Use the console only; switch with: aws_use ${DOTFILES_AWS_PROFILE:-<role-profile>}" >&2 ;;
 	esac
 }
 

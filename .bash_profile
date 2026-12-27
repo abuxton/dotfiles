@@ -22,27 +22,20 @@ unset func_file;
 # Load secrets file (environment variables, credentials)
 [ -r "$HOME/.bash_secrets" ] && [ -f "$HOME/.bash_secrets" ] && source "$HOME/.bash_secrets";
 
-# Per-host opt-outs: profiles listed here are not loaded on that machine.
-# Match on the short hostname (zsh $HOST / bash $HOSTNAME); space-separated names.
-case "${HOST:-$HOSTNAME}" in
-  abuxton-Home-Macbook-Pro*) _skip_profiles=" bob " ;;  # primary Mac: no IBM Bob
-  *) _skip_profiles=" " ;;
-esac
-_skip_profile() { local n="${1##*/.}"; n="${n%_profile}"; [[ "$_skip_profiles" == *" $n "* ]]; }
-
-# Load context-specific profile files (bash-compatible only)
-# Note: Some profiles are zsh-specific (.uv_profile, etc.) and are skipped
-# Shell-compatible profiles (these work in both bash and zsh):
-for profile in ~/.{brew,ruby,go,rust,aws,azure,gcloud,docker,kubernetes,vault,terraform,bob,openai,claude,instruqt,vscode,atlasssian,hashicorp,rancher,vagrant,github,untl}_profile; do
-  _skip_profile "$profile" && continue
-  [ -r "$profile" ] && [ -f "$profile" ] && source "$profile" 2>/dev/null;
-done
-unset profile _skip_profiles
-unset -f _skip_profile
-
-# Source python profile if available and bash-compatible
-[ -r "$HOME/.python_profile" ] && [ -f "$HOME/.python_profile" ] && \
-  grep -q "autoload\|compdef\|typeset -" "$HOME/.python_profile" || source "$HOME/.python_profile"
+# Machine settings and profiles for this Mac (machines/load.sh). The profile
+# list and per-machine skips live there; zsh-only profiles (python, node,
+# perl) are left out under bash. Profile stderr is hidden, as before.
+# The repo is always ~/.dotfiles; DOTFILES_DIR overrides it (tests).
+DOTFILES_DIR=${DOTFILES_DIR:-$HOME/.dotfiles}
+if [ -r "$DOTFILES_DIR/machines/load.sh" ]; then
+  source "$DOTFILES_DIR/machines/load.sh"
+  for profile in $(dotfiles_profiles); do
+    source "$profile" 2>/dev/null
+  done
+  unset profile
+else
+  echo "⚠ dotfiles: $DOTFILES_DIR/machines/load.sh not found; set DOTFILES_DIR to the repo. No profiles loaded." >&2
+fi
 
 # Case-insensitive globbing (used in pathname expansion)
 shopt -s nocaseglob;
@@ -87,6 +80,6 @@ complete -o "nospace" -W "Contacts Calendar Dock Finder Mail Safari iTunes Syste
 # Add `~/.rd/bin` to the `$PATH` if not already present
 if ! echo $PATH | grep -q ".rd/bin"; then
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="/Users/abuxton/.rd/bin:$PATH"
+export PATH="$HOME/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
 fi;

@@ -13,7 +13,8 @@
 #   brew_add_to_brewfile <package>    # Add package to Brewfile
 #   brew_remove_from_brewfile <pkg>   # Remove package from Brewfile
 #
-# The Brewfile is sourced from: ~/dotfiles/Brewfile (or specify via BREWFILE env var)
+# The Brewfile is read from $BREW_HOME/Brewfile.<machine> or $BREW_HOME/Brewfile (default
+# ~/.homebrew; it is not in this repo), or from $BREWFILE
 #
 # This script follows POSIX shell conventions for compatibility with both Bash and ZSH.
 #
@@ -25,8 +26,16 @@ set -euo pipefail
 # ============================================================================
 
 : "${BREW_HOME:=$HOME/.homebrew}"
+# Brewfile.<machine> (machines/, see setup.sh --machine) wins over Brewfile.
+if [ -z "${BREWFILE:-}" ]; then
+  _machine="$(cat "$HOME/.config/dotfiles/machine" 2>/dev/null || true)"
+  if [ -n "$_machine" ] && [ -f "$BREW_HOME/Brewfile.$_machine" ]; then
+    BREWFILE="$BREW_HOME/Brewfile.$_machine"
+  fi
+  unset _machine
+fi
 : "${BREWFILE:=$BREW_HOME/Brewfile}"
-: "${BREW_REPO_URL:=https://github.com/$(whoami)/homebrew-brewfile}"
+: "${BREW_REPO_URL:=https://github.com/$(git config --get github.user 2>/dev/null || whoami)/homebrew-brewfile}"
 : "${BREW_LOG_DIR:=$BREW_HOME/log}"
 : "${BREW_LOG:=$BREW_LOG_DIR/brew.log}"
 : "${DRY_RUN:=false}"

@@ -1,0 +1,68 @@
+# machines
+
+Per-machine settings: which profiles, and which parts of profiles, load on
+each Mac. `.zshrc` and `.bash_profile` source `load.sh` from the repo
+(`~/.dotfiles`, or `$DOTFILES_DIR`); nothing here is copied into `$HOME`.
+
+Everyday profiles (clouds, containers, Vagrant, Terraform, languages, editors)
+load on every Mac. Everything else is opt-in: a Mac gets it only if its file
+lists the tag.
+
+| File | Purpose |
+|---|---|
+| `load.sh` | Works out the machine name, loads its settings, defines `dotfiles_profiles`, `dotfiles_has`, `dotfiles_machine` and `dotfiles_unknown_tags` |
+| `default.sh` | What every machine starts from: everyday profiles, no tags |
+| `<name>.sh` | One machine: `DOTFILES_TAGS` (what it opts in to), `DOTFILES_SKIP` (everyday profiles it drops), and values such as `DOTFILES_AWS_PROFILE` |
+| `<name>.gitconfig` | Machine-only git settings, included last by `.gitconfig` |
+| `tags` | Every tag and what it turns on |
+| `hosts` | Hostname patterns for machines that have not been named yet |
+
+## Machines
+
+| Machine | Hostname | Opts in to |
+|---|---|---|
+| `home` | `abuxton-Home-Macbook-Pro` | `openai`, `octoprint`; AWS default `lv426` |
+| `work` | `abuxton-VC9K654WF7` | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; Vault Radar git hooks |
+| `work2` | new work Mac, not known yet | `mongodb` |
+| `default` | anything else | nothing |
+
+## Name a machine
+
+```sh
+bash ~/.dotfiles/setup.sh --machine work
+```
+
+This writes `work` to `~/.config/dotfiles/machine` and links
+`~/.config/dotfiles/machine.gitconfig` to `machines/work.gitconfig`. Without
+`--machine`, `setup.sh` uses `machines/hosts` and saves the name it finds.
+Run `dotfiles_machine` in a shell to see the result. For one shell only:
+`DOTFILES_MACHINE=work zsh`.
+
+## Tags
+
+A tag named after an opt-in profile (`bob`, `instruqt`, `openai`,
+`atlasssian`, `perl`, `rust`) loads `~/.<tag>_profile`. Other tags turn on
+parts of profiles, which test them:
+
+```sh
+# .hashicorp_profile
+if dotfiles_has consul; then
+	alias consul-ent=...
+fi
+```
+
+To add a tag: list it in `tags` with one line on what it does, wrap the part
+in `dotfiles_has`, and add it to the machines that should have it:
+`DOTFILES_TAGS="$DOTFILES_TAGS consul"`. `dotfiles_machine` and
+`tests/test-machine-profiles.sh` report tags missing from `tags`, so a typo
+doesn't fail silently.
+
+To make another profile opt-in, add its name to `DOTFILES_OPTIN_PROFILES` in
+`load.sh` and to `tags`. To drop an everyday profile on one Mac, add it to
+that Mac's `DOTFILES_SKIP`.
+
+## Add a machine
+
+Copy `work2.sh` (and `work2.gitconfig`) to `<name>.sh`, set its tags, add its
+hostname to `hosts` if you know it, and run `setup.sh --machine <name>` on
+that Mac. Names use letters, digits, `-` and `_`.

@@ -1,0 +1,5 @@
+# Fallback when a machine has not been named with: setup.sh --machine NAME
+# "<hostname pattern> <machine name>"; the first match wins. Patterns are
+# shell globs matched against the short hostname (zsh $HOST, bash $HOSTNAME).
+abuxton-Home-Macbook-Pro*  home
+abuxton-VC9K654WF7*        work

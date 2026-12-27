@@ -315,7 +315,7 @@ If a language manager isn't available:
 ```bash
 # Check if profile is symlinked
 ls -la ~/.python_profile
-# Should show: ~/.python_profile -> /Users/username/dotfiles/.python_profile
+# Should show: ~/.python_profile -> /Users/username/.dotfiles/.python_profile
 
 # Try sourcing profile directly
 source ~/.python_profile

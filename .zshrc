@@ -86,6 +86,17 @@ HIST_STAMPS="dd/mm/yyyy"
 # Would you like to use another custom folder than $ZSH/custom?
 # ZSH_CUSTOM=/path/to/new-custom-folder
 
+# Machine settings (machines/load.sh): which profiles and profile parts load
+# on this Mac. Loaded before the plugin list so plugins can follow the tags.
+# The repo is always ~/.dotfiles; DOTFILES_DIR overrides it (tests).
+DOTFILES_DIR=${DOTFILES_DIR:-$HOME/.dotfiles}
+if [ -r "$DOTFILES_DIR/machines/load.sh" ]; then
+  source "$DOTFILES_DIR/machines/load.sh"
+else
+  echo "⚠ dotfiles: $DOTFILES_DIR/machines/load.sh not found; set DOTFILES_DIR to the repo. No profiles loaded." >&2
+  dotfiles_has() { return 1; }
+fi
+
 # Which plugins would you like to load?
 # Standard plugins can be found in ~/.oh-my-zsh/plugins/*
 # Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
@@ -128,6 +139,9 @@ plugins=(
     #codex
     gemini  # no oh-my-zsh plugin exists yet; re-enable when one is added under custom/plugins
 )
+# Plugins for tagged tools only (machines/tags)
+dotfiles_has nomad || plugins=(${plugins:#nomad})
+dotfiles_has mongodb || plugins=(${plugins:#(mongo-atlas|mongocli)})
 export ZSH_PLUGINS=$plugins
 fpath=(~/.zsh.d/ $fpath)
 source $ZSH/oh-my-zsh.sh
@@ -175,35 +189,14 @@ unset func_file;
 # Load secrets file (environment variables, credentials)
 [ -r "$HOME/.bash_secrets" ] && [ -f "$HOME/.bash_secrets" ] && source "$HOME/.bash_secrets";
 
-# Per-host opt-outs: profiles listed here are not loaded on that machine.
-# Match on the short hostname (zsh $HOST / bash $HOSTNAME); space-separated names.
-case "${HOST:-$HOSTNAME}" in
-  abuxton-Home-Macbook-Pro*) _skip_profiles=" bob " ;;  # primary Mac: no IBM Bob
-  *) _skip_profiles=" " ;;
-esac
-_skip_profile() { local n="${1##*/.}"; n="${n%_profile}"; [[ "$_skip_profiles" == *" $n "* ]]; }
-
-# Load context-specific profile files (in explicit order)
-# These files configure language managers, cloud CLIs, and development tools
-# Profile sourcing order:
-#   0. Homebrew first, so language-manager shims (pyenv, rbenv) prepended later win over brew binaries
-#   1. Language managers (python, ruby, go, rust) - need to be available before tools
-#   2. Cloud platform CLIs (aws, azure, gcloud)
-#   3. DevOps/container tools (docker, kubernetes, rancher, vagrant)
-#   4. Package managers (node/npm)
-#   5. Development platforms (openai, claude, instruqt, vscode)
-for profile in ~/.{brew,python,ruby,go,rust,node,perl,aws,azure,gcloud,docker,kubernetes,vault,terraform}_profile; do
-  [ -r "$profile" ] && [ -f "$profile" ] && source "$profile";
-done
-unset profile
-
-# Load additional optional profiles (these are supplementary, failures won't break setup)
-for optional_profile in ~/.{openai,claude,instruqt,bob,vscode,atlasssian,hashicorp,rancher,vagrant,github,untl}_profile; do
-  _skip_profile "$optional_profile" && continue
-  [ -r "$optional_profile" ] && [ -f "$optional_profile" ] && source "$optional_profile";
-done
-unset optional_profile _skip_profiles
-unset -f _skip_profile
+# Profiles for this machine, in load order. The list and the per-machine
+# skips live in machines/load.sh (dotfiles_profiles); see machines/README.md.
+if (( $+functions[dotfiles_profiles] )); then
+  for profile in $(dotfiles_profiles); do
+    source "$profile"
+  done
+  unset profile
+fi
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
@@ -251,5 +244,5 @@ fi
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="/Users/abuxton/.rd/bin:$PATH"
+export PATH="$HOME/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)

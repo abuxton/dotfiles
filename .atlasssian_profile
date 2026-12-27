@@ -1,6 +1,6 @@
 #
 
-export JIRA_API_TOKEN=$(cat ~/Dropbox/profile/atlassian/jira_api_token.txt)
+[ -r ~/Dropbox/profile/atlassian/jira_api_token.txt ] && export JIRA_API_TOKEN="$(cat ~/Dropbox/profile/atlassian/jira_api_token.txt)"
 
 
 

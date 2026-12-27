@@ -184,11 +184,13 @@
 
 set -e  # Exit on error
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# pwd -P: run via a symlink such as ~/src/dotfiles, links still point at ~/.dotfiles
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 BACKUP_DIR="$HOME/.dotfiles.backup"
 TIMESTAMP=$(date +%s)
 DRY_RUN=false
 SKIP_BREW=false
+MACHINE=""
 
 # Color output for clarity
 GREEN='\033[0;32m'
@@ -227,6 +229,9 @@ USAGE:
 OPTIONS:
   --dry-run                       Show what would be done without making changes
   --skip-brew                     Skip Homebrew management when Strap owns it
+  --machine NAME                  Name this Mac (machines/NAME.sh): which
+                                  profiles and git settings it gets. Without
+                                  it, the saved name or machines/hosts is used
   --help                          Display this help message
 
 WHAT THE SCRIPT DOES:
@@ -251,6 +256,9 @@ EXAMPLES:
   # Preview changes
   bash setup.sh --dry-run
 
+  # Set up a work Mac
+  bash setup.sh --machine work
+
   # Get help
   bash setup.sh --help
 
@@ -269,6 +277,14 @@ parse_args() {
       --skip-brew)
         SKIP_BREW=true
         shift
+        ;;
+      --machine)
+        if [ $# -lt 2 ] || [ -z "$2" ]; then
+          log_error "--machine needs a name (see machines/)"
+          exit 1
+        fi
+        MACHINE="$2"
+        shift 2
         ;;
       --help)
         show_help
@@ -384,6 +400,47 @@ create_symlink() {
   fi
 }
 
+# Name this machine and link its git settings (see machines/README.md).
+# The name comes from --machine, else the saved name, else machines/hosts.
+setup_machine() {
+  local conf="$HOME/.config/dotfiles" name="$MACHINE" from="--machine" saved=""
+  [ -r "$conf/machine" ] && saved="$(head -n 1 "$conf/machine")"
+  if [ -z "$name" ] && [ -n "$saved" ]; then
+    name="$saved" from="$conf/machine"
+  fi
+  if [ -z "$name" ]; then
+    name="$(env -u DOTFILES_MACHINE HOME="$HOME" DOTFILES_DIR="$DOTFILES_DIR" \
+      bash -c '. "$DOTFILES_DIR/machines/load.sh" 2>/dev/null; echo "$DOTFILES_MACHINE_NAME"')"
+    from="machines/hosts"
+  fi
+  case "$name" in
+    ''|*[!A-Za-z0-9_-]*)
+      log_error "Invalid machine name '$name' (letters, digits, - and _ only)"
+      return 1 ;;
+  esac
+  if [ ! -f "$DOTFILES_DIR/machines/$name.sh" ]; then
+    log_error "No machines/$name.sh. Machines: $(cd "$DOTFILES_DIR/machines" && ls ./*.sh | sed 's|^\./||; s|\.sh$||' | grep -v '^load$' | tr '\n' ' ')"
+    return 1
+  fi
+  log_info "Machine: $name (from $from)"
+
+  if [ "$name" != "$saved" ]; then
+    if [ "$DRY_RUN" = false ]; then
+      mkdir -p "$conf"
+      printf '%s\n' "$name" > "$conf/machine"
+    fi
+    log_info "Saved machine name to $conf/machine"
+  fi
+
+  if [ -f "$DOTFILES_DIR/machines/$name.gitconfig" ]; then
+    [ "$DRY_RUN" = false ] && mkdir -p "$conf"
+    create_symlink "$DOTFILES_DIR/machines/$name.gitconfig" "$conf/machine.gitconfig"
+  elif [ -L "$conf/machine.gitconfig" ]; then
+    [ "$DRY_RUN" = false ] && rm "$conf/machine.gitconfig"
+    log_info "Removed $conf/machine.gitconfig (no machines/$name.gitconfig)"
+  fi
+}
+
 # Main setup
 main() {
   parse_args "$@"
@@ -457,6 +514,12 @@ main() {
   log_success "Symlinks created"
   echo ""
 
+  # Step 3a: Name this machine (profiles and git settings it gets)
+  log_info "Setting up machine settings..."
+  setup_machine || exit 1
+  log_success "Machine settings ready"
+  echo ""
+
   # Step 3b: Create convenience symlinks
   log_info "Creating convenience symlinks..."
 
@@ -467,8 +530,8 @@ main() {
   # (see link_ssh_dir for why the directory itself is never a symlink)
   if [ -d "$DOTFILES_DIR/.ssh"  ]; then
     link_ssh_dir "$DOTFILES_DIR/.ssh"
-  elif [ -d "/Users/$(whoami)/Dropbox/profile/dotfiles/ssh" ]; then
-    link_ssh_dir "/Users/$(whoami)/Dropbox/profile/dotfiles/ssh"
+  elif [ -d "$HOME/Dropbox/profile/dotfiles/ssh" ]; then
+    link_ssh_dir "$HOME/Dropbox/profile/dotfiles/ssh"
 		log_info "Linked ~/.ssh entries from Dropbox profile (fallback)"
   else
     log_warn ".ssh directory not found in dotfiles - skipping symlink"

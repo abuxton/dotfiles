@@ -132,6 +132,80 @@ firewall() {
 	return 0
 }
 
+# IPv6 on macOS network services (all services, or one with --service).
+#   ipv6 [status] [--service NAME]   show each service's IPv6 setting
+#   ipv6 on|off [--service NAME]     Automatic (the macOS default) or Off; needs sudo
+ipv6() {
+	local cmd="${1:-status}" service="" svc out state setflag="" want="" rc=0
+	case "$cmd" in
+		help|-h|--help)
+			printf '%s\n' \
+				'Usage: ipv6 [status | on | off] [--service NAME]' \
+				'' \
+				'  status          Show the IPv6 setting of each network service (default)' \
+				'  on              Set IPv6 to Automatic (the macOS default); needs sudo' \
+				'  off             Turn IPv6 off; needs sudo' \
+				'  --service NAME  Only this network service (default: all of them)'
+			return 0 ;;
+		status|on|off) [ "$#" -gt 0 ] && shift ;;
+		--service) cmd=status ;;
+		*) printf 'ipv6: unknown command: %s (see ipv6 help)\n' "$cmd" >&2; return 2 ;;
+	esac
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+			--service)
+				if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+					printf 'ipv6: --service needs a network service name\n' >&2
+					return 2
+				fi
+				service=$2
+				shift 2 ;;
+			*) printf 'ipv6: unknown option: %s\n' "$1" >&2; return 2 ;;
+		esac
+	done
+
+	if [ -n "$service" ]; then
+		out=$service
+	elif ! out="$(networksetup -listallnetworkservices)"; then
+		printf 'ipv6: could not list network services\n' >&2
+		return 1
+	else
+		# First line is a note; a leading * marks a disabled service
+		out="$(printf '%s\n' "$out" | tail -n +2 | sed 's/^\*//')"
+	fi
+	if [ -z "$out" ]; then
+		printf 'ipv6: no network services found\n' >&2
+		return 1
+	fi
+
+	case "$cmd" in
+		on) setflag=-setv6automatic want=Automatic ;;
+		off) setflag=-setv6off want=Off ;;
+	esac
+	while IFS= read -r svc; do
+		[ -n "$svc" ] || continue
+		if [ -n "${setflag:-}" ] && ! \sudo networksetup "$setflag" "$svc" >/dev/null; then
+			printf 'ipv6: failed to turn IPv6 %s on %s\n' "$cmd" "$svc" >&2
+			rc=1
+			continue
+		fi
+		state="$(networksetup -getinfo "$svc" 2>/dev/null | sed -n 's/^IPv6: //p')"
+		if [ -z "$state" ]; then
+			printf 'ipv6: could not read %s\n' "$svc" >&2
+			rc=1
+			continue
+		fi
+		printf '%-24s %s\n' "$svc:" "$state"
+		if [ -n "${want:-}" ] && [ "$state" != "$want" ]; then
+			printf 'ipv6: %s is %s, not %s\n' "$svc" "$state" "$want" >&2
+			rc=1
+		fi
+	done <<EOF
+$out
+EOF
+	return "$rc"
+}
+
 # Configure DNS on one macOS network service.
 dns() {
 	local service="Wi-Fi" action="" filter="" backup_dir backup hash snapshot temp line answer has_backup=0

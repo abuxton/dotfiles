@@ -1,3 +1,9 @@
+# Google Cloud SDK from Homebrew (moved from .brew_profile so skipping gcloud skips it)
+if [ -r "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc" ]; then
+	source "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc"
+	source "$(brew --prefix)/share/google-cloud-sdk/completion.zsh.inc"
+fi
+
 export GOOGLE_APPLICATION_CREDENTIALS=~/.config/gcloud/application_default_credentials.json
 #export GOOGLE_CREDENTIALS=$(cat ${GOOGLE_APPLICATION_CREDENTIALS} | tr -s '\n' ' ')
 alias glcoud_credentials_helper="echo # cat $GOOGLE_APPLICATION_CREDENTIALS| tr -s '\n' ' ' "

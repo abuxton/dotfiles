@@ -2,10 +2,16 @@
 # login, so an expired token breaks every gh command and blocks `gh auth login`.
 # If a tool needs a token, give it one for that command only:
 #   GITHUB_TOKEN="$(gh auth token)" some-tool
-GH_ENTERPRISE_TOKEN="$(cat ~/Dropbox/profile/github/github-enterprise-pat)"
-GITHUB_USER=$(whoami)
-
-export GH_ENTERPRISE_TOKEN GITHUB_USER
+# GitHub Enterprise token: machines with the ghe tag only (machines/tags)
+if command -v dotfiles_has >/dev/null 2>&1 && dotfiles_has ghe \
+	&& [ -r ~/Dropbox/profile/github/github-enterprise-pat ]; then
+	GH_ENTERPRISE_TOKEN="$(cat ~/Dropbox/profile/github/github-enterprise-pat)"
+	export GH_ENTERPRISE_TOKEN
+fi
+# GitHub login (hub reads it): github.user from git config, which a machine
+# gitconfig can override; the local account name only as a fallback.
+GITHUB_USER="$(git config --get github.user 2>/dev/null || whoami)"
+export GITHUB_USER
 
 # hub has no login of its own (~/.config/hub has an empty token) and GitHub no
 # longer accepts passwords, so lend hub gh's keyring token for each call only.
@@ -40,7 +46,8 @@ function git_secrets_setup() {
 	mkdir -p "${git_secrets_template_dir}"
 
 	git secrets --install "${git_secrets_template_dir}"
-	git config --global init.templateDir "${git_secrets_template_dir}"
+	# Saved with ~ so the shared ~/.gitconfig works under any account name
+	git config --global init.templateDir '~/.git-templates/git-secrets'
 	git secrets --register-aws --global
 
 	echo "git-secrets setup complete (${git_secrets_template_dir})"
@@ -58,7 +65,7 @@ function git_secrets_setup_autorun() {
 	local git_secrets_template_dir="${HOME}/.git-templates/git-secrets"
 	local git_secrets_setup_marker="${git_secrets_template_dir}/.setup-complete"
 	local configured_template_dir
-	configured_template_dir="$(git config --global --get init.templateDir 2>/dev/null)"
+	configured_template_dir="$(git config --global --type=path --get init.templateDir 2>/dev/null)"
 
 	if [[ -f "${git_secrets_setup_marker}" ]] \
 		&& command -v git-secrets >/dev/null 2>&1 \

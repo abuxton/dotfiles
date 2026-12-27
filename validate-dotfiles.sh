@@ -8,6 +8,7 @@
 # 3. Symlinks: Core dotfiles (.zshrc, .bash_profile) point to repo
 # 4. Functions: Function modules exist in ~/.functions.d
 # 5. Configuration: Shell rc files source functions and profiles
+# 5b. Machine: this Mac is named and its git settings are linked (machines/)
 # 6. Profiles: All .*_profile files symlinked correctly
 # 7. Ecosystems: Language managers (pyenv, rbenv, go, rustup, node) available
 # 8. Shell sourcing: Bash and ZSH configurations load without critical errors
@@ -60,10 +61,10 @@ log_status() {
 
 # Determine dotfiles directory (always use absolute path for proper comparison)
 if [ -z "$DOTFILES_DIR" ]; then
-  DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 else
   # Convert relative DOTFILES_DIR to absolute if needed
-  DOTFILES_DIR="$(cd "$DOTFILES_DIR" && pwd)"
+  DOTFILES_DIR="$(cd "$DOTFILES_DIR" && pwd -P)"
 fi
 
 echo "🔍 Validating dotfiles setup"
@@ -171,6 +172,29 @@ if grep -q "\.functions\.d" "$HOME/.bash_profile" 2>/dev/null; then
   log_pass ".bash_profile sources .functions.d"
 else
   log_fail ".bash_profile does not source .functions.d - run: setup.sh"
+fi
+echo ""
+
+# Check 5b: Machine settings (machines/load.sh)
+echo "${BLUE}Checking machine settings...${NC}"
+if [ -r "$DOTFILES_DIR/machines/load.sh" ]; then
+  machine_report="$(env HOME="$HOME" DOTFILES_DIR="$DOTFILES_DIR" bash -c '. "$DOTFILES_DIR/machines/load.sh" && dotfiles_machine' 2>&1)"
+  printf '%s\n' "$machine_report" | sed 's/^/  /'
+  if [ -r "$HOME/.config/dotfiles/machine" ]; then
+    log_pass "Machine named in ~/.config/dotfiles/machine"
+  else
+    log_fail "Machine not named - run: bash $DOTFILES_DIR/setup.sh --machine NAME"
+  fi
+  machine_name="$(head -n 1 "$HOME/.config/dotfiles/machine" 2>/dev/null || true)"
+  if [ -n "$machine_name" ] && [ -f "$DOTFILES_DIR/machines/$machine_name.gitconfig" ]; then
+    if [ "$(readlink "$HOME/.config/dotfiles/machine.gitconfig" 2>/dev/null)" = "$DOTFILES_DIR/machines/$machine_name.gitconfig" ]; then
+      log_pass "Machine gitconfig linked (machines/$machine_name.gitconfig)"
+    else
+      log_fail "Machine gitconfig not linked - run: bash $DOTFILES_DIR/setup.sh --machine $machine_name"
+    fi
+  fi
+else
+  log_fail "machines/load.sh missing from $DOTFILES_DIR"
 fi
 echo ""
 

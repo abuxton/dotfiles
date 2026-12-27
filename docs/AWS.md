@@ -8,7 +8,7 @@ How AWS access works in these dotfiles, and the helpers `.aws_profile` adds.
 | --- | --- | --- |
 | Root user | AWS console sign-in only | CLI, Terraform, SSM, any client |
 | IAM user (source profile) | Only as the `source_profile` that assumes the role | Direct API calls |
-| IAM role, assumed with MFA (`AWS_WORK_PROFILE`) | CLI, Terraform, SSM Session Manager | |
+| IAM role, assumed with MFA (`DOTFILES_AWS_PROFILE`) | CLI, Terraform, SSM Session Manager | |
 
 No access keys are exported by the dotfiles. The AWS CLI reads profiles from
 `~/.aws/config` and caches the temporary role session in `~/.aws/cli/cache`.
@@ -27,10 +27,12 @@ duration_seconds = 14400
 region = eu-west-2
 ```
 
-`.aws_profile` sets `AWS_PROFILE` to `AWS_WORK_PROFILE` (default `lv426`) in
-every new shell, so a bare `aws` call uses the role, not `[default]`. To use a
-different role profile, set `AWS_WORK_PROFILE` in `~/.extras` or
-`~/.bash_secrets`.
+The default profile is set per machine: `DOTFILES_AWS_PROFILE` in
+`machines/<name>.sh` (`lv426` on the home Mac). Where it is set, `.aws_profile`
+sets `AWS_PROFILE` to it in every new shell, so a bare `aws` call uses the
+role, not `[default]`. Where it is empty (the work Macs), `AWS_PROFILE` is
+left unset. An `AWS_PROFILE` already set, for example in `~/.bash_secrets`,
+wins; switch for one session with `aws_use <profile>`.
 
 ## Commands
 

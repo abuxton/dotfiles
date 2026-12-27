@@ -19,7 +19,7 @@ All dotfiles are deployed as symlinks (not copies). setup.sh SHALL create, verif
 
 #### Scenario: Dotfiles are symlinked to home directory
 - **WHEN** user runs `source setup.sh`
-- **THEN** dotfiles in the repository are symlinked to `~/` (e.g., `.zshrc` → `~/dotfiles/.zshrc`)
+- **THEN** dotfiles in the repository are symlinked to `~/` (e.g., `.zshrc` → `~/.dotfiles/.zshrc`)
 - **AND** symlinks are verified to exist after creation
 - **AND** no manual `ln -s` commands needed
 

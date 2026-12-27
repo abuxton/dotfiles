@@ -1,0 +1,20 @@
+# Every machine tag, with what it turns on. Machines opt in with
+# DOTFILES_TAGS in machines/<name>.sh. dotfiles_machine and
+# tests/test-machine-profiles.sh warn about tags not listed here.
+#
+# Opt-in profiles (the tag loads ~/.<tag>_profile)
+bob             IBM Bob: BOBSHELL_API_KEY and bob-ide (.bob_profile)
+instruqt        Instruqt CLI completion (.instruqt_profile) and PATH (.hashicorp_profile)
+openai          personal OpenAI key and gptea (.openai_profile)
+atlasssian      work Jira token and jira helpers (.atlasssian_profile)
+perl            local::lib paths (.perl_profile)
+rust            cargo PATH (.rust_profile)
+#
+# Parts of profiles
+consul          Consul Enterprise path, consul-ent alias and completion (.hashicorp_profile)
+nomad           nomad completion (.hashicorp_profile) and the oh-my-zsh nomad plugin
+vault-ent       Vault Enterprise alias, licence, config and certs (.hashicorp_profile)
+ghe             GH_ENTERPRISE_TOKEN (.github_profile)
+hashicorp-work  doormat completion, Dependabot helpers, hashi-up and tecli (.hashicorp_profile)
+octoprint       OctoPrint aliases (.python_profile)
+mongodb         mongo-atlas and mongocli oh-my-zsh plugins (.zshrc)

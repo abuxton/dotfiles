@@ -1,0 +1,5 @@
+# Git settings only for the new work Mac. Linked from
+# ~/.config/dotfiles/machine.gitconfig by setup.sh and included last by
+# ~/.gitconfig, so anything here overrides the shared settings.
+# Same identity as everywhere (user.*, github.user in ~/.gitconfig). Add
+# credential helpers or hooks here once the Mac is set up.

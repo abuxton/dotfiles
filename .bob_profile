@@ -1,4 +1,4 @@
-export BOBSHELL_API_KEY=$(cat  ~/Dropbox/work/ibm/bob.api.key)
+[ -r ~/Dropbox/work/ibm/bob.api.key ] && export BOBSHELL_API_KEY="$(cat ~/Dropbox/work/ibm/bob.api.key)"
 
 BMOTD() {
   if [ -x "$(command -v bob)" ]; then

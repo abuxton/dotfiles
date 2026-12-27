@@ -2,59 +2,39 @@
 # various helpers for hashicorp products and related material
 ##
 
-# dependabot
-export DEPENDABOT_NATIVE_HELPERS_PATH="/Users/$(whoami)/.dependabot/native-helpers"
-export PATH=$PATH:$DEPENDABOT_NATIVE_HELPERS_PATH
-export PATH="$PATH:$DEPENDABOT_NATIVE_HELPERS_PATH/terraform/bin:$DEPENDABOT_NATIVE_HELPERS_PATH/python/bin:$DEPENDABOT_NATIVE_HELPERS_PATH/go_modules/bin:$DEPENDABOT_NATIVE_HELPERS_PATH/dep/bin"
-export MIX_HOME="$DEPENDABOT_NATIVE_HELPERS_PATH/hex/mix"
+# Machine tags (machines/tags): consul, nomad, instruqt, vault-ent and
+# hashicorp-work turn parts of this profile on; see machines/README.md.
+
+# dependabot native helpers
+if dotfiles_has hashicorp-work; then
+	export DEPENDABOT_NATIVE_HELPERS_PATH="$HOME/.dependabot/native-helpers"
+	export PATH=$PATH:$DEPENDABOT_NATIVE_HELPERS_PATH
+	export PATH="$PATH:$DEPENDABOT_NATIVE_HELPERS_PATH/terraform/bin:$DEPENDABOT_NATIVE_HELPERS_PATH/python/bin:$DEPENDABOT_NATIVE_HELPERS_PATH/go_modules/bin:$DEPENDABOT_NATIVE_HELPERS_PATH/dep/bin"
+	export MIX_HOME="$DEPENDABOT_NATIVE_HELPERS_PATH/hex/mix"
+fi
 
 # instruqt
 # https://github.com/instruqt/cli/releases install to /usr/local/opt/instruqt
 # chmod +x
 # add to path
-export PATH="$PATH:/usr/local/opt/instruqt/"
+if dotfiles_has instruqt; then
+	export PATH="$PATH:/usr/local/opt/instruqt/"
+fi
 
 
 export PATH="/usr/local/opt/hashi-up/:${PATH}"
-export HASHIPATH="/Users/$(whoami)/src/releases.hashicorp.com"
-export CONSULVERSION="1.16.1+ent"
-alias consul-ent="${HASHIPATH}/consul/${CONSULVERSION}/consul_${CONSULVERSION}"
-export PATH="${HASHIPATH}/consul/${CONSULVERSION}:${PATH}"
-
-alias hashi-up='hashi-up-darwin'
-
-function hashiqube() {
-cd ~/hashiqube
-vagrant up && vagrant up --provision-with terraform-enterprise
-
-if [ ! -f "/etc/resolver/consul" ] ; then
-	echo "# adding /etc/resolver/consul for hashiqube"
-	sudo cat <<EOF > /etc/resolver/consul
-nameserver 10.9.99.10
-port 8600
-EOF
-else
-	echo "# /etc/resolver/consul already exists"
+export HASHIPATH="$HOME/src/releases.hashicorp.com"
+if dotfiles_has consul; then
+	export CONSULVERSION="1.16.1+ent"
+	alias consul-ent="${HASHIPATH}/consul/${CONSULVERSION}/consul_${CONSULVERSION}"
+	export PATH="${HASHIPATH}/consul/${CONSULVERSION}:${PATH}"
 fi
-}
+
+dotfiles_has hashicorp-work && alias hashi-up='hashi-up-darwin'
 
 
-function hashicorp_health() {
 
-consul members
-vault status
-consul license get
-vault read sys/license
-terraform version
 
-}
-
-#hashiqube settings
-alias hq-vault='open http://localhost:8200'
-alias hq-nomad='open http://localhost:4646'
-alias hq-consul='open http://localhost:8500'
-alias hq-tfe='open http://localhost:8800'
-alias hq-open='open http://localhost:3333'
 
 if [[ -x "/usr/local/bin/terraform-docs" ]]
 then
@@ -76,8 +56,8 @@ alias tfp-debug="TF_LOG=DEBUG terraform plan"
 alias tfa-debug="TF_LOG=DEBUG terraform apply"
 
 # auto complete products -autocomplete-install
-complete -C /usr/local/bin/consul consul
-complete -C /usr/local/bin/nomad nomad
+dotfiles_has consul && complete -C /usr/local/bin/consul consul
+dotfiles_has nomad && complete -C /usr/local/bin/nomad nomad
 # complete -C /usr/local/bin/vault vault
 
 # bulk association
@@ -89,11 +69,11 @@ alias tf='terraform'
 # vagrant extras (ontop of OMZSH)
 alias vgs-prune='vgs --prune'
 
-if /opt/homebrew/opt/vault-enterprise/bin/vault -v 2>&1 | grep -q '\+ent'; then
+if dotfiles_has vault-ent && /opt/homebrew/opt/vault-enterprise/bin/vault -v 2>&1 | grep -q '\+ent'; then
   alias vault='/opt/homebrew/opt/vault-enterprise/bin/vault'
   # https://developer.hashicorp.com/vault/docs/configuration#license_path
 	export VAULT_LICENSE_PATH="$HOME/Dropbox/work/hashi/licences/vault.hclic"
-	export VAULT_LICENSE="$(cat $HOME/Dropbox/work/hashi/licences/vault.hclic)"
+	[ -r "$VAULT_LICENSE_PATH" ] && export VAULT_LICENSE="$(cat "$VAULT_LICENSE_PATH")"
 	export VAULT_CONFIG_PATH="$HOME/.config/vault-enterprise/server.hcl"
 	export VAULT_ADDR="https://localhost:8200"
 	export VAULT_CACERT="$HOME/.config/vault-enterprise/tls/ca.pem"
@@ -136,7 +116,7 @@ function vault-api-help() {
 }
 alias vault-curl-help='open https://www.vaultproject.io/api-docs#help'
 alias vault-auto-completion='echo "# vault -autocomplete-install" '
-alias doormat-help-acc='echo # doormat aws --account <aws-account> --tf-push --tf-organization <org> --tf-workspace <workspace>'
+dotfiles_has hashicorp-work && alias doormat-help-acc='echo # doormat aws --account <aws-account> --tf-push --tf-organization <org> --tf-workspace <workspace>'
 alias hashicorp_releases='open https://releases.hashicorp.com'
 alias terraform_registry='open https://registry.terraform.io'
 alias vault-flags-help='open https://www.vaultproject.io/docs/commands'
@@ -571,13 +551,15 @@ function _terraform-docs_yaml {
 # tecli <https://github.com/awslabs/tecli/releases/tag/>
 # installed to $GOPATH/.
 # AWS TE cli in go
-alias tecli='tecli-darwin-amd64'
+dotfiles_has hashicorp-work && alias tecli='tecli-darwin-amd64'
 
 # tfscan <https://github.com/wils0ns/tfscan>
 # git clone https://github.com/wils0ns/tfscan.git
 # cd tfscan
 # go install
 
+# doormat (HashiCorp internal) completion
+if dotfiles_has hashicorp-work; then
 compdef _doormat doormat
 
 function _doormat {
@@ -695,15 +677,4 @@ function _doormat_session {
     '(-c --cred-file)'{-c,--cred-file}'[aws credentials file (default is $HOME/.aws/.credentials)]:' \
     '(-p --profile)'{-p,--profile}'[(optional) If you have multiple AWS profiles, it is one of profiles (default is set to AWS_PROFILE environment variable or default)]:'
 }
-
-function hashicorp_ipv6_disable {
-	networksetup -listallnetworkservices \
-  | tail -n +2 \
-  | tr '\n' '\0' \
-  | xargs -0 -n 1 networksetup -setv6off
-}
-
-# https://github.com/straubt1/tfx
-if ! [ -x "$(command -v tfx)" ]; then
-	go install github.com/straubt1/tfx@latest
 fi
