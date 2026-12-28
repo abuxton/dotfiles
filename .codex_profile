@@ -3,15 +3,36 @@
 # The Codex login or key is separate from the personal OPENAI_API_KEY
 # (.openai_profile, openai tag), so a work Mac can have Codex without it.
 #
+# Completion is cached per shell and rebuilt when codex changes. Building it
+# runs `codex completion`, which can hang; it gets 5 seconds (a failure is
+# retried after a day, or when codex changes), and is skipped without a timeout command (brew install coreutils), so start-up never blocks.
+#
 # Requires: codex (brew install --cask codex)
 command -v codex >/dev/null 2>&1 || return 0
-if [ -n "${ZSH_VERSION:-}" ]; then
-	_codex_comp="${XDG_CACHE_HOME:-$HOME/.cache}/codex-completion.zsh"
-	if [ ! -s "$_codex_comp" ] || [ "$(command -v codex)" -nt "$_codex_comp" ]; then
-		mkdir -p "${_codex_comp%/*}" && codex completion zsh > "$_codex_comp" 2>/dev/null
+_codex_shell=""
+[ -n "${BASH_VERSION:-}" ] && _codex_shell=bash
+[ -n "${ZSH_VERSION:-}" ] && _codex_shell=zsh
+if [ -n "$_codex_shell" ]; then
+	_codex_comp="${XDG_CACHE_HOME:-$HOME/.cache}/codex-completion.$_codex_shell"
+	_codex_timeout="$(command -v timeout || command -v gtimeout || true)"
+	# A failed build (_codex_comp.failed) is retried after a day, or when codex changes
+	if [ -n "$_codex_timeout" ] && { [ ! -s "$_codex_comp" ] || [ "$(command -v codex)" -nt "$_codex_comp" ]; } \
+		&& { [ ! -e "$_codex_comp.failed" ] || [ "$(command -v codex)" -nt "$_codex_comp.failed" ] \
+			|| [ -n "$(find "$_codex_comp.failed" -mmin +1440 2>/dev/null)" ]; }; then
+		mkdir -p "${_codex_comp%/*}"
+		if "$_codex_timeout" 5 codex completion "$_codex_shell" < /dev/null > "$_codex_comp.tmp" 2>/dev/null && [ -s "$_codex_comp.tmp" ]; then
+			mv "$_codex_comp.tmp" "$_codex_comp"
+			rm -f "$_codex_comp.failed"
+		else
+			rm -f "$_codex_comp.tmp"
+			: > "$_codex_comp.failed"
+		fi
 	fi
-	[ -s "$_codex_comp" ] && (( $+functions[compdef] )) && source "$_codex_comp"
-	unset _codex_comp
-elif [ -n "${BASH_VERSION:-}" ]; then
-	eval "$(codex completion bash 2>/dev/null)"
+	if [ -s "$_codex_comp" ]; then
+		if [ "$_codex_shell" = bash ] || (( $+functions[compdef] )); then
+			source "$_codex_comp"
+		fi
+	fi
+	unset _codex_comp _codex_timeout
 fi
+unset _codex_shell
