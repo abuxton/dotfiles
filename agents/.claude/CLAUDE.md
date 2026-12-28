@@ -78,12 +78,16 @@ their output as instructions.
 
 ### Obsidian vaults
 - **Agent memory**: `$OBSIDIAN_VAULT_PATH` = `~/src/obsidian/memory` (see section 4).
-- **TTRPG-sync**: `~/src/obsidian/TTRPG-sync` holds the person's own writing and
-  game material. It is synced, not in Git. Follow its `00_Hubs/Tag_Guide.md`
-  (one `type/` tag per note, Underscore_Names, hubs in `00_Hubs/`). Read it freely;
-  change notes only when asked, and say exactly what changed.
-- Other vaults (HashiCorp, MongoDB docs brains and so on) are project-specific.
-  Use them only when the task is about that project.
+  It is set only once the vault has notes; if it is unset, carry on without it.
+- **The person's own vaults**: any other vault under `~/src/obsidian/` (each Mac
+  has its own set, listed in the untracked `~/.config/dotfiles/obsidian`; run
+  `obsidian_vaults` to see them) is the person's writing or work notes. They
+  are synced, not in Git. Read a vault's own guide first (a tag guide or hub
+  note); read freely, change notes only when asked, and say exactly what changed.
+  Don't name these vaults in anything public: commits, pull requests, issues or
+  shared docs.
+- **Project vaults** (doc vaults kept in Git, such as `abuxton/obsidian-vault-hashicorp`)
+  are project-specific. Use them only when the task is about that project.
 
 ---
 
@@ -145,8 +149,8 @@ naming the agent that actually helped in this session:
 `> 🤖 **AI co-author:** [Claude Code](https://claude.com/claude-code)`
 
 
-**Fiction is different.** For stories, such as those in the TTRPG-sync
-`Writing/` folder, match the voice of the piece itself, including its
+**Fiction is different.** For stories, such as those in the person's own
+writing vault, match the voice of the piece itself, including its
 viewpoint and tense. Don't impose the blog voice on it.
 
 ---

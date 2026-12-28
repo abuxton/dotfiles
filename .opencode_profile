@@ -1,14 +1,28 @@
 # ~/.opencode_profile - OpenCode CLI. Loads with the opencode tag, which also
-# shellcheck disable=SC1090,SC2154 # zsh-only branch uses $functions and compdef
 # lets deploy-agents.sh link ~/.opencode.
+# shellcheck disable=SC1090,SC2154 # zsh-only branch uses $functions and compdef
+#
+# zsh completion is cached and rebuilt when opencode changes; building it gets
+# 5 seconds and is skipped without a timeout command, so start-up never blocks.
 #
 # Requires: opencode (brew install opencode)
 command -v opencode >/dev/null 2>&1 || return 0
 if [ -n "${ZSH_VERSION:-}" ]; then
 	_oc_comp="${XDG_CACHE_HOME:-$HOME/.cache}/opencode-completion.zsh"
-	if [ ! -s "$_oc_comp" ] || [ "$(command -v opencode)" -nt "$_oc_comp" ]; then
-		mkdir -p "${_oc_comp%/*}" && opencode completion > "$_oc_comp" 2>/dev/null
+	_oc_timeout="$(command -v timeout || command -v gtimeout || true)"
+	# A failed build (_oc_comp.failed) is retried after a day, or when opencode changes
+	if [ -n "$_oc_timeout" ] && { [ ! -s "$_oc_comp" ] || [ "$(command -v opencode)" -nt "$_oc_comp" ]; } \
+		&& { [ ! -e "$_oc_comp.failed" ] || [ "$(command -v opencode)" -nt "$_oc_comp.failed" ] \
+			|| [ -n "$(find "$_oc_comp.failed" -mmin +1440 2>/dev/null)" ]; }; then
+		mkdir -p "${_oc_comp%/*}"
+		if "$_oc_timeout" 5 opencode completion < /dev/null > "$_oc_comp.tmp" 2>/dev/null && [ -s "$_oc_comp.tmp" ]; then
+			mv "$_oc_comp.tmp" "$_oc_comp"
+			rm -f "$_oc_comp.failed"
+		else
+			rm -f "$_oc_comp.tmp"
+			: > "$_oc_comp.failed"
+		fi
 	fi
 	[ -s "$_oc_comp" ] && (( $+functions[compdef] )) && source "$_oc_comp"
-	unset _oc_comp
+	unset _oc_comp _oc_timeout
 fi

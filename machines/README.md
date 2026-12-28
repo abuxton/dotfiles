@@ -40,6 +40,26 @@ items in `agents/claude-profiles/<profile>/` replace the shared items of the
 same name in `agents/.claude/`. See
 [agents/claude-profiles/README.md](../agents/claude-profiles/README.md).
 
+## Obsidian vaults
+
+`setup.sh` creates `~/src/obsidian/` and a folder for each Obsidian Sync
+vault, and clones vaults kept in git. `obsidian_vaults` shows them in a shell.
+
+- **Agent memory:** `DOTFILES_OBSIDIAN_MEMORY` (the `memory` vault on home,
+  work and work2). `OBSIDIAN_VAULT_PATH` is exported only once it has notes.
+- **Public vault repos:** `DOTFILES_OBSIDIAN_REPOS` (OWNER/REPO), e.g.
+  `abuxton/obsidian-vault-hashicorp` on work.
+- **Private vaults:** never in this repo. List them on each Mac in
+  `~/.config/dotfiles/obsidian` (untracked, mode 600, created by `setup.sh`):
+
+  ```text
+  sync NAME          # ~/src/obsidian/NAME, an Obsidian Sync vault
+  repo OWNER/REPO    # a private vault repo, cloned to ~/src/github.com/OWNER/REPO
+  ```
+
+A Sync vault starts as an empty folder. Open it in Obsidian (Open folder as
+vault), then Settings → Sync, and connect it to the remote vault.
+
 ## Name a machine
 
 ```sh
