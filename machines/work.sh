@@ -4,4 +4,6 @@
 DOTFILES_TAGS="$DOTFILES_TAGS bob instruqt atlasssian consul nomad vault-ent ghe hashicorp-work"
 # Agents
 DOTFILES_TAGS="$DOTFILES_TAGS claude copilot"
+DOTFILES_OBSIDIAN_MEMORY="memory"
+DOTFILES_OBSIDIAN_REPOS="abuxton/obsidian-vault-hashicorp"
 DOTFILES_CLAUDE_PROFILE="work"

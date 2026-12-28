@@ -32,7 +32,7 @@ load() { . "$repo/machines/load.sh"; }
 # Every profile name in the load order, as empty files
 for name in brew python ruby go rust node perl aws azure gcloud docker kubernetes \
   vault terraform openai claude codex copilot gemini opencode ollama apple-fm \
-  instruqt bob vscode atlasssian hashicorp rancher vagrant github untl; do
+  instruqt bob vscode atlasssian hashicorp rancher vagrant github obsidian untl; do
   : > "$HOME/.${name}_profile"
 done
 
@@ -163,6 +163,30 @@ for f in .zshrc .bash_profile .gitconfig .perl_profile .python_profile .openai_p
   if grep -v '^[[:space:]]*#' "$repo/$f" | grep -q '/Users/abuxton'; then fail "$f hard-codes /Users/abuxton"; fi
 done
 
+# --- Obsidian vaults ---------------------------------------------------------
+vaults_of() { ( DOTFILES_MACHINE=$1; load; dotfiles_obsidian_vaults ) | sed "s|$HOME|~|g" | tr '\n' ';'; }
+[ "$(vaults_of home)" = 'memory memory ~/src/obsidian/memory;' ] || fail "home vaults: $(vaults_of home)"
+[ "$(vaults_of work)" = 'memory memory ~/src/obsidian/memory;repo abuxton/obsidian-vault-hashicorp ~/src/github.com/abuxton/obsidian-vault-hashicorp;' ] || fail "work vaults: $(vaults_of work)"
+[ "$(vaults_of default)" = '' ] || fail "default vaults: $(vaults_of default)"
+# Private vaults come only from the local list; bad lines are dropped with a warning
+mkdir -p "$HOME/.config/dotfiles"
+printf '# comment\nsync Private_Vault\nrepo someone/private-vault\nsync ../escape\nrepo a/b/c\nbogus x\n' > "$HOME/.config/dotfiles/obsidian"
+v=$( ( DOTFILES_MACHINE=work2; load; dotfiles_obsidian_vaults ) 2> "$out" | sed "s|$HOME|~|g" | tr '\n' ';')
+[ "$v" = 'memory memory ~/src/obsidian/memory;sync Private_Vault ~/src/obsidian/Private_Vault;repo someone/private-vault ~/src/github.com/someone/private-vault;' ] || fail "work2 vaults: $v"
+[ "$(grep -c 'ignoring Obsidian vault line' "$out")" -eq 3 ] || fail "bad vault lines not reported: $(cat "$out")"
+rm "$HOME/.config/dotfiles/obsidian"
+# No machine file names a private vault: only memory and public repos are in the repo
+if for m in "$repo"/machines/*.sh; do [ "${m##*/}" = load.sh ] || grep -hE '^DOTFILES_OBSIDIAN_' "$m"; done | sed 's/^[^=]*="\([^"]*\)".*/\1/' | grep -vxE '(memory|abuxton/obsidian-vault-hashicorp)?'; then fail 'a machine file names a vault that may be private'; fi
+# OBSIDIAN_VAULT_PATH only once the memory vault has notes
+mem() { ( set +eu; unset OBSIDIAN_VAULT_PATH; DOTFILES_MACHINE=$1; load; . "$repo/.obsidian_profile"; printf '%s' "${OBSIDIAN_VAULT_PATH:-unset}" ); }
+[ "$(mem home)" = unset ] || fail 'OBSIDIAN_VAULT_PATH set for a missing vault'
+mkdir -p "$HOME/src/obsidian/memory/.obsidian" && : > "$HOME/src/obsidian/memory/.obsidian/x.md"
+[ "$(mem home)" = unset ] || fail 'OBSIDIAN_VAULT_PATH set for a vault with no notes'
+: > "$HOME/src/obsidian/memory/Home.md"
+[ "$(mem home)" = "$HOME/src/obsidian/memory" ] || fail "home OBSIDIAN_VAULT_PATH: $(mem home)"
+[ "$(mem default)" = unset ] || fail 'default got OBSIDIAN_VAULT_PATH'
+rm -r "$HOME/src/obsidian"
+
 # --- setup.sh --machine and the machine gitconfig ---------------------------
 # Only bash runs setup.sh
 if [ -z "${ZSH_VERSION:-}" ]; then
@@ -212,4 +236,37 @@ if [ -z "${ZSH_VERSION:-}" ]; then
     setup_machine ) > "$out" 2>&1 || fail "setup via symlink: $(cat "$out")"
   [ "$(readlink "$conf/machine.gitconfig")" = "$(cd "$repo" && pwd -P)/machines/work.gitconfig" ] \
     || fail "setup via symlink linked $(readlink "$conf/machine.gitconfig")"
+
+  # setup_obsidian: folders for Sync vaults, clones for repo vaults, private list made once
+  remotes="$test_dir/remotes"
+  mkdir -p "$remotes/abuxton" "$remotes/someone"
+  for r in abuxton/obsidian-vault-hashicorp someone/private-vault; do
+    git -c init.templateDir= init -q "$remotes/$r.src" && git -C "$remotes/$r.src" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m init
+    git -c init.templateDir= clone -q --bare "$remotes/$r.src" "$remotes/$r.git"
+  done
+  obs() { # $1 = machine; runs setup_obsidian
+    ( set +e; SETUP_SH_NO_MAIN=1 . "$repo/setup.sh" > /dev/null; SETUP_MACHINE_NAME=$1 DRY_RUN=${DRY:-false}
+      DOTFILES_GITHUB_CLONE_BASE="$remotes/" setup_obsidian ) > "$out" 2>&1
+  }
+  rm -f "$conf/obsidian"
+  DRY=true obs work || fail "obsidian dry run: $(cat "$out")"
+  [ ! -e "$HOME/src/obsidian" ] && [ ! -e "$HOME/src/github.com" ] && [ ! -e "$conf/obsidian" ] || fail 'obsidian dry run changed files'
+  obs work || fail "setup_obsidian: $(cat "$out")"
+  [ -d "$HOME/src/obsidian/memory" ] || fail 'memory vault folder not made'
+  [ -d "$HOME/src/github.com/abuxton/obsidian-vault-hashicorp/.git" ] || fail 'public vault repo not cloned'
+  [ "$(stat -f %Lp "$conf/obsidian")" = 600 ] || fail 'private vault list not created 600'
+  grep -q 'Settings → Sync' "$out" || fail 'no Obsidian Sync instructions for the empty vault'
+  if grep -vqE '^#' "$conf/obsidian"; then fail 'template lists a vault'; fi
+  printf 'sync Work_Notes\nrepo someone/private-vault\n' >> "$conf/obsidian"
+  obs work2 || fail "setup_obsidian work2: $(cat "$out")"
+  [ -d "$HOME/src/obsidian/Work_Notes" ] && [ -d "$HOME/src/github.com/someone/private-vault/.git" ] || fail 'private vaults not set up'
+  [ "$(grep -cx 'sync Work_Notes' "$conf/obsidian")" -eq 1 ] || fail 'setup rewrote the private list'
+  obs work2 || fail 'setup_obsidian not idempotent'
+  grep -q 'already cloned' "$out" || fail 'second run did not see the clone'
+  mkdir -p "$HOME/src/github.com/someone/notgit" && : > "$HOME/src/github.com/someone/notgit/file"
+  printf 'repo someone/notgit\n' >> "$conf/obsidian"
+  obs work2 || fail 'setup_obsidian failed on a non-git folder'
+  grep -q 'not a git clone; left alone' "$out" || fail 'non-git folder not reported'
+  [ -e "$HOME/src/github.com/someone/notgit/file" ] || fail 'non-git folder touched'
+
 fi

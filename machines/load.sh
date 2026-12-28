@@ -72,7 +72,7 @@ dotfiles_profiles() {
 	for entry in brew zsh:python ruby go rust zsh:node zsh:perl aws azure gcloud \
 		docker kubernetes vault terraform openai claude codex copilot gemini \
 		opencode ollama apple-fm instruqt bob vscode \
-		atlasssian hashicorp rancher vagrant github untl; do
+		atlasssian hashicorp rancher vagrant github obsidian untl; do
 		name=${entry#zsh:}
 		if [ "$name" != "$entry" ] && [ -z "${ZSH_VERSION:-}" ]; then
 			continue
@@ -87,6 +87,37 @@ dotfiles_profiles() {
 		if [ -r "$file" ] && [ -f "$file" ]; then
 			echo "$file"
 		fi
+	done
+	return 0
+}
+
+# Obsidian vaults this Mac should have, one per line: "<kind> <name> <path>".
+#   memory  the agent-memory vault (DOTFILES_OBSIDIAN_MEMORY), an Obsidian Sync vault
+#   sync    other Obsidian Sync vaults
+#   repo    vaults kept in git, cloned from GitHub (OWNER/REPO)
+# Public ones come from the machine file (DOTFILES_OBSIDIAN_MEMORY,
+# DOTFILES_OBSIDIAN_REPOS). Private ones are listed only on the Mac, in
+# ~/.config/dotfiles/obsidian ("sync NAME" or "repo OWNER/REPO" lines), so
+# their names never reach this public repo. Bad lines are reported on stderr.
+DOTFILES_OBSIDIAN_DIR="$HOME/src/obsidian"
+DOTFILES_OBSIDIAN_LOCAL="$HOME/.config/dotfiles/obsidian"
+dotfiles_obsidian_vaults() {
+	local kind name rest repo
+	if [ -n "${DOTFILES_OBSIDIAN_MEMORY:-}" ]; then
+		echo "memory $DOTFILES_OBSIDIAN_MEMORY $DOTFILES_OBSIDIAN_DIR/$DOTFILES_OBSIDIAN_MEMORY"
+	fi
+	{
+		for repo in $(printf '%s' "${DOTFILES_OBSIDIAN_REPOS:-}"); do echo "repo $repo"; done
+		[ -r "$DOTFILES_OBSIDIAN_LOCAL" ] && cat "$DOTFILES_OBSIDIAN_LOCAL"
+	} | while read -r kind name rest || [ -n "${kind:-}" ]; do
+		case "$kind" in ''|'#'*) continue ;; esac
+		case "$kind:$name" in
+			sync:*[!A-Za-z0-9._-]*|sync:|sync:.*) ;;
+			sync:*) echo "sync $name $DOTFILES_OBSIDIAN_DIR/$name"; continue ;;
+			repo:*/*/*|repo:*[!A-Za-z0-9._/-]*|repo:/*|repo:*/) ;;
+			repo:*/*) echo "repo $name $HOME/src/github.com/$name"; continue ;;
+		esac
+		echo "⚠ dotfiles: ignoring Obsidian vault line: $kind $name" >&2
 	done
 	return 0
 }

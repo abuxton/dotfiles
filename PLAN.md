@@ -55,7 +55,12 @@ links: [profiles]
 - [ ] Name the current work Mac: setup.sh --machine work, remove /etc/resolver/consul {#shell-work-mac}
   tech: machines/work.sh, machines/work.gitconfig
   from: roadmap
+- [x] Build ~/src/obsidian per machine, with agent memory everywhere and private vaults kept off the repo {#shell-obsidian}
+  tech: machines/load.sh (dotfiles_obsidian_vaults), .obsidian_profile, setup.sh setup_obsidian, openspec/changes/add-obsidian-vaults
+  by: claude
 - [ ] Set up the new work Mac: setup.sh --machine work2, add its hostname to machines/hosts {#shell-work2-mac}
+- [ ] On the new work Mac: list the work vault in ~/.config/dotfiles/obsidian and connect memory and it with Obsidian Sync {#shell-work2-obsidian}
+  from: agent
   tech: machines/work2.sh
   from: roadmap
 
@@ -145,3 +150,4 @@ links: [bootstrap, setup, shell, profiles]
 - 2026-12-27: per-machine config lives in machines/ (a task under shell, not a new component: it is the shell's loading rules). A machine is named once in ~/.config/dotfiles/machine (or $DOTFILES_MACHINE, else a machines/hosts hostname pattern, else default) instead of matching the hostname in .zshrc and .bash_profile. machines/<name>.sh sets DOTFILES_SKIP (whole profiles) and DOTFILES_TAGS (parts of profiles, via dotfiles_has). machines/<name>.gitconfig is included by .gitconfig for machine-only git settings and identity. Machines: home (this Mac) and work (new work Mac: no bob, instruqt, openai, consul, nomad or Vault Radar). Paths use $HOME so the username can differ.
 - 2026-12-27 (grilling session): three machines. home (this Mac) and work2 (new work Mac) get no Bob, Instruqt, Vault Radar, Nomad or Consul; work (abuxton-VC9K654WF7) gets them. default is minimal and machines opt in by tag: a tag named after a profile loads it (bob, instruqt, openai, atlasssian, perl, rust); other tags switch parts of profiles. Tags are listed in machines/tags. lv426 is the home AWS default (DOTFILES_AWS_PROFILE). hashiqube, tfx install and hashicorp_ipv6_disable removed; ipv6 is a general .osx command.
 - 2026-12-27 (agent tags): agents and local models are opt-in tags (claude, codex, copilot, gemini, opencode, ollama, apple-fm); deploy-agents.sh deploys only tagged agents. Claude has home and work profiles as overlays in agents/claude-profiles/<profile>/ on top of agents/.claude, chosen by DOTFILES_CLAUDE_PROFILE. One profile per Mac, so ~/.claude stays the config dir (no CLAUDE_CONFIG_DIR). codex is separate from the openai (personal key) tag.
+- 2026-12-28 (Obsidian vaults): the repo is public, so it names only the agent-memory vault and public vault repos. Private vaults (writing, work, private doc repos) are listed per Mac in the untracked ~/.config/dotfiles/obsidian. Sync vaults are created as folders and connected by hand in Obsidian. OBSIDIAN_VAULT_PATH moves from .exports to .obsidian_profile and is set only once the vault has notes.

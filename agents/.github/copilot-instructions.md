@@ -62,9 +62,12 @@ two to match, in the same commit.
   `gh repo view --json defaultBranchRef`. Secrets live in `.env`,
   `.env.*.local` and `*_secrets` files, which are never committed.
 - Obsidian vaults: agent memory at `$OBSIDIAN_VAULT_PATH`
-  (`~/src/obsidian/memory`). `~/src/obsidian/TTRPG-sync` is the person's own
-  writing: read it freely, change notes only when asked, follow its
-  `00_Hubs/Tag_Guide.md`. Other vaults are project-specific.
+  (`~/src/obsidian/memory`, set once it has notes). Other vaults under
+  `~/src/obsidian/` are the person's own (listed in the untracked
+  `~/.config/dotfiles/obsidian`): read their own guide first, read freely,
+  change notes only when asked, and never name them in anything public.
+  Doc vaults in Git (such as `abuxton/obsidian-vault-hashicorp`) are
+  project-specific.
 
 ## 2. Standard Working Practice
 

@@ -191,6 +191,7 @@ TIMESTAMP=$(date +%s)
 DRY_RUN=false
 SKIP_BREW=false
 MACHINE=""
+SETUP_MACHINE_NAME=""
 
 # Color output for clarity
 GREEN='\033[0;32m'
@@ -423,6 +424,7 @@ setup_machine() {
     return 1
   fi
   log_info "Machine: $name (from $from)"
+  SETUP_MACHINE_NAME="$name"
 
   if [ "$name" != "$saved" ]; then
     if [ "$DRY_RUN" = false ]; then
@@ -439,6 +441,70 @@ setup_machine() {
     [ "$DRY_RUN" = false ] && rm "$conf/machine.gitconfig"
     log_info "Removed $conf/machine.gitconfig (no machines/$name.gitconfig)"
   fi
+}
+
+# Obsidian vaults for this machine (machines/load.sh: dotfiles_obsidian_vaults).
+# Creates ~/src/obsidian and each Sync vault's folder, clones git vaults, and
+# makes the private list ~/.config/dotfiles/obsidian if it is missing. Sync
+# vaults are filled by the Obsidian app; setup only says how.
+setup_obsidian() {
+  local conf="$HOME/.config/dotfiles" local_list kind name dir vaults empty=""
+  local base="${DOTFILES_GITHUB_CLONE_BASE:-git@github.com:}"
+  local_list="$conf/obsidian"
+  if [ ! -e "$local_list" ]; then
+    if [ "$DRY_RUN" = false ]; then
+      mkdir -p "$conf"
+      cat > "$local_list" <<'LIST'
+# Private Obsidian vaults on this Mac. Not in the dotfiles repo; read by
+# machines/load.sh (dotfiles_obsidian_vaults) and setup.sh.
+#   sync NAME          ~/src/obsidian/NAME, connected with Obsidian Sync
+#   repo OWNER/REPO    a private vault repo, cloned to ~/src/github.com/OWNER/REPO
+LIST
+      chmod 600 "$local_list"
+    fi
+    log_info "Created $local_list: list this Mac's private vaults there"
+  fi
+
+  vaults="$(HOME="$HOME" DOTFILES_DIR="$DOTFILES_DIR" DOTFILES_MACHINE="${SETUP_MACHINE_NAME:-}" \
+    bash -c '. "$DOTFILES_DIR/machines/load.sh" 2>/dev/null; dotfiles_obsidian_vaults')"
+  if [ -z "$vaults" ]; then
+    log_info "Obsidian: no vaults for this machine"
+    return 0
+  fi
+  while read -r kind name dir; do
+    case "$kind" in
+      memory|sync)
+        if [ ! -d "$dir" ]; then
+          [ "$DRY_RUN" = false ] && mkdir -p "$dir"
+          log_info "Obsidian: created $dir"
+        fi
+        if [ -z "$(find "$dir" -name '*.md' -not -path '*/.obsidian/*' 2>/dev/null | head -n 1)" ]; then
+          empty="$empty $dir"
+        else
+          log_success "Obsidian: $dir has notes"
+        fi ;;
+      repo)
+        if [ -d "$dir/.git" ]; then
+          log_success "Obsidian: $dir already cloned"
+        elif [ -e "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
+          log_warn "Obsidian: $dir exists and is not a git clone; left alone"
+        elif [ "$DRY_RUN" = true ]; then
+          log_info "Obsidian: would clone $name into $dir"
+        elif mkdir -p "${dir%/*}" && git clone -q "$base$name.git" "$dir"; then
+          log_success "Obsidian: cloned $name into $dir"
+        else
+          log_warn "Obsidian: could not clone $name (check SSH keys or access); skipped"
+        fi ;;
+    esac
+  done <<VAULTS
+$vaults
+VAULTS
+  if [ -n "$empty" ]; then
+    log_info "Obsidian Sync vaults with no notes yet:$empty"
+    log_info "  Open each folder in Obsidian (Open folder as vault), then Settings → Sync →"
+    log_info "  connect it to the remote vault. OBSIDIAN_VAULT_PATH is set once memory has notes."
+  fi
+  return 0
 }
 
 # Main setup
@@ -517,6 +583,7 @@ main() {
   # Step 3a: Name this machine (profiles and git settings it gets)
   log_info "Setting up machine settings..."
   setup_machine || exit 1
+  setup_obsidian
   log_success "Machine settings ready"
   echo ""
 

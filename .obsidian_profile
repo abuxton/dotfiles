@@ -1,0 +1,41 @@
+# ~/.obsidian_profile - Obsidian vaults on this Mac (machines/load.sh lists them).
+#
+# Exports OBSIDIAN_VAULT_PATH, the agent-memory vault for the obs-memory skill,
+# only once that vault has notes: until Obsidian Sync has filled a new Mac's
+# copy, agents shouldn't take an empty folder for their memory.
+#
+#   obsidian_vaults   show each vault, its folder and how many notes it has
+command -v dotfiles_obsidian_vaults >/dev/null 2>&1 || return 0
+
+_obsidian_notes() { # $1 = folder; prints the number of notes in it
+	[ -d "$1" ] || { echo 0; return; }
+	find "$1" -name '*.md' -not -path '*/.obsidian/*' -not -path '*/.git/*' 2>/dev/null | head -n 1000 | wc -l | tr -d ' '
+}
+
+_obsidian_short() { # $1 = path; prints it with $HOME as ~ (same in bash and zsh)
+	case "$1" in "$HOME"/*) printf '~%s' "${1#"$HOME"}" ;; *) printf '%s' "$1" ;; esac
+}
+
+if [ -n "${DOTFILES_OBSIDIAN_MEMORY:-}" ]; then
+	_obsidian_mem="$DOTFILES_OBSIDIAN_DIR/$DOTFILES_OBSIDIAN_MEMORY"
+	if [ "$(_obsidian_notes "$_obsidian_mem")" -gt 0 ]; then
+		export OBSIDIAN_VAULT_PATH="$_obsidian_mem"
+	fi
+	unset _obsidian_mem
+fi
+
+obsidian_vaults() {
+	local kind dir notes state
+	dotfiles_obsidian_vaults | while read -r kind _ dir; do
+		notes="$(_obsidian_notes "$dir")"
+		if [ ! -d "$dir" ]; then state="missing (run setup.sh)"
+		elif [ "$notes" -eq 0 ]; then state="empty"
+		else state="$notes notes"; fi
+		printf '%-7s %-34s %s\n' "$kind" "$(_obsidian_short "$dir")" "$state"
+	done
+	if [ -n "${OBSIDIAN_VAULT_PATH:-}" ]; then
+		echo "OBSIDIAN_VAULT_PATH=$(_obsidian_short "$OBSIDIAN_VAULT_PATH")"
+	else
+		echo "OBSIDIAN_VAULT_PATH not set (no memory vault, or it has no notes yet)"
+	fi
+}

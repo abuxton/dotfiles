@@ -55,6 +55,10 @@ log_info() {
   echo -e "${BLUE}ℹ${NC} $1"
 }
 
+log_warn() {
+  echo -e "${YELLOW:-}⚠${NC} $1"
+}
+
 log_status() {
   echo -e "${YELLOW}→${NC} $1"
 }
@@ -195,6 +199,31 @@ if [ -r "$DOTFILES_DIR/machines/load.sh" ]; then
   fi
 else
   log_fail "machines/load.sh missing from $DOTFILES_DIR"
+fi
+echo ""
+
+# Check 5c: Obsidian vaults (machines/load.sh: dotfiles_obsidian_vaults)
+echo "${BLUE}Checking Obsidian vaults...${NC}"
+if [ -r "$DOTFILES_DIR/machines/load.sh" ]; then
+  obsidian_list="$(env HOME="$HOME" DOTFILES_DIR="$DOTFILES_DIR" bash -c '. "$DOTFILES_DIR/machines/load.sh" 2>/dev/null && dotfiles_obsidian_vaults')"
+  if [ -z "$obsidian_list" ]; then
+    log_pass "No Obsidian vaults for this machine"
+  fi
+  while read -r kind _ dir; do
+    [ -n "${kind:-}" ] || continue
+    label="${dir/#"$HOME"/\~}"
+    if [ ! -d "$dir" ]; then
+      log_fail "Obsidian $kind vault missing: $label - run: bash $DOTFILES_DIR/setup.sh"
+    elif [ "$kind" = repo ]; then
+      if [ -d "$dir/.git" ]; then log_pass "Obsidian repo vault cloned: $label"; else log_fail "Obsidian repo vault is not a git clone: $label"; fi
+    elif [ -z "$(find "$dir" -name '*.md' -not -path '*/.obsidian/*' 2>/dev/null | head -n 1)" ]; then
+      log_warn "Obsidian $kind vault has no notes yet: $label - connect it with Obsidian Sync"
+    else
+      log_pass "Obsidian $kind vault has notes: $label"
+    fi
+  done <<EOF_VAULTS
+$obsidian_list
+EOF_VAULTS
 fi
 echo ""
 

@@ -380,7 +380,12 @@ Name a Mac once with `bash setup.sh --machine work`. Until then
 `machines/hosts` matches the hostname, and anything else is `default`. Run
 `dotfiles_machine` to see what applies, or `DOTFILES_MACHINE=work zsh` to try
 another machine's settings in one shell. `dotfiles_machine` also warns about
-tags missing from `machines/tags`. Paths use `$HOME`, so the account
+tags missing from `machines/tags`.
+
+`setup.sh` also builds `~/src/obsidian/`: the agent-memory vault (set in the
+machine file, exported as `OBSIDIAN_VAULT_PATH` once it has notes), public
+vault repos, and the private vaults listed only on the Mac in
+`~/.config/dotfiles/obsidian`. See [machines/README.md](./machines/README.md#obsidian-vaults). Paths use `$HOME`, so the account
 name can differ between Macs.
 
 See [docs/SHELL_CONFIGURATION.md](./docs/SHELL_CONFIGURATION.md) for detail and
