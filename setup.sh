@@ -507,6 +507,49 @@ VAULTS
   return 0
 }
 
+# Tools a machine's tags ask for (machines/tags), installed when missing.
+#   mdbai  offline MongoDB AI, from the abuxton/mdbai Homebrew tap
+#   grok   xAI Grok Build CLI, with xAI's installer
+# Never runs `mdbai setup` (it downloads about 45 GB of models); prints it instead.
+# A failed install warns and setup carries on.
+setup_tools() {
+  local tags grok_url="${DOTFILES_GROK_INSTALL_URL:-https://x.ai/cli/install.sh}"
+  tags=" $(HOME="$HOME" DOTFILES_DIR="$DOTFILES_DIR" DOTFILES_MACHINE="${SETUP_MACHINE_NAME:-}" \
+    bash -c '. "$DOTFILES_DIR/machines/load.sh" 2>/dev/null; printf "%s" "$DOTFILES_TAGS"') "
+
+  case "$tags" in
+    *" mdbai "*)
+      if command -v mdbai >/dev/null 2>&1; then
+        log_success "mdbai: already installed"
+      elif ! command -v brew >/dev/null 2>&1; then
+        log_warn "mdbai: Homebrew is missing; install it, then run setup.sh again"
+      elif [ "$DRY_RUN" = true ]; then
+        log_info "mdbai: would run brew tap abuxton/mdbai, brew trust abuxton/mdbai, brew install mdbai"
+      elif brew tap abuxton/mdbai https://github.com/abuxton/mdbai \
+          && brew trust abuxton/mdbai && brew install mdbai; then
+        log_success "mdbai: installed. Next: mdbai setup (models and docs, about 45 GB)"
+      else
+        log_warn "mdbai: install failed; see the brew output above"
+      fi ;;
+  esac
+
+  case "$tags" in
+    *" grok "*)
+      if command -v grok >/dev/null 2>&1 || [ -x "$HOME/.grok/bin/grok" ]; then
+        log_success "grok: already installed"
+      elif ! command -v curl >/dev/null 2>&1; then
+        log_warn "grok: curl is missing; skipped"
+      elif [ "$DRY_RUN" = true ]; then
+        log_info "grok: would run curl -fsSL $grok_url | bash"
+      elif curl -fsSL "$grok_url" | bash; then
+        log_success "grok: installed in ~/.grok/bin. Next: grok login"
+      else
+        log_warn "grok: install failed; see the installer output above"
+      fi ;;
+  esac
+  return 0
+}
+
 # Main setup
 main() {
   parse_args "$@"
@@ -584,6 +627,7 @@ main() {
   log_info "Setting up machine settings..."
   setup_machine || exit 1
   setup_obsidian
+  setup_tools
   log_success "Machine settings ready"
   echo ""
 

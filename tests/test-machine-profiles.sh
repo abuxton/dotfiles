@@ -31,7 +31,7 @@ load() { . "$repo/machines/load.sh"; }
 
 # Every profile name in the load order, as empty files
 for name in brew python ruby go rust node perl aws azure gcloud docker kubernetes \
-  vault terraform openai claude codex copilot gemini opencode ollama apple-fm \
+  vault terraform openai claude codex copilot gemini opencode grok ollama apple-fm \
   instruqt bob vscode atlasssian hashicorp rancher vagrant github obsidian untl; do
   : > "$HOME/.${name}_profile"
 done
@@ -77,15 +77,15 @@ for m in "$home" "$work" "$work2" "$default"; do
   for p in aws azure gcloud docker rancher vagrant hashicorp github; do has "$m" "$p" || fail "everyday $p missing: $m"; done
 done
 # Agents and local models: opt-in per machine
-for p in claude codex copilot gemini opencode ollama apple-fm; do
+for p in claude codex copilot gemini opencode grok ollama apple-fm; do
   has "$home" "$p" || fail "home should load $p"
   ! has "$default" "$p" || fail "default loads agent $p"
 done
 for m in "$work" "$work2"; do
   for p in claude copilot; do has "$m" "$p" || fail "work Mac should load $p: $m"; done
-  for p in codex gemini opencode ollama apple-fm; do ! has "$m" "$p" || fail "work Mac loads $p: $m"; done
+  for p in codex gemini opencode grok ollama apple-fm; do ! has "$m" "$p" || fail "work Mac loads $p: $m"; done
 done
-case "$home" in *"openai claude codex copilot gemini opencode ollama apple-fm "*) ;; *) fail "agent order: $home" ;; esac
+case "$home" in *"openai claude codex copilot gemini opencode grok ollama apple-fm "*) ;; *) fail "agent order: $home" ;; esac
 claude_profile_of() { ( DOTFILES_MACHINE=$1; load; printf '%s' "${DOTFILES_CLAUDE_PROFILE:-none}" ); }
 [ "$(claude_profile_of home)" = home ] || fail "home Claude profile: $(claude_profile_of home)"
 [ "$(claude_profile_of work)" = work ] && [ "$(claude_profile_of work2)" = work ] || fail 'work Macs should use the work Claude profile'
@@ -105,9 +105,9 @@ case " $(profiles default) " in *" untl "*) fail 'listed a missing profile' ;; e
 
 # --- tags ---------------------------------------------------------------------
 tags_of() { ( DOTFILES_MACHINE=$1; load; printf '%s' "$DOTFILES_TAGS" ) | tr -s ' ' | sed 's/^ //'; }
-[ "$(tags_of home)" = 'openai octoprint claude codex copilot gemini opencode apple-fm ollama' ] || fail "home tags: $(tags_of home)"
+[ "$(tags_of home)" = 'openai octoprint claude codex copilot gemini opencode grok apple-fm ollama' ] || fail "home tags: $(tags_of home)"
 [ "$(tags_of work)" = 'bob instruqt atlasssian consul nomad vault-ent ghe hashicorp-work claude copilot' ] || fail "work tags: $(tags_of work)"
-[ "$(tags_of work2)" = 'mongodb claude copilot' ] || fail "work2 tags: $(tags_of work2)"
+[ "$(tags_of work2)" = 'mongodb mdbai claude copilot' ] || fail "work2 tags: $(tags_of work2)"
 ( DOTFILES_MACHINE=work; load; ! dotfiles_has cons || fail 'partial tag matched' )
 # Every tag a machine uses is listed in machines/tags, and a typo is reported
 for m in "$repo"/machines/*.sh; do
@@ -268,5 +268,42 @@ if [ -z "${ZSH_VERSION:-}" ]; then
   obs work2 || fail 'setup_obsidian failed on a non-git folder'
   grep -q 'not a git clone; left alone' "$out" || fail 'non-git folder not reported'
   [ -e "$HOME/src/github.com/someone/notgit/file" ] || fail 'non-git folder touched'
+
+  # setup_tools: mdbai (work2) from the tap, grok (home) with xAI's installer, only when missing
+  tbin="$test_dir/toolbin" tcalls="$test_dir/toolcalls"
+  mkdir -p "$tbin"
+  # shellcheck disable=SC2016 # $0 and $* are for the fake scripts to expand
+  for c in brew curl; do printf '#!/bin/sh\necho "$0 $*" >> "%s"\n' "$tcalls" > "$tbin/$c"; chmod +x "$tbin/$c"; done
+  tools() { # $1 = machine; runs setup_tools with the fake brew and curl
+    : > "$tcalls"
+    ( set +e; SETUP_SH_NO_MAIN=1 . "$repo/setup.sh" > /dev/null; SETUP_MACHINE_NAME=$1 DRY_RUN=${DRY:-false}
+      PATH="$tbin:$PATH" DOTFILES_GROK_INSTALL_URL=file:///nowhere setup_tools ) > "$out" 2>&1
+  }
+  DRY=true tools work2 || fail "tools dry run: $(cat "$out")"
+  [ ! -s "$tcalls" ] || fail "tools dry run ran: $(cat "$tcalls")"
+  grep -q 'mdbai: would run brew tap abuxton/mdbai' "$out" || fail "no mdbai dry-run line: $(cat "$out")"
+  tools work2 || fail "setup_tools work2: $(cat "$out")"
+  grep -q 'brew tap abuxton/mdbai https://github.com/abuxton/mdbai' "$tcalls" && grep -q 'brew trust abuxton/mdbai' "$tcalls" \
+    && grep -q 'brew install mdbai' "$tcalls" || fail "mdbai not installed from the tap: $(cat "$tcalls")"
+  if grep -q curl "$tcalls"; then fail 'work2 installed grok'; fi
+  tools home || fail "setup_tools home: $(cat "$out")"
+  grep -q 'curl -fsSL file:///nowhere' "$tcalls" || fail "grok installer not run: $(cat "$tcalls")"
+  if grep -q brew "$tcalls"; then fail 'home installed mdbai'; fi
+  tools work || fail "setup_tools work: $(cat "$out")"
+  [ ! -s "$tcalls" ] || fail "work installed something: $(cat "$tcalls")"
+  # Already installed: nothing runs
+  printf '#!/bin/sh\n' > "$tbin/mdbai"; chmod +x "$tbin/mdbai"
+  mkdir -p "$HOME/.grok/bin"; printf '#!/bin/sh\n' > "$HOME/.grok/bin/grok"; chmod +x "$HOME/.grok/bin/grok"
+  tools work2 || fail "setup_tools work2 installed: $(cat "$out")"
+  [ ! -s "$tcalls" ] || fail "reinstalled mdbai: $(cat "$tcalls")"
+  tools home || fail "setup_tools home installed: $(cat "$out")"
+  [ ! -s "$tcalls" ] || fail "reinstalled an installed tool: $(cat "$tcalls")"
+  grep -q 'grok: already installed' "$out" || fail 'installed grok not seen'
+  rm -r "$HOME/.grok" "$tbin/mdbai"
+  # No Homebrew: warn and carry on
+  rm "$tbin/brew"
+  ( set +e; SETUP_SH_NO_MAIN=1 . "$repo/setup.sh" > /dev/null; SETUP_MACHINE_NAME=work2 DRY_RUN=false
+    PATH="$tbin:/bin" setup_tools ) > "$out" 2>&1 || fail 'setup_tools failed without brew'
+  grep -q 'mdbai: Homebrew is missing' "$out" || fail "no warning without brew: $(cat "$out")"
 
 fi

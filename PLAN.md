@@ -113,6 +113,11 @@ needs: [setup]
 - [x] Give every agent the same working practice as CLAUDE.md {#agents-shared-practice}
   tech: agents/AGENTS.md, agents/.github/copilot-instructions.md, agents/.claude/CLAUDE.md
   by: claude
+- [x] Install Grok Build on the home Mac and mdbai on the new work Mac, by tag {#agents-grok-mdbai}
+  tech: machines/tags (grok, mdbai), .grok_profile, setup.sh setup_tools, openspec/changes/add-grok-and-mdbai
+  by: claude
+- [ ] On the new work Mac: run setup.sh, then mdbai setup (about 45 GB) {#agents-work2-mdbai}
+  tech: openspec/changes/add-grok-and-mdbai tasks 1.6
 
 ## Check the install {#validate}
 tech: validate-dotfiles.sh, shell tests, pre-commit, GitHub Actions
@@ -151,3 +156,4 @@ links: [bootstrap, setup, shell, profiles]
 - 2026-12-27 (grilling session): three machines. home (this Mac) and work2 (new work Mac) get no Bob, Instruqt, Vault Radar, Nomad or Consul; work (abuxton-VC9K654WF7) gets them. default is minimal and machines opt in by tag: a tag named after a profile loads it (bob, instruqt, openai, atlasssian, perl, rust); other tags switch parts of profiles. Tags are listed in machines/tags. lv426 is the home AWS default (DOTFILES_AWS_PROFILE). hashiqube, tfx install and hashicorp_ipv6_disable removed; ipv6 is a general .osx command.
 - 2026-12-27 (agent tags): agents and local models are opt-in tags (claude, codex, copilot, gemini, opencode, ollama, apple-fm); deploy-agents.sh deploys only tagged agents. Claude has home and work profiles as overlays in agents/claude-profiles/<profile>/ on top of agents/.claude, chosen by DOTFILES_CLAUDE_PROFILE. One profile per Mac, so ~/.claude stays the config dir (no CLAUDE_CONFIG_DIR). codex is separate from the openai (personal key) tag.
 - 2026-12-28 (Obsidian vaults): the repo is public, so it names only the agent-memory vault and public vault repos. Private vaults (writing, work, private doc repos) are listed per Mac in the untracked ~/.config/dotfiles/obsidian. Sync vaults are created as folders and connected by hand in Obsidian. OBSIDIAN_VAULT_PATH moves from .exports to .obsidian_profile and is set only once the vault has notes.
+- 2027-01-02 (grok and mdbai): grok is an agent tag, on home only; it loads .grok_profile (~/.grok/bin on PATH, cached completion). mdbai is an install-only tag, on work2 only; it has no profile. setup.sh installs a tagged tool that is missing: mdbai from the abuxton/mdbai tap, grok with xAI's installer (x.ai/cli/install.sh). It never runs `mdbai setup` (about 45 GB of models); it prints that step. Home keeps the mdbai it already has, untagged.
