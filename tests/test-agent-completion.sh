@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .codex_profile and .opencode_profile must never block shell start-up: a CLI
+# .codex_profile, .opencode_profile and .grok_profile must never block shell start-up: a CLI
 # whose `completion` command hangs gets 5 seconds once, then is not retried
 # for a day or until the binary changes. A working one is cached and sourced.
 set -eu
@@ -79,4 +79,20 @@ if [ "$shell" = zsh ]; then
   : > "$calls"; . "$repo/.opencode_profile"
   [ ! -s "$calls" ] || fail 'opencode retried after a recorded failure'
 fi
+# grok behaves the same, and a working one is cached and sourced.
+# Its own HOME, so the profile cannot put a real ~/.grok/bin ahead of the fake.
+HOME="$test_dir/home"; mkdir -p "$HOME"
+fake grok hang
+t=$(elapsed . "$repo/.grok_profile"); t=${t##*$'\n'}
+[ "$t" -le 8 ] || fail "hanging grok blocked start-up for ${t}s"
+: > "$calls"; . "$repo/.grok_profile"
+[ ! -s "$calls" ] || fail 'grok retried after a recorded failure'
+sleep 1; fake grok ok
+grok_completion_loaded=0
+. "$repo/.grok_profile"
+[ "$grok_completion_loaded" = 1 ] || fail 'working grok completion not sourced'
+grep -q "grok completions $shell" "$calls" || fail "grok completion not asked for $shell: $(cat "$calls")"
+# With grok only in ~/.grok/bin, the profile puts it on PATH
+mkdir -p "$HOME/.grok/bin"; mv "$bin/grok" "$HOME/.grok/bin/grok"
+( . "$repo/.grok_profile"; [ "$(command -v grok)" = "$HOME/.grok/bin/grok" ] ) || fail "\$HOME/.grok/bin not added to PATH"
 pkill -f "$test_dir/bin" 2>/dev/null || true

@@ -21,19 +21,27 @@ lists the tag.
 
 | Machine | Hostname | Opts in to |
 |---|---|---|
-| `home` | `abuxton-Home-Macbook-Pro` | `openai`, `octoprint`; agents `claude` (home profile), `codex`, `copilot`, `gemini`, `opencode`; local models `apple-fm`, `ollama`; AWS default `lv426` |
+| `home` | `abuxton-Home-Macbook-Pro` | `openai`, `octoprint`; agents `claude` (home profile), `codex`, `copilot`, `gemini`, `opencode`, `grok`; local models `apple-fm`, `ollama`; AWS default `lv426` |
 | `work` | `abuxton-VC9K654WF7` | `bob`, `instruqt`, `atlasssian`, `consul`, `nomad`, `vault-ent`, `ghe`, `hashicorp-work`; agents `claude` (work profile), `copilot`; Vault Radar git hooks |
-| `work2` | new work Mac, not known yet | `mongodb`; agents `claude` (work profile), `copilot` |
+| `work2` | new work Mac, not known yet | `mongodb`, `mdbai`; agents `claude` (work profile), `copilot` |
 | `default` | anything else | nothing |
 
 ## Agents and local models
 
-The agent tags (`claude`, `codex`, `copilot`, `gemini`, `opencode`) and
+The agent tags (`claude`, `codex`, `copilot`, `gemini`, `opencode`, `grok`) and
 local model tags (`ollama`, `apple-fm`) load `~/.<tag>_profile`, and
 `deploy-agents.sh` links only the tagged agents' config: `claude` gets
 `~/.claude` and its oh-my-zsh plugin, `copilot` gets `~/.github`, `opencode`
 gets `~/.opencode`, and `codex` and `gemini` get their plugins. `~/.agents`
 and `~/AGENTS.md` are shared by every agent and always linked.
+
+`setup.sh` installs two tagged tools when they are missing:
+
+- `grok` (home): xAI's Grok Build CLI, with `curl -fsSL https://x.ai/cli/install.sh | bash`.
+  `.grok_profile` puts `~/.grok/bin` on PATH and caches completion. Then run `grok login`.
+- `mdbai` (work2): offline MongoDB AI, with `brew tap abuxton/mdbai https://github.com/abuxton/mdbai`,
+  `brew trust abuxton/mdbai` and `brew install mdbai`. It has no profile. Then run
+  `mdbai setup`, which downloads the models and docs (about 45 GB); setup never runs it for you.
 
 `DOTFILES_CLAUDE_PROFILE` (`home` or `work`) picks the Claude Code profile:
 items in `agents/claude-profiles/<profile>/` replace the shared items of the

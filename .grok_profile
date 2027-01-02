@@ -1,0 +1,46 @@
+# ~/.grok_profile - xAI Grok Build CLI. Loads with the grok tag.
+# shellcheck disable=SC1090,SC2154 # zsh-only branch uses $functions and compdef
+# Sign in with `grok login`; an XAI_API_KEY, if you use one, goes in ~/.bash_secrets.
+#
+# The installer puts grok in ~/.grok/bin (and links ~/.local/bin/grok, which
+# only .python_profile puts on PATH), so ~/.grok/bin is added here.
+#
+# Completion is cached per shell and rebuilt when grok changes. Building it
+# runs `grok completions`; it gets 5 seconds (a failure is retried after a
+# day, or when grok changes), and is skipped without a timeout command
+# (brew install coreutils), so start-up never blocks.
+#
+# Requires: grok (setup.sh installs it with the grok tag:
+#   curl -fsSL https://x.ai/cli/install.sh | bash)
+case ":$PATH:" in
+	*":$HOME/.grok/bin:"*) ;;
+	*) [ -d "$HOME/.grok/bin" ] && export PATH="$HOME/.grok/bin:$PATH" ;;
+esac
+command -v grok >/dev/null 2>&1 || return 0
+_grok_shell=""
+[ -n "${BASH_VERSION:-}" ] && _grok_shell=bash
+[ -n "${ZSH_VERSION:-}" ] && _grok_shell=zsh
+if [ -n "$_grok_shell" ]; then
+	_grok_comp="${XDG_CACHE_HOME:-$HOME/.cache}/grok-completion.$_grok_shell"
+	_grok_timeout="$(command -v timeout || command -v gtimeout || true)"
+	# A failed build (_grok_comp.failed) is retried after a day, or when grok changes
+	if [ -n "$_grok_timeout" ] && { [ ! -s "$_grok_comp" ] || [ "$(command -v grok)" -nt "$_grok_comp" ]; } \
+		&& { [ ! -e "$_grok_comp.failed" ] || [ "$(command -v grok)" -nt "$_grok_comp.failed" ] \
+			|| [ -n "$(find "$_grok_comp.failed" -mmin +1440 2>/dev/null)" ]; }; then
+		mkdir -p "${_grok_comp%/*}"
+		if "$_grok_timeout" 5 grok completions "$_grok_shell" < /dev/null > "$_grok_comp.tmp" 2>/dev/null && [ -s "$_grok_comp.tmp" ]; then
+			mv "$_grok_comp.tmp" "$_grok_comp"
+			rm -f "$_grok_comp.failed"
+		else
+			rm -f "$_grok_comp.tmp"
+			: > "$_grok_comp.failed"
+		fi
+	fi
+	if [ -s "$_grok_comp" ]; then
+		if [ "$_grok_shell" = bash ] || (( $+functions[compdef] )); then
+			source "$_grok_comp"
+		fi
+	fi
+	unset _grok_comp _grok_timeout
+fi
+unset _grok_shell

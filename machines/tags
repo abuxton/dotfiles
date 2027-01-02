@@ -16,10 +16,14 @@ codex           Codex CLI completion (.codex_profile) and the oh-my-zsh codex pl
 copilot         Copilot CLI aliases (.copilot_profile) and ~/.github instructions
 gemini          Gemini CLI key and Nano Banana (.gemini_profile), oh-my-zsh gemini plugin
 opencode        OpenCode completion (.opencode_profile) and ~/.opencode config
+grok            xAI Grok Build CLI: PATH and completion (.grok_profile); setup.sh installs it
 #
 # Local models
 ollama          Ollama host and aliases (.ollama_profile)
 apple-fm        Apple Foundation Models through apfel (.apple-fm_profile)
+#
+# Tools setup.sh installs (no profile)
+mdbai           offline MongoDB AI (brew tap abuxton/mdbai); then run mdbai setup
 #
 # Parts of profiles
 consul          Consul Enterprise path, consul-ent alias and completion (.hashicorp_profile)
